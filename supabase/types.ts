@@ -417,14 +417,14 @@ isOneToOne: false
                   ]
                 },"weddings": {
                   Row: {
-                    "couple_names": string,"created_at": string,"id": string,"menu_id": string | null,"room_id": string | null,"rsvp_deadline": string | null,"status": string,"venue_id": string,"wedding_date": string
+                    "couple_names": string,"created_at": string,"id": string,"layout_version": number,"menu_id": string | null,"room_id": string | null,"rsvp_deadline": string | null,"status": string,"venue_id": string,"wedding_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "couple_names": string,"created_at"?: string,"id"?: string,"menu_id"?: string | null,"room_id"?: string | null,"rsvp_deadline"?: string | null,"status"?: string,"venue_id": string,"wedding_date": string
+                    "couple_names": string,"created_at"?: string,"id"?: string,"layout_version"?: number,"menu_id"?: string | null,"room_id"?: string | null,"rsvp_deadline"?: string | null,"status"?: string,"venue_id": string,"wedding_date": string
                   }
                   Update: {
-                    "couple_names"?: string,"created_at"?: string,"id"?: string,"menu_id"?: string | null,"room_id"?: string | null,"rsvp_deadline"?: string | null,"status"?: string,"venue_id"?: string,"wedding_date"?: string
+                    "couple_names"?: string,"created_at"?: string,"id"?: string,"layout_version"?: number,"menu_id"?: string | null,"room_id"?: string | null,"rsvp_deadline"?: string | null,"status"?: string,"venue_id"?: string,"wedding_date"?: string
                   }
                   Relationships: [
                     {
@@ -459,6 +459,9 @@ isOneToOne: false
 "allow_request":
 { Args: { "p_key": string,"p_limit": number,"p_seconds": number }; Returns: boolean
                            },
+"assign_seat":
+{ Args: { "p_actor_id": string,"p_from_seat": number,"p_from_table": string,"p_guest_id": string,"p_to_seat": number,"p_to_table": string,"p_wedding_id": string }; Returns: undefined
+                           },
 "cancel_guest_link":
 { Args: { "p_actor_id": string,"p_id": string,"p_wedding_id": string }; Returns: undefined
                            },
@@ -477,6 +480,9 @@ isOneToOne: false
 "import_households":
 { Args: { "p_actor_id": string,"p_data": Json,"p_wedding_id": string }; Returns: number
                            },
+"layout_rules":
+{ Args: { "p_wedding_id": string }; Returns: Json
+                           },
 "remove_venue_member":
 { Args: { "p_actor_id": string,"p_user_id": string,"p_venue_id": string }; Returns: undefined
                            },
@@ -488,6 +494,9 @@ isOneToOne: false
                            },
 "save_household":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_version": number,"p_wedding_id": string }; Returns: string
+                           },
+"save_layout":
+{ Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_rules": Json,"p_tables": Json,"p_version": number,"p_wedding_id": string }; Returns: Json
                            },
 "save_menu":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: Json

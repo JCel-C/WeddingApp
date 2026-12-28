@@ -122,3 +122,15 @@ The web app passes venue pictures on from storage, so they load wherever the pag
 
 ## 2026-12-28: Accessibility checks
 `@axe-core/playwright`, a development dependency, scans the guest page in every state. It finds only some problems, so try a real screen reader before the alpha.
+
+## 2026-12-28: Room plans
+- A table's position is its middle, and it turns clockwise around it. Dragging uses a 5 cm grid.
+- The rules check tabletops, and tables may touch. Space for chairs isn't checked, because the brief has no rule for it.
+- A plan is saved as a whole, with the version it started from. If the plan has changed since, the save is refused.
+- The API checks the plan with the shared rules, then hands the room and tables it used to `save_layout`. The database refuses the save if the venue has changed them since.
+- A venue can still change a room or table that a plan uses. The couple and the venue then see what no longer fits. Phase 6 must not accept final numbers while a plan has problems.
+- The app draws the plan with ordinary views, so it needs no drawing package. While a table is dragged, the screen redraws only when a problem comes or goes.
+
+## 2026-12-28: Seats
+- Each seat is saved at once. The app sends where it last saw the guest, so only real clashes are refused and both partners can seat guests together.
+- Removing a table that has seated guests asks first, with the number of guests.

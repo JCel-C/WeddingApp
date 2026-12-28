@@ -52,6 +52,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - The mobile app runs in a browser only for the end-to-end tests, on port 3102.
 - Guests have no session. Guest routes use `findGuestInvitation` and `allowRequest` from `apps/web/lib/guest-links.ts`, and save through `save_reply`. Guests' answers are always written by `private.save_answers`.
 - Test the guest page at 320 pixels wide, and scan every new state with axe in `apps/web/e2e/guest.spec.ts`.
+- Room plans: read with `planColumns` and `toPlan`, and check with `layoutProblems`, all from `packages/core`. A table's position is its middle.
+- Screen readers skip `PlanCanvas`, so every screen that shows it also needs a list of the tables.
 - Database functions raise `UE404` or `UE409` with a message written for people. The API passes those on.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
 - If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.

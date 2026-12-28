@@ -94,6 +94,7 @@ export interface ProgressInput {
   courses: { id: string; name: string; itemIds: string[] }[]
   offeredItemIds: string[]
   guests: { rsvp: Rsvp; chosenCourseIds: string[] }[]
+  plan: { hasRoom: boolean; tables: number; seated: number; problems: number }
 }
 
 export type ToDo =
@@ -102,9 +103,13 @@ export type ToDo =
   | { kind: 'add-guests' }
   | { kind: 'waiting-for-replies'; guests: number }
   | { kind: 'meals-missing'; guests: number }
+  | { kind: 'no-room' }
+  | { kind: 'place-tables' }
+  | { kind: 'fix-plan' }
+  | { kind: 'seats-missing'; guests: number }
 
 /** The replies so far, and what the couple still has to do. */
-export function weddingProgress({ courses, offeredItemIds, guests }: ProgressInput) {
+export function weddingProgress({ courses, offeredItemIds, guests, plan }: ProgressInput) {
   const count = (rsvp: Rsvp) => guests.filter((guest) => guest.rsvp === rsvp).length
   const replies = { attending: count('attending'), declined: count('declined'), pending: count('pending') }
 
@@ -123,5 +128,11 @@ export function weddingProgress({ courses, offeredItemIds, guests }: ProgressInp
   if (guests.length === 0) toDo.push({ kind: 'add-guests' })
   if (replies.pending > 0) toDo.push({ kind: 'waiting-for-replies', guests: replies.pending })
   if (mealsMissing > 0) toDo.push({ kind: 'meals-missing', guests: mealsMissing })
+  if (!plan.hasRoom) toDo.push({ kind: 'no-room' })
+  else if (plan.tables === 0) toDo.push({ kind: 'place-tables' })
+  if (plan.problems > 0) toDo.push({ kind: 'fix-plan' })
+  // Only guests who are coming can have a seat.
+  const unseated = replies.attending - plan.seated
+  if (plan.tables > 0 && unseated > 0) toDo.push({ kind: 'seats-missing', guests: unseated })
   return { replies, total: guests.length, toDo }
 }

@@ -1,5 +1,5 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, answersSchema } from '@repo/core'
+import { ageGroupSchema, answersSchema, layoutProblems, planColumns, tableTypeColumns, toPlan } from '@repo/core'
 import { read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
@@ -8,7 +8,7 @@ export async function readMyWeddings(userId: string) {
   const rows = await read(
     supabase
       .from('wedding_members')
-      .select('weddings (id, couple_names, wedding_date, status, menu_id, venues (name, time_zone, venue_branding (*)))')
+      .select('weddings (id, couple_names, wedding_date, status, menu_id, venue_id, venues (name, time_zone, venue_branding (*)))')
       .eq('user_id', userId),
   )
   return rows
@@ -23,6 +23,7 @@ export async function readMyWeddings(userId: string) {
         date: wedding.wedding_date,
         finalised: wedding.status === 'finalised',
         menuId: wedding.menu_id,
+        venueId: wedding.venue_id,
         venueName: wedding.venues.name,
         timeZone: wedding.venues.time_zone,
         welcomeText: brand.welcome_text,
@@ -120,9 +121,10 @@ export async function readHousehold(weddingId: string, id: string) {
 }
 
 /** What the home screen counts. Leaves out names and dietary answers, which it doesn't show. */
-export async function readProgress(wedding: Pick<Wedding, 'id' | 'menuId'>) {
-  const [menu, households] = await Promise.all([
+export async function readProgress(wedding: Pick<Wedding, 'id' | 'menuId' | 'venueId'>) {
+  const [menu, plan, households] = await Promise.all([
     readMenu(wedding),
+    readPlan(wedding),
     // Read through households, because one read returns at most 1,000 rows.
     read(
       supabase
@@ -138,6 +140,12 @@ export async function readProgress(wedding: Pick<Wedding, 'id' | 'menuId'>) {
       itemIds: course.menu_items.map((item) => item.id),
     })),
     offeredItemIds: menu.offered,
+    plan: {
+      hasRoom: plan.rules.room !== null,
+      tables: plan.tables.length,
+      seated: plan.tables.reduce((sum, table) => sum + table.seats.length, 0),
+      problems: layoutProblems(plan.rules, plan.tables).length,
+    },
     guests: households.flatMap((household) =>
       household.guests.map((guest) => ({
         rsvp: answersSchema.shape.rsvp.parse(guest.rsvp),
@@ -154,4 +162,37 @@ export function offeredCourses({ courses, offered }: Menu) {
   return courses
     .map(({ id, name, menu_items }) => ({ id, name, dishes: menu_items.filter((dish) => offered.includes(dish.id)) }))
     .filter((course) => course.dishes.length > 0)
+}
+
+/** The room, the venue's tables, where the couple has placed them, and who sits there. */
+export async function readPlan({ id, venueId }: Pick<Wedding, 'id' | 'venueId'>) {
+  const [[wedding], types] = await Promise.all([
+    // One read, so the version always belongs to these tables.
+    read(supabase.from('weddings').select(planColumns).eq('id', id)),
+    read(supabase.from('table_types').select(tableTypeColumns).eq('venue_id', venueId)),
+  ])
+  if (!wedding) throw new Error('The wedding was not found')
+  return toPlan(wedding, types)
+}
+
+/** Everyone invited, by household. Leaves out dietary answers, which seating doesn't show. */
+export async function readGuestNames(weddingId: string) {
+  const households = await read(
+    supabase
+      .from('households')
+      .select('display_name, guests (id, name, rsvp)')
+      .eq('wedding_id', weddingId)
+      .order('display_name')
+      .order('id')
+      .order('position', { referencedTable: 'guests' })
+      .order('id', { referencedTable: 'guests' }),
+  )
+  return households.flatMap((household) =>
+    household.guests.map((guest) => ({
+      id: guest.id,
+      name: guest.name,
+      household: household.display_name,
+      rsvp: answersSchema.shape.rsvp.parse(guest.rsvp),
+    })),
+  )
 }

@@ -5,6 +5,7 @@ import { Card } from '../../../../ui'
 import { InviteForm } from '../../invite-form'
 import { PendingInvitations } from '../../pending-invitations'
 import { WeddingForm } from './wedding-form'
+import { WeddingPlan } from './wedding-plan'
 
 export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/weddings/[id]'>) {
   const { slug, id } = await params
@@ -53,6 +54,10 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
         )}
         <PendingInvitations venueId={venue.id} timeZone={venue.time_zone} invitations={wedding.invitations} />
         <InviteForm target={{ kind: 'couple', weddingId: wedding.id }} hint="Invite each partner separately." />
+      </Card>
+      <Card>
+        <h2 className="text-lg font-semibold">Room plan</h2>
+        <WeddingPlan client={client} venueId={venue.id} weddingId={wedding.id} />
       </Card>
       <Card>
         <h2 className="text-lg font-semibold">Details</h2>

@@ -7,16 +7,22 @@ import { PlayfairDisplay_600SemiBold } from '@expo-google-fonts/playfair-display
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { StyleSheet } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SessionProvider, useSession } from '../lib/session'
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <StatusBar style="dark" />
-      <Screens />
-    </SessionProvider>
+    <GestureHandlerRootView style={styles.fill}>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <Screens />
+      </SessionProvider>
+    </GestureHandlerRootView>
   )
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } })
 
 function Screens() {
   const session = useSession()

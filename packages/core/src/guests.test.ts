@@ -69,21 +69,24 @@ test('repeated names are found within the list and against existing guests', () 
 })
 
 describe('weddingProgress', () => {
+  const plan = { hasRoom: true, tables: 2, seated: 1, problems: 0 }
   const courses = [
     { id: 's', name: 'Starter', itemIds: ['soup'] },
     { id: 'm', name: 'Main', itemIds: ['beef', 'risotto'] },
   ]
 
-  test('a new wedding needs a menu and guests', () => {
-    expect(weddingProgress({ courses: [], offeredItemIds: [], guests: [] }).toDo).toEqual([
+  test('a new wedding needs a menu, guests and a room', () => {
+    expect(weddingProgress({ courses: [], offeredItemIds: [], guests: [], plan: { hasRoom: false, tables: 0, seated: 0, problems: 0 } }).toDo).toEqual([
       { kind: 'no-menu' },
       { kind: 'add-guests' },
+      { kind: 'no-room' },
     ])
   })
   test('counts replies and lists what is missing', () => {
     const progress = weddingProgress({
       courses,
       offeredItemIds: ['beef'],
+      plan,
       guests: [
         { rsvp: 'attending', chosenCourseIds: ['m'] },
         { rsvp: 'attending', chosenCourseIds: [] },
@@ -96,10 +99,18 @@ describe('weddingProgress', () => {
       { kind: 'offer-dishes', courses: ['Starter'] },
       { kind: 'waiting-for-replies', guests: 1 },
       { kind: 'meals-missing', guests: 1 },
+      { kind: 'seats-missing', guests: 1 },
     ])
   })
-  test('nothing is left once everyone has replied and chosen', () => {
+  test('tables come before seats, and a plan that no longer fits is pointed out', () => {
     const guests = [{ rsvp: 'attending' as const, chosenCourseIds: ['s', 'm'] }]
-    expect(weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests }).toDo).toEqual([])
+    const toDo = (change: Partial<typeof plan>) =>
+      weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests, plan: { ...plan, seated: 0, ...change } }).toDo
+    expect(toDo({ tables: 0 })).toEqual([{ kind: 'place-tables' }])
+    expect(toDo({ problems: 2 })).toEqual([{ kind: 'fix-plan' }, { kind: 'seats-missing', guests: 1 }])
+  })
+  test('nothing is left once everyone has replied, chosen and has a seat', () => {
+    const guests = [{ rsvp: 'attending' as const, chosenCourseIds: ['s', 'm'] }]
+    expect(weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests, plan }).toDo).toEqual([])
   })
 })

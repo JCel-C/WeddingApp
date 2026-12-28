@@ -1,3 +1,5 @@
+import type { LayoutTable, TableType } from '@repo/core'
+
 interface Sketch {
   widthMm: number | null
   lengthMm: number | null
@@ -8,10 +10,12 @@ interface Sketch {
     widthMm: number | null
     lengthMm: number | null
   }[]
+  /** The couple's tables, on a wedding's plan. */
+  tables?: (LayoutTable & { type: TableType })[]
 }
 
 /** Draws the room to scale from whatever has been typed so far. */
-export function RoomPlan({ widthMm, lengthMm, obstacles }: Sketch) {
+export function RoomPlan({ widthMm, lengthMm, obstacles, tables = [] }: Sketch) {
   if (!widthMm || !lengthMm) return <p className="text-muted">Enter the room’s size to see it drawn to scale.</p>
   const text = Math.max(widthMm, lengthMm) / 30
 
@@ -54,6 +58,25 @@ export function RoomPlan({ widthMm, lengthMm, obstacles }: Sketch) {
             </g>
           ) : null,
         )}
+        {tables.map(({ id, type, label, xMm, yMm, rotationDegrees }) => (
+          <g key={id} transform={`translate(${xMm} ${yMm})`}>
+            <rect
+              data-testid={`table ${label}`}
+              x={-type.widthMm / 2}
+              y={-type.lengthMm / 2}
+              width={type.widthMm}
+              height={type.lengthMm}
+              rx={type.shape === 'round' ? type.widthMm / 2 : 0}
+              transform={`rotate(${rotationDegrees})`}
+              className="fill-background stroke-text"
+              strokeWidth={1.5}
+              vectorEffect="non-scaling-stroke"
+            />
+            <text textAnchor="middle" dominantBaseline="central" fontSize={text} className="fill-text">
+              {label.replace(/^table\s+(?=\S)/i, '')}
+            </text>
+          </g>
+        ))}
       </svg>
       <figcaption className="text-sm text-muted">Drawn to scale. The top wall is at the top.</figcaption>
     </figure>

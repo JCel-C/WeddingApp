@@ -133,6 +133,47 @@ export async function makeWedding(venueId: string) {
   return { menu, course, beef, risotto, wedding, guest }
 }
 
+/** Gives a wedding a room of 12 by 20 metres, and the venue two kinds of tables. */
+export async function makeRoom(venueId: string, weddingId: string, seats = 100) {
+  const [room, round, long] = [randomUUID(), randomUUID(), randomUUID()]
+  const inVenue = { venue_id: venueId }
+  await admin
+    .from('rooms')
+    .insert({ ...inVenue, id: room, name: 'Hall', width_mm: 12_000, length_mm: 20_000, max_seated_guests: seats })
+    .throwOnError()
+  await admin
+    .from('room_obstacles')
+    .insert({ ...inVenue, room_id: room, label: 'Bar', x_mm: 0, y_mm: 0, width_mm: 3000, length_mm: 1000 })
+    .throwOnError()
+  await admin
+    .from('table_types')
+    .insert([
+      { ...inVenue, id: round, name: 'Round', shape: 'round', width_mm: 1800, length_mm: 1800, seats: 10, quantity_owned: 14 },
+      { ...inVenue, id: long, name: 'Long', shape: 'rectangular', width_mm: 900, length_mm: 2400, seats: 8, quantity_owned: 6 },
+    ])
+    .throwOnError()
+  await admin.from('weddings').update({ room_id: room }).eq('id', weddingId).throwOnError()
+  return { room, round, long }
+}
+
+/** Places tables without checking any rule, and returns their IDs by name. */
+export async function placeTables(
+  venueId: string,
+  weddingId: string,
+  tables: { type: string; label: string; x: number; y: number }[],
+) {
+  const { data } = await admin
+    .from('layout_tables')
+    .insert(
+      tables.map(({ type, label, x, y }) => ({
+        venue_id: venueId, wedding_id: weddingId, table_type_id: type, label, x_mm: x, y_mm: y,
+      })),
+    )
+    .select('id, label')
+    .throwOnError()
+  return Object.fromEntries(data.map(({ id, label }) => [label, id])) as Record<string, string>
+}
+
 /** An account for one partner of a wedding. The clean-up step removes it. */
 export async function makePartner(venueId: string, weddingId: string) {
   const email = newAddress('couple')

@@ -57,6 +57,9 @@ export default function WeddingLayout() {
           <Stack.Screen name="index" options={{ headerShown: false, title: 'Home' }} />
           <Stack.Screen name="dishes" options={{ title: 'Dishes' }} />
           <Stack.Screen name="guests" options={{ title: 'Guests' }} />
+          <Stack.Screen name="plan" options={{ title: 'Room plan' }} />
+          <Stack.Screen name="arrange" options={{ title: 'Arrange tables' }} />
+          <Stack.Screen name="tables/[id]" options={{ title: 'Seats' }} />
           <Stack.Screen name="import" options={{ title: 'Paste a list' }} />
           <Stack.Screen name="households/[id]" options={{ title: 'Household' }} />
         </Stack>

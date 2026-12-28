@@ -25,6 +25,8 @@ const routes = (made: Awaited<ReturnType<typeof makeWedding>>, householdId: stri
     ['PUT', `/households/${householdId}`, { version: 1, data: household }],
     ['DELETE', `/households/${householdId}`, {}],
     ['POST', '/households/import', { households: [household] }],
+    ['PUT', '/layout', { version: 1, tables: [] }],
+    ['PUT', '/seats', { guestId: made.guest, from: { tableId: made.guest, seatNumber: 1 }, to: null }],
   ] as const
 
 /** Links hold no answers, so these still work once a wedding is finalised. */

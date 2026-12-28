@@ -3,9 +3,11 @@ import {
   admin,
   emailedLink,
   makePartner,
+  makeRoom,
   makeVenue,
   makeWedding,
   newAddress,
+  placeTables,
   postAs,
   seededPassword,
   tokenFor,
@@ -193,7 +195,19 @@ test('150 guests are added from a pasted list, scrolled and searched', async ({ 
 test('home shows the replies and what still needs doing', async ({ page }) => {
   await openApp(page, partner)
   await expect(page.getByLabel('Coming: 1', { exact: true })).toBeVisible()
-  await expect(page.getByText('Everyone has replied and chosen.')).toBeVisible()
+  await expect(page.getByText('Your venue hasn’t chosen your room yet.')).toBeVisible()
+  const { round } = await makeRoom(venue.id, made.wedding)
+  await page.reload()
+  await expect(button(page, 'Place tables')).toBeVisible()
+  const tables = await placeTables(venue.id, made.wedding, [{ type: round, label: 'Table 1', x: 5000, y: 5000 }])
+  await page.reload()
+  await expect(page.getByText('1 guest coming without a seat.')).toBeVisible()
+  await admin
+    .from('seat_assignments')
+    .insert({ venue_id: venue.id, wedding_id: made.wedding, guest_id: made.guest, layout_table_id: tables['Table 1']!, seat_number: 1 })
+    .throwOnError()
+  await page.reload()
+  await expect(page.getByText('Everyone has replied, chosen and has a seat.')).toBeVisible()
 
   await admin.from('guest_meal_choices').delete().eq('guest_id', made.guest).throwOnError()
   await admin.from('wedding_menu_items').delete().eq('wedding_id', made.wedding).throwOnError()
@@ -260,9 +274,14 @@ const screens = [
   { name: 'guests', what: 'your guests', table: /households/, taps: ['Guests (1)'] },
   { name: 'household', what: 'this household', table: /households/, taps: ['Guests (1)', /^Test family/] },
   { name: 'import', what: 'your guests', table: /households/, taps: ['Guests (1)', 'Paste a list'] },
+  { name: 'room plan', what: 'your room plan', table: /^weddings$/, taps: ['Room plan'] },
+  { name: 'arrange tables', what: 'your room plan', table: /^weddings$/, taps: ['Room plan', 'Arrange tables'] },
+  { name: 'table', what: 'this table', table: /^weddings$/, taps: ['Room plan', /^Table 1:/] },
 ]
 for (const { name, what, table, taps } of screens) {
   test(`the ${name} screen shows loading, error and no-connection states`, async ({ page }) => {
+    const { round } = await makeRoom(venue.id, made.wedding)
+    await placeTables(venue.id, made.wedding, [{ type: round, label: 'Table 1', x: 5000, y: 5000 }])
     const database = await controlDatabase(page)
     database.table = table
     const problem = page.getByRole('heading', { name: /^(No connection|Something went wrong)$/ })
@@ -324,6 +343,9 @@ test('a failed refresh keeps what was loaded, and empty screens say what to do',
   await page.goto(app)
   await expect(page.getByText('No guests yet.')).toBeVisible()
   await expect(page.getByText('Your venue hasn’t set your menu yet.')).toBeVisible()
+  await button(page, 'Room plan').click()
+  await expect(page.getByRole('heading', { name: 'No room yet' })).toBeVisible()
+  await page.goBack()
   await button(page, 'Dishes').click()
   await expect(page.getByRole('heading', { name: 'No menu yet' })).toBeVisible()
   await page.goBack()

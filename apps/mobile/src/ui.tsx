@@ -80,31 +80,36 @@ export function Button({
   onPress,
   busy = false,
   quiet = false,
+  disabled = false,
 }: {
   label: string
   onPress: () => void
   busy?: boolean
   /** For anything that isn't the screen's main action. */
   quiet?: boolean
+  disabled?: boolean
 }) {
   const theme = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ busy, disabled: busy }}
-      disabled={busy}
+      accessibilityState={{ busy, disabled: busy || disabled }}
+      disabled={busy || disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        quiet ? { borderColor: theme.mutedText } : { borderColor: theme.primary, backgroundColor: theme.primary },
+        quiet || disabled
+          ? { borderColor: theme.mutedText }
+          : { borderColor: theme.primary, backgroundColor: theme.primary },
+        disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
       {busy ? (
         <ActivityIndicator color={quiet ? theme.text : theme.onPrimary} />
       ) : (
-        <Txt tone={quiet ? 'text' : 'onPrimary'} bold>
+        <Txt tone={quiet || disabled ? 'text' : 'onPrimary'} bold>
           {label}
         </Txt>
       )}
@@ -218,19 +223,21 @@ export function Confirm({
   action,
   onConfirm,
   onCancel,
+  cancel = 'Go back',
   busy,
 }: {
   message: string
   action: string
   onConfirm: () => void
   onCancel: () => void
+  cancel?: string
   busy?: boolean
 }) {
   return (
     <Card>
       <Txt accessibilityRole="alert">{message}</Txt>
       <Button label={action} onPress={onConfirm} busy={busy} />
-      <Button label="Go back" onPress={onCancel} quiet />
+      <Button label={cancel} onPress={onCancel} quiet />
     </Card>
   )
 }
@@ -292,6 +299,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.6 },
   field: { gap: 4 },
   input: { minHeight: 48, padding: 12, fontSize: 16, borderWidth: 1, borderRadius: 8 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

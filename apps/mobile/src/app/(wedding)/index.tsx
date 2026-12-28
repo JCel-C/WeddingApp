@@ -26,14 +26,25 @@ function describe(toDo: ToDo): { text: string; action?: { label: string; href: H
       return { text: `${people(toDo.guests)} still to reply.` }
     case 'meals-missing':
       return { text: `${people(toDo.guests)} coming without a full meal choice.` }
+    case 'no-room':
+      return { text: 'Your venue hasn’t chosen your room yet.' }
+    case 'place-tables':
+      return { text: 'Place your tables.', action: { label: 'Place tables', href: '/plan' } }
+    case 'fix-plan':
+      return {
+        text: 'Your venue changed something, so your room plan needs fixing.',
+        action: { label: 'Fix the plan', href: '/plan' },
+      }
+    case 'seats-missing':
+      return { text: `${people(toDo.guests)} coming without a seat.`, action: { label: 'Seat guests', href: '/plan' } }
   }
 }
 
 export default function HomeScreen() {
   const { wedding, refresh: refreshWedding } = useWedding()
-  const { id, menuId } = wedding
+  const { id, menuId, venueId } = wedding
   const router = useRouter()
-  const loaded = useLoad(useCallback(() => readProgress({ id, menuId }), [id, menuId]), { live: true })
+  const loaded = useLoad(useCallback(() => readProgress({ id, menuId, venueId }), [id, menuId, venueId]), { live: true })
   // Only a pull shows the spinner, not each quiet refresh.
   const [pulling, setPulling] = useState(false)
 
@@ -79,7 +90,7 @@ export default function HomeScreen() {
 
       <Card>
         <Heading>Still to do</Heading>
-        {toDo.length === 0 && <Txt>Nothing right now. Everyone has replied and chosen.</Txt>}
+        {toDo.length === 0 && <Txt>Nothing right now. Everyone has replied, chosen and has a seat.</Txt>}
         {toDo.map((item) => {
           const { text, action } = describe(item)
           return (
@@ -92,6 +103,7 @@ export default function HomeScreen() {
       </Card>
 
       <Button label={`Guests (${total})`} onPress={() => router.push('/guests')} quiet />
+      <Button label="Room plan" onPress={() => router.push('/plan')} quiet />
       <Button label="Dishes" onPress={() => router.push('/dishes')} quiet />
       <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />
     </Page>
