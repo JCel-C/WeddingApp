@@ -3,14 +3,21 @@ import type { Database } from '@repo/database/types'
 import { createClient } from '@supabase/supabase-js'
 import Constants from 'expo-constants'
 import { AppState } from 'react-native'
-import { resolveDatabaseUrl } from './database-url'
+import { resolveDevUrl } from './dev-url'
 
+const devHost = __DEV__ ? Constants.expoConfig?.hostUri : undefined
+
+// Expo fills these in only when each name is written out in full.
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-if (!url || !key) throw new Error('Supabase settings are missing. Start the app with "pnpm dev".')
+const api = process.env.EXPO_PUBLIC_API_URL
+if (!url || !key || !api) throw new Error('Settings are missing. Start the app with "pnpm dev".')
+
+export const databaseUrl = resolveDevUrl(url, devHost)
+export const apiUrl = resolveDevUrl(api, devHost)
 
 /** Gives up after 10 seconds, so a bad connection shows an error. */
-const fetchWithTimeout: typeof fetch = async (input, init) => {
+export const fetchWithTimeout: typeof fetch = async (input, init) => {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), 10_000)
   init?.signal?.addEventListener('abort', () => abort.abort())
@@ -21,10 +28,10 @@ const fetchWithTimeout: typeof fetch = async (input, init) => {
   }
 }
 
-const devHost = __DEV__ ? Constants.expoConfig?.hostUri : undefined
-
-export const supabase = createClient<Database>(resolveDatabaseUrl(url, devHost), key, {
+export const supabase = createClient<Database>(databaseUrl, key, {
   auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  // Without retries, a lost connection shows at once. Each screen has "Try again".
+  db: { retry: false },
   global: { fetch: fetchWithTimeout },
 })
 

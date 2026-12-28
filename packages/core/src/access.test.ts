@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { acceptInvitationSchema, canInvite, canManage, createInvitationSchema, isInvitationUsable, signInSchema } from './access'
+import { acceptInvitationSchema, invitationTokenIn, canInvite, canManage, createInvitationSchema, isInvitationUsable, signInSchema } from './access'
 
 test('admins invite staff and couples, staff invite only couples', () => {
   expect(canInvite('admin', 'venue')).toBe(true)
@@ -48,4 +48,15 @@ test('a new password needs ten characters', () => {
   expect(acceptInvitationSchema.safeParse({ token, password: '123456789' }).success).toBe(false)
   expect(acceptInvitationSchema.safeParse({ token, password: '1234567890' }).success).toBe(true)
   expect(acceptInvitationSchema.safeParse({ token }).success).toBe(true)
+})
+
+test('an invitation token is found in a pasted link', () => {
+  const token = 'Ab_-'.repeat(11).slice(0, 43)
+  const link = `https://app.example/invite/${token}`
+  for (const text of [token, link, ` ${link}\n`, `Accept the invitation: ${link}`, `${link}?from=email`]) {
+    expect(invitationTokenIn(text)).toBe(token)
+  }
+  for (const text of ['', 'hello', 'https://app.example/invite/short', `${link}x`]) {
+    expect(invitationTokenIn(text)).toBeNull()
+  }
 })

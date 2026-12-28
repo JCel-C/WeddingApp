@@ -19,7 +19,7 @@ Built: every table in section 4, RLS, seed data for two venues with two weddings
 - [x] Venue staff and couples each reach only their own area. See `apps/web/e2e/access.spec.ts`.
 - [x] Expired and already used invitations are refused. See `apps/web/e2e/invitations.spec.ts`.
 
-The mobile sign-in builds for Android and iPhone, but has not been tried on a phone yet.
+The mobile sign-in was tried on a real phone on 2026-12-28.
 
 ## Phase 2: Venue setup and branding (done 2026-12-28)
 
@@ -31,6 +31,18 @@ Built: the venue console, with weddings, rooms, tables, menus, brand and team. T
 - [x] A poor-contrast colour still gives readable text. Tested on 4,096 colours, and measured in the browser for six.
 - [x] Staff can manage weddings, but not branding or other staff.
 
+## Phase 3: Couple mobile app (done 2026-12-28)
+
+Built: accepting an invitation, a home screen in the venue's brand, choosing dishes, households and guests, and paste-a-list import. Home shows the replies so far and what still needs doing.
+
+**Done when**, all in `apps/web/e2e/couple-app.spec.ts`, which runs the real app in a phone-sized browser:
+- [x] Couples from two different venues see two different brands in the same app build.
+- [x] Both partners can sign in and see each other's changes. An older copy can't overwrite a newer one.
+- [x] 150 guests can be added and scrolled smoothly. Scrolling held 60 frames a second in a browser with the processor slowed four times. **Not yet checked on a real phone.**
+- [x] Every screen has loading, empty, error and no-connection states.
+
+`couple-api.spec.ts` checks that nobody else can change a couple's wedding, and that nothing changes once it is finalised.
+
 ## Next
 
-Phase 3: couple mobile app. Use `brandTokens` for its look, and `assetUrl` in `apps/web/lib/images.ts` shows how picture addresses are made.
+Phase 4: guest invitation and RSVP. Raise `households.version` whenever a guest replies, so a couple's older copy can't overwrite the reply.

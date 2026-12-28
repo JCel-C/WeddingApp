@@ -132,3 +132,15 @@ export async function makeWedding(venueId: string) {
     .throwOnError()
   return { menu, course, beef, risotto, wedding, guest }
 }
+
+/** An account for one partner of a wedding. The clean-up step removes it. */
+export async function makePartner(venueId: string, weddingId: string) {
+  const email = newAddress('couple')
+  const { data, error } = await admin.auth.admin.createUser({ email, password: seededPassword, email_confirm: true })
+  if (error) throw error
+  await admin
+    .from('wedding_members')
+    .insert({ venue_id: venueId, wedding_id: weddingId, user_id: data.user.id })
+    .throwOnError()
+  return email
+}

@@ -79,14 +79,14 @@ isOneToOne: false
                   ]
                 },"guests": {
                   Row: {
-                    "age_group": string,"allergy_text": string,"dietary_tags": (string)[],"household_id": string,"id": string,"name": string,"rsvp": string,"venue_id": string,"wedding_id": string
+                    "age_group": string,"allergy_text": string,"dietary_tags": (string)[],"household_id": string,"id": string,"name": string,"position": number,"rsvp": string,"venue_id": string,"wedding_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_group"?: string,"allergy_text"?: string,"dietary_tags"?: (string)[],"household_id": string,"id"?: string,"name": string,"rsvp"?: string,"venue_id": string,"wedding_id": string
+                    "age_group"?: string,"allergy_text"?: string,"dietary_tags"?: (string)[],"household_id": string,"id"?: string,"name": string,"position"?: number,"rsvp"?: string,"venue_id": string,"wedding_id": string
                   }
                   Update: {
-                    "age_group"?: string,"allergy_text"?: string,"dietary_tags"?: (string)[],"household_id"?: string,"id"?: string,"name"?: string,"rsvp"?: string,"venue_id"?: string,"wedding_id"?: string
+                    "age_group"?: string,"allergy_text"?: string,"dietary_tags"?: (string)[],"household_id"?: string,"id"?: string,"name"?: string,"position"?: number,"rsvp"?: string,"venue_id"?: string,"wedding_id"?: string
                   }
                   Relationships: [
                     {
@@ -99,14 +99,14 @@ isOneToOne: false
                   ]
                 },"households": {
                   Row: {
-                    "display_name": string,"id": string,"last_replied_at": string | null,"link_version": number,"venue_id": string,"wedding_id": string
+                    "display_name": string,"id": string,"last_replied_at": string | null,"link_version": number,"venue_id": string,"version": number,"wedding_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "display_name": string,"id"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id": string,"wedding_id": string
+                    "display_name": string,"id"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id": string,"version"?: number,"wedding_id": string
                   }
                   Update: {
-                    "display_name"?: string,"id"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id"?: string,"wedding_id"?: string
+                    "display_name"?: string,"id"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id"?: string,"version"?: number,"wedding_id"?: string
                   }
                   Relationships: [
                     {
@@ -462,8 +462,14 @@ isOneToOne: false
 "create_venue":
 { Args: { "p_name": string,"p_slug": string,"p_time_zone": string }; Returns: string
                            },
+"delete_household":
+{ Args: { "p_actor_id": string,"p_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
 "delete_setup":
 { Args: { "p_actor_id": string,"p_id": string,"p_kind": string,"p_venue_id": string }; Returns: undefined
+                           },
+"import_households":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_wedding_id": string }; Returns: number
                            },
 "remove_venue_member":
 { Args: { "p_actor_id": string,"p_user_id": string,"p_venue_id": string }; Returns: undefined
@@ -473,6 +479,9 @@ isOneToOne: false
                            },
 "save_branding":
 { Args: { "p_actor_id": string,"p_data": Json,"p_venue_id": string }; Returns: undefined
+                           },
+"save_household":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_version": number,"p_wedding_id": string }; Returns: string
                            },
 "save_menu":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: Json
@@ -488,6 +497,9 @@ isOneToOne: false
                            },
 "set_branding_image":
 { Args: { "p_actor_id": string,"p_kind": string,"p_path": string,"p_venue_id": string }; Returns: string
+                           },
+"set_dish_offered":
+{ Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_item_id": string,"p_offered": boolean,"p_wedding_id": string }; Returns: Json
                            }
           }
           Enums: {

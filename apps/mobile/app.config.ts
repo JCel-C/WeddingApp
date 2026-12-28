@@ -8,7 +8,9 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   scheme: 'couple-app',
   userInterfaceStyle: 'light',
-  platforms: ['ios', 'android'],
+  // The browser version exists only for the automated tests.
+  platforms: process.env.BUILD_FOR_TESTS ? ['ios', 'android', 'web'] : ['ios', 'android'],
+  web: { bundler: 'metro', output: 'single' },
   plugins: ['expo-router'],
   experiments: { typedRoutes: true },
 }

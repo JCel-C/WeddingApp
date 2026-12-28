@@ -57,6 +57,7 @@ export function ensureSupabase() {
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
       EXPO_PUBLIC_SUPABASE_URL: status.API_URL,
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+      EXPO_PUBLIC_API_URL: 'http://localhost:3100',
     },
     server: {
       SUPABASE_SECRET_KEY: status.SECRET_KEY,

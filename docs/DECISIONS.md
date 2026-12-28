@@ -82,3 +82,21 @@ A venue can't own fewer tables, or have fewer seats at one, than a wedding alrea
 
 ## 2026-12-28: The last day to reply
 The venue picks a date, and replies close at the end of that day in the venue's time zone.
+
+## 2026-12-28: The phone app is tested in a browser
+`react-native-web`, Expo's own browser renderer, draws the real app for Playwright. It is a development dependency, and the browser version is built only when `BUILD_FOR_TESTS` is set. It can't show how a real phone scrolls, or how its keyboard behaves.
+
+## 2026-12-28: Couples accept invitations by pasting the link
+The emailed link opens the web page, where they can also accept. In the app they paste it. Opening the app straight from the link needs a real web address, so it waits for Phase 7.
+
+## 2026-12-28: Partners see changes when a screen opens
+Each screen reloads when it is opened, returned to or pulled down, and when the app comes back to the front. A household has a version number, and a save based on an older version is refused.
+
+## 2026-12-28: Households are saved whole
+Removing a guest, or a whole household, removes their replies and choices. A wedding can have up to 1,000 guests.
+
+## 2026-12-28: Pasted guest lists
+One line is one household. The app never guesses a surname, shows how it read the list before saving, and points out repeated names without blocking them. An import is saved whole or not at all.
+
+## 2026-12-28: A guest who isn't coming loses their seat and meals
+The database does this itself, so it holds whoever makes the change.

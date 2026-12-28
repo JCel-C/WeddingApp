@@ -19,6 +19,12 @@ export type CreateInvitation = z.infer<typeof createInvitationSchema>
 /** 32 random bytes as base64url. */
 export const invitationTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 
+/** Finds the token in a pasted invitation link, or in text around it. */
+export function invitationTokenIn(text: string): string | null {
+  const token = text.match(/\/invite\/([A-Za-z0-9_-]+)/)?.[1] ?? text.trim()
+  return invitationTokenSchema.safeParse(token).success ? token : null
+}
+
 /** The password is needed only when the person has no account yet. */
 export const acceptInvitationSchema = z.object({
   token: invitationTokenSchema,

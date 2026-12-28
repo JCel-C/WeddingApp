@@ -1,0 +1,126 @@
+import { z } from 'zod'
+
+export const rsvpSchema = z.enum(['pending', 'attending', 'declined'])
+export type Rsvp = z.infer<typeof rsvpSchema>
+export const ageGroupSchema = z.enum(['adult', 'child'])
+export type AgeGroup = z.infer<typeof ageGroupSchema>
+
+export const maximumGuests = 1000
+
+const personName = z.string().trim().min(1, 'Enter a name for each guest.').max(100, 'Use a shorter name for each guest.')
+const householdName = z
+  .string()
+  .trim()
+  .min(1, 'Enter a name for the household.')
+  .max(200, 'Use a shorter household name.')
+
+/** Guests keep their ID, so their replies and choices stay linked. */
+export const householdSchema = z.object({
+  name: householdName,
+  guests: z
+    .array(z.object({ id: z.uuid().optional(), name: personName, ageGroup: ageGroupSchema, rsvp: rsvpSchema }))
+    .min(1, 'Add at least one guest.')
+    .max(30, 'Use a second household for more than 30 guests.'),
+})
+export type Household = z.infer<typeof householdSchema>
+
+export const saveHouseholdSchema = z.object({ version: z.number().int().optional(), data: householdSchema })
+
+export const importSchema = z.object({
+  households: z
+    .array(
+      z.object({
+        name: householdName,
+        guests: z.array(z.object({ name: personName, ageGroup: ageGroupSchema })).min(1).max(30),
+      }),
+    )
+    .min(1, 'Add at least one guest.')
+    .max(maximumGuests),
+})
+export type ImportedHousehold = z.infer<typeof importSchema>['households'][number]
+
+export const offerDishSchema = z.object({
+  itemId: z.uuid(),
+  offered: z.boolean(),
+  /** How many affected guests the person was warned about. */
+  confirmedGuests: z.number().int().min(0).optional(),
+})
+
+/** "Anna", "Anna & Johan", or "Anna, Johan & Mia". */
+export function joinNames(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} & ${names.at(-1)}`
+}
+
+/**
+ * Reads a pasted guest list. Each line is a household, and its people are
+ * separated by commas, tabs, "&" or "and". It never guesses a missing surname.
+ */
+export function parseGuestList(text: string): ImportedHousehold[] {
+  return text.split(/\r?\n/).flatMap((line) => {
+    const people = line
+      // Bullets and numbering, such as "- ", "• " or "12. ".
+      .replace(/^\s*(?:[-*•–]\s+|\d+[.)]\s+)/, '')
+      .replace(/(?:\+|\band\b|&|,)?\s*(?:\+\s*1|\bplus[ -]one)\b/gi, ',+1')
+      .split(/\t|[,;&]|\band\b/i)
+      .map((part) => part.trim().replace(/\s+/g, ' '))
+      .filter((part) => part !== '')
+
+    const guests: ImportedHousehold['guests'] = []
+    for (const person of people) {
+      if (person === '+1') {
+        if (guests[0]) guests.push({ name: `Guest of ${guests[0].name}`, ageGroup: 'adult' })
+        continue
+      }
+      const name = person.replace(/\s*\((?:child|kid)\)/i, '').trim()
+      if (name) guests.push({ name, ageGroup: name === person ? 'adult' : 'child' })
+    }
+    return guests.length > 0 ? [{ name: joinNames(guests.map((guest) => guest.name)), guests }] : []
+  })
+}
+
+/** Names that appear more than once, or are already on the list. */
+export function repeatedNames(imported: ImportedHousehold[], existing: string[]): string[] {
+  const seen = new Set(existing.map((name) => name.toLowerCase()))
+  const repeated = new Set<string>()
+  for (const { name } of imported.flatMap((household) => household.guests)) {
+    if (seen.has(name.toLowerCase())) repeated.add(name)
+    seen.add(name.toLowerCase())
+  }
+  return [...repeated]
+}
+
+export interface ProgressInput {
+  courses: { id: string; name: string; itemIds: string[] }[]
+  offeredItemIds: string[]
+  guests: { rsvp: Rsvp; chosenCourseIds: string[] }[]
+}
+
+export type ToDo =
+  | { kind: 'no-menu' }
+  | { kind: 'offer-dishes'; courses: string[] }
+  | { kind: 'add-guests' }
+  | { kind: 'waiting-for-replies'; guests: number }
+  | { kind: 'meals-missing'; guests: number }
+
+/** The replies so far, and what the couple still has to do. */
+export function weddingProgress({ courses, offeredItemIds, guests }: ProgressInput) {
+  const count = (rsvp: Rsvp) => guests.filter((guest) => guest.rsvp === rsvp).length
+  const replies = { attending: count('attending'), declined: count('declined'), pending: count('pending') }
+
+  const offered = new Set(offeredItemIds)
+  const [withDishes, without] = [true, false].map((wanted) =>
+    courses.filter((course) => course.itemIds.some((id) => offered.has(id)) === wanted),
+  ) as [typeof courses, typeof courses]
+  // Guests can't be missing a choice for a course that has nothing to choose.
+  const mealsMissing = guests.filter(
+    (guest) => guest.rsvp === 'attending' && withDishes.some((course) => !guest.chosenCourseIds.includes(course.id)),
+  ).length
+
+  const toDo: ToDo[] = []
+  if (courses.length === 0) toDo.push({ kind: 'no-menu' })
+  if (without.length > 0) toDo.push({ kind: 'offer-dishes', courses: without.map((course) => course.name) })
+  if (guests.length === 0) toDo.push({ kind: 'add-guests' })
+  if (replies.pending > 0) toDo.push({ kind: 'waiting-for-replies', guests: replies.pending })
+  if (mealsMissing > 0) toDo.push({ kind: 'meals-missing', guests: mealsMissing })
+  return { replies, total: guests.length, toDo }
+}

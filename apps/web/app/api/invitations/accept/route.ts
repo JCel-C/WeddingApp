@@ -49,6 +49,7 @@ export async function POST(request: Request) {
     if (!request.headers.has('authorization')) {
       await (await sessionClient()).auth.signInWithPassword({ email: invitation.email, password })
     }
-    return { kind: invitation.kind }
+    // The app needs the address to sign in with the new password.
+    return { kind: invitation.kind, email: invitation.email }
   })
 }

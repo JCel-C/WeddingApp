@@ -1,0 +1,118 @@
+import { formatPlainDate, joinNames, weddingProgress, type ToDo } from '@repo/core'
+import { useRouter, type Href } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { Image, StyleSheet, View } from 'react-native'
+import { readProgress } from '../../lib/data'
+import { supabase } from '../../lib/supabase'
+import { useLoad } from '../../lib/use-load'
+import { useWedding } from '../../lib/wedding'
+import { Button, Card, Heading, Page, StaleNotice, Txt, Waiting } from '../../ui'
+
+const people = (count: number) => (count === 1 ? '1 guest' : `${count} guests`)
+
+/** What to do next, and the screen that does it. */
+function describe(toDo: ToDo): { text: string; action?: { label: string; href: Href } } {
+  switch (toDo.kind) {
+    case 'no-menu':
+      return { text: 'Your venue hasn’t set your menu yet.' }
+    case 'offer-dishes':
+      return {
+        text: `Choose which dishes to offer for: ${joinNames(toDo.courses)}.`,
+        action: { label: 'Choose dishes', href: '/dishes' },
+      }
+    case 'add-guests':
+      return { text: 'Add your guests.', action: { label: 'Add guests', href: '/guests' } }
+    case 'waiting-for-replies':
+      return { text: `${people(toDo.guests)} still to reply.` }
+    case 'meals-missing':
+      return { text: `${people(toDo.guests)} coming without a full meal choice.` }
+  }
+}
+
+export default function HomeScreen() {
+  const { wedding, refresh: refreshWedding } = useWedding()
+  const { id, menuId } = wedding
+  const router = useRouter()
+  const loaded = useLoad(useCallback(() => readProgress({ id, menuId }), [id, menuId]))
+  // Only a pull shows the spinner, not each quiet refresh.
+  const [pulling, setPulling] = useState(false)
+
+  if (!loaded.data) return <Waiting loaded={loaded} what="your wedding" />
+  const { replies, total, toDo } = weddingProgress(loaded.data)
+
+  async function pull() {
+    setPulling(true)
+    await Promise.all([loaded.refresh(), refreshWedding()])
+    setPulling(false)
+  }
+
+  return (
+    <Page top onRefresh={pull} refreshing={pulling}>
+      {wedding.cover && <Image source={{ uri: wedding.cover }} style={styles.cover} accessibilityIgnoresInvertColors />}
+      {wedding.logo ? (
+        <Image source={{ uri: wedding.logo }} style={styles.logo} resizeMode="contain" accessibilityLabel={wedding.venueName} />
+      ) : (
+        <Txt tone="mutedText">{wedding.venueName}</Txt>
+      )}
+      <Heading large>{wedding.coupleNames}</Heading>
+      <Txt>{formatPlainDate(wedding.date)}</Txt>
+      {wedding.welcomeText !== '' && <Txt>{wedding.welcomeText}</Txt>}
+      <StaleNotice loaded={loaded} />
+      {wedding.finalised && (
+        <Card>
+          <Txt>Your final numbers are in. Ask your venue if something needs to change.</Txt>
+        </Card>
+      )}
+
+      <Card>
+        <Heading>Replies so far</Heading>
+        {total === 0 ? (
+          <Txt>No guests yet.</Txt>
+        ) : (
+          <View style={styles.counts}>
+            <Count label="Coming" value={replies.attending} />
+            <Count label="Not coming" value={replies.declined} />
+            <Count label="No reply" value={replies.pending} />
+          </View>
+        )}
+      </Card>
+
+      <Card>
+        <Heading>Still to do</Heading>
+        {toDo.length === 0 && <Txt>Nothing right now. Everyone has replied and chosen.</Txt>}
+        {toDo.map((item) => {
+          const { text, action } = describe(item)
+          return (
+            <View key={item.kind} style={styles.toDo}>
+              <Txt>{text}</Txt>
+              {action && <Button label={action.label} onPress={() => router.push(action.href)} />}
+            </View>
+          )
+        })}
+      </Card>
+
+      <Button label={`Guests (${total})`} onPress={() => router.push('/guests')} quiet />
+      <Button label="Dishes" onPress={() => router.push('/dishes')} quiet />
+      <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />
+    </Page>
+  )
+}
+
+function Count({ label, value }: { label: string; value: number }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.count}>
+      <Txt bold size={26} tone="primaryText">
+        {value}
+      </Txt>
+      <Txt size={14}>{label}</Txt>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  cover: { width: '100%', height: 180, borderRadius: 12 },
+  logo: { width: 200, height: 80 },
+  counts: { flexDirection: 'row', gap: 8 },
+  count: { flex: 1, gap: 2 },
+  toDo: { gap: 8 },
+})

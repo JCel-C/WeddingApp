@@ -1,20 +1,93 @@
-import { defaultTokens } from '@repo/brand'
-import type { ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
+import { type ReactNode } from 'react'
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+  type TextProps,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { fontStyle, useTheme } from './lib/theme'
+import type { Loaded } from './lib/use-load'
 
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+type Tone = 'text' | 'mutedText' | 'primaryText' | 'onPrimary' | 'onAccent' | 'error'
+
+/** All text goes through here, so it always has the venue's font. */
+export function Txt({
+  tone = 'text',
+  size = 16,
+  bold = false,
+  style,
+  ...props
+}: TextProps & { tone?: Tone; size?: number; bold?: boolean }) {
+  const theme = useTheme()
+  return <Text {...props} style={[{ color: theme[tone], fontSize: size }, fontStyle(theme.font, bold ? 'bold' : 'regular'), style]} />
+}
+
+export function Heading({ children, large = false }: { children: ReactNode; large?: boolean }) {
   return (
-    <SafeAreaView style={styles.screen}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
+    <Txt accessibilityRole="header" tone="primaryText" bold size={large ? 30 : 20}>
       {children}
+    </Txt>
+  )
+}
+
+/** A scrolling page that keeps the focused field above the keyboard. */
+export function Page({
+  children,
+  onRefresh,
+  refreshing = false,
+  centred = false,
+  top = false,
+}: {
+  children: ReactNode
+  onRefresh?: () => void
+  refreshing?: boolean
+  centred?: boolean
+  /** Leaves room for the status bar, on screens without a header. */
+  top?: boolean
+}) {
+  const theme = useTheme()
+  return (
+    <SafeAreaView edges={top ? ['top', 'bottom'] : ['bottom']} style={[styles.fill, { backgroundColor: theme.background }]}>
+      <KeyboardAvoidingView behavior="padding" style={styles.fill} keyboardVerticalOffset={top ? 0 : 90}>
+        <ScrollView
+          contentContainerStyle={[styles.page, centred && styles.centred]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh && <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primaryText} />
+          }
+        >
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
 
-export function Button({ label, onPress, busy }: { label: string; onPress: () => void; busy?: boolean }) {
+export function Card({ children }: { children: ReactNode }) {
+  return <View style={[styles.card, { backgroundColor: useTheme().surface }]}>{children}</View>
+}
+
+export function Button({
+  label,
+  onPress,
+  busy = false,
+  quiet = false,
+}: {
+  label: string
+  onPress: () => void
+  busy?: boolean
+  /** For anything that isn't the screen's main action. */
+  quiet?: boolean
+}) {
+  const theme = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
@@ -22,25 +95,179 @@ export function Button({ label, onPress, busy }: { label: string; onPress: () =>
       accessibilityState={{ busy, disabled: busy }}
       disabled={busy}
       onPress={onPress}
-      style={styles.button}
+      style={({ pressed }) => [
+        styles.button,
+        quiet ? { borderColor: theme.mutedText } : { borderColor: theme.primary, backgroundColor: theme.primary },
+        pressed && styles.pressed,
+      ]}
     >
-      {busy ? <ActivityIndicator color={defaultTokens.surface} /> : <Text style={styles.buttonText}>{label}</Text>}
+      {busy ? (
+        <ActivityIndicator color={quiet ? theme.text : theme.onPrimary} />
+      ) : (
+        <Txt tone={quiet ? 'text' : 'onPrimary'} bold>
+          {label}
+        </Txt>
+      )}
     </Pressable>
+  )
+}
+
+export function Field({ label, hint, style, ...props }: TextInputProps & { label: string; hint?: string }) {
+  const theme = useTheme()
+  return (
+    <View style={styles.field}>
+      <Txt bold>{label}</Txt>
+      <TextInput
+        accessibilityLabel={label}
+        {...props}
+        style={[
+          styles.input,
+          { borderColor: theme.mutedText, backgroundColor: theme.surface, color: theme.text },
+          fontStyle(theme.font),
+          style,
+        ]}
+      />
+      {hint && (
+        <Txt tone="mutedText" size={14}>
+          {hint}
+        </Txt>
+      )}
+    </View>
+  )
+}
+
+/** A row of options, where one is always chosen. */
+export function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: Record<T, string>
+  value: T
+  onChange: (value: T) => void
+}) {
+  const theme = useTheme()
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.choices}>
+      {(Object.keys(options) as T[]).map((option) => {
+        const chosen = option === value
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="radio"
+            accessibilityLabel={options[option]}
+            accessibilityState={{ checked: chosen }}
+            aria-checked={chosen}
+            onPress={() => onChange(option)}
+            style={[
+              styles.choice,
+              { borderColor: chosen ? theme.primary : theme.mutedText },
+              chosen && { backgroundColor: theme.primary },
+            ]}
+          >
+            <Txt tone={chosen ? 'onPrimary' : 'text'} size={14}>
+              {options[option]}
+            </Txt>
+          </Pressable>
+        )
+      })}
+    </View>
   )
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
   return (
-    <Text accessibilityRole="alert" style={styles.error}>
+    <Txt accessibilityRole="alert" tone="error">
       {children}
-    </Text>
+    </Txt>
+  )
+}
+
+/** Asks before doing something that can't be undone. */
+export function Confirm({
+  message,
+  action,
+  onConfirm,
+  onCancel,
+  busy,
+}: {
+  message: string
+  action: string
+  onConfirm: () => void
+  onCancel: () => void
+  busy?: boolean
+}) {
+  return (
+    <Card>
+      <Txt accessibilityRole="alert">{message}</Txt>
+      <Button label={action} onPress={onConfirm} busy={busy} />
+      <Button label="Go back" onPress={onCancel} quiet />
+    </Card>
+  )
+}
+
+/**
+ * The loading, error and no-connection states that every screen shares.
+ * Null when there is something to show.
+ */
+export function Waiting({ loaded, what }: { loaded: Loaded<unknown>; what: string }) {
+  const theme = useTheme()
+  if (loaded.data !== undefined) return null
+  if (!loaded.problem) {
+    return (
+      <View style={[styles.waiting, { backgroundColor: theme.background }]}>
+        <ActivityIndicator size="large" accessibilityLabel={`Loading ${what}`} color={theme.primaryText} />
+      </View>
+    )
+  }
+  const offline = loaded.problem === 'offline'
+  return (
+    <View style={[styles.waiting, { backgroundColor: theme.background }]}>
+      <Heading>{offline ? 'No connection' : 'Something went wrong'}</Heading>
+      <ErrorText>
+        {offline ? `Check your connection to see ${what}.` : `We couldn’t load ${what}. Please try again.`}
+      </ErrorText>
+      <Button label="Try again" onPress={loaded.refresh} busy={loaded.busy} />
+    </View>
+  )
+}
+
+/** Shown above older data when it couldn't be refreshed. */
+export function StaleNotice({ loaded }: { loaded: Loaded<unknown> }) {
+  if (loaded.data === undefined || !loaded.problem) return null
+  return (
+    <Card>
+      <Txt accessibilityRole="alert">
+        {loaded.problem === 'offline'
+          ? 'No connection. This is what we last loaded.'
+          : 'We couldn’t refresh this. It is what we last loaded.'}
+      </Txt>
+      <Button label="Try again" onPress={loaded.refresh} busy={loaded.busy} quiet />
+    </Card>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', gap: 16, padding: 24, backgroundColor: defaultTokens.background },
-  title: { fontSize: 30, fontWeight: '600', color: defaultTokens.text },
-  error: { fontSize: 16, color: defaultTokens.error },
-  button: { alignItems: 'center', padding: 14, borderRadius: 8, backgroundColor: defaultTokens.text },
-  buttonText: { fontSize: 16, color: defaultTokens.surface },
+  fill: { flex: 1 },
+  page: { gap: 16, padding: 20, paddingBottom: 40 },
+  centred: { flexGrow: 1, justifyContent: 'center' },
+  card: { gap: 12, padding: 16, borderRadius: 12 },
+  // At least 48 points high, so it is easy to tap.
+  button: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  pressed: { opacity: 0.8 },
+  field: { gap: 4 },
+  input: { minHeight: 48, padding: 12, fontSize: 16, borderWidth: 1, borderRadius: 8 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderRadius: 22 },
+  waiting: { flex: 1, justifyContent: 'center', gap: 16, padding: 24 },
 })
