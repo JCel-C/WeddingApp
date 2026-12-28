@@ -13,3 +13,16 @@ export function dateInZone(moment: string | Date, timeZone: string): string {
   // Swedish dates are written year-month-day.
   return new Date(moment).toLocaleDateString('sv-SE', { timeZone })
 }
+
+/** A moment in the venue's time zone, such as "28 Dec 2026, 14:05". */
+export function formatMoment(moment: string | Date, timeZone: string): string {
+  return new Date(moment).toLocaleString('en-ZA', {
+    timeZone,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+}

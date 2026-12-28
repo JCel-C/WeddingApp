@@ -8,7 +8,8 @@ test.beforeEach(async () => {
 })
 test.afterEach(() => venue.remove())
 
-const guest = { name: 'X', ageGroup: 'adult', rsvp: 'pending' }
+const noAnswers = { rsvp: 'pending', meals: {}, dietaryTags: [], allergyText: '' }
+const guest = { name: 'X', ageGroup: 'adult', ...noAnswers }
 const household = { name: 'X', guests: [guest] }
 
 async function householdOf(weddingId: string) {
@@ -24,6 +25,13 @@ const routes = (made: Awaited<ReturnType<typeof makeWedding>>, householdId: stri
     ['PUT', `/households/${householdId}`, { version: 1, data: household }],
     ['DELETE', `/households/${householdId}`, {}],
     ['POST', '/households/import', { households: [household] }],
+  ] as const
+
+/** Links hold no answers, so these still work once a wedding is finalised. */
+const linkRoutes = (householdId: string) =>
+  [
+    ['GET', `/households/${householdId}/link`, {}],
+    ['DELETE', `/households/${householdId}/link`, {}],
   ] as const
 
 const snapshot = async (weddingId: string) => {
@@ -48,18 +56,20 @@ test('only this couple can change their wedding, and not once it is finalised', 
     tokenFor('couple1a@lakeside.example'),
   ])
   const call = (method: string, path: string, data: object, headers: Record<string, string>) =>
-    request.fetch(`/api/weddings/${made.wedding}${path}`, { method, data, headers }).then((response) => response.status())
+    request
+      .fetch(`/api/weddings/${made.wedding}${path}`, { method, data: method === 'GET' ? undefined : data, headers })
+      .then((response) => response.status())
   const as = (token: string) => ({ Authorization: `Bearer ${token}` })
 
   await admin.from('weddings').update({ status: 'finalised' }).eq('id', made.wedding).throwOnError()
-  for (const [method, path, body] of routes(made, own.id)) {
+  for (const [method, path, body] of [...routes(made, own.id), ...linkRoutes(own.id)]) {
     const what = `${method} ${path}`
     expect(await call(method, path, body, as(otherCouple)), `${what} another couple here`).toBe(404)
     expect(await call(method, path, body, as(outsider)), `${what} another venue’s couple`).toBe(404)
     expect(await call(method, path, body, as(venueAdmin)), `${what} venue admin`).toBe(404)
     expect(await call(method, path, body, as('nonsense')), `${what} no session`).toBe(401)
     expect(await call(method, path, body, { origin: 'https://evil.example' }), `${what} other site`).toBe(403)
-    expect(await call(method, path, body, as(couple)), `${what} finalised`).toBe(409)
+    if (!path.endsWith('/link')) expect(await call(method, path, body, as(couple)), `${what} finalised`).toBe(409)
   }
   expect(await snapshot(made.wedding)).toEqual(before)
 })
@@ -75,6 +85,7 @@ test('one wedding cannot touch another’s records through its own routes', asyn
 
   expect(await call('PUT', `/households/${target.id}`, { version: 1, data: household })).toBe(404)
   expect(await call('DELETE', `/households/${target.id}`, {})).toBe(404)
+  expect(await call('DELETE', `/households/${target.id}/link`, {})).toBe(404)
   // The dish is on the other wedding's menu, not this one's.
   expect(await call('PUT', '/dishes', { itemId: theirs.beef, offered: true })).toBe(404)
   // Another household's guest ID becomes a new guest, and theirs stays.
@@ -105,7 +116,7 @@ test('a guest who is no longer coming loses their seat and meal choices', async 
   const headers = { Authorization: `Bearer ${await tokenFor(await makePartner(venue.id, made.wedding))}` }
   const save = async (rsvp: string) => {
     const { id, version } = await householdOf(made.wedding)
-    const data = { name: 'Test family', guests: [{ id: made.guest, name: 'Renamed', ageGroup: 'adult', rsvp }] }
+    const data = { name: 'Test family', guests: [{ ...noAnswers, id: made.guest, name: 'Renamed', ageGroup: 'adult', rsvp, meals: { [made.course]: made.beef } }] }
     const response = await request.put(`/api/weddings/${made.wedding}/households/${id}`, { data: { version, data }, headers })
     expect(response.status()).toBe(200)
     const [seats, meals] = await Promise.all([

@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import { readHouseholds } from '../../lib/data'
-import { save } from '../../lib/requests'
+import { callApi } from '../../lib/requests'
 import { ageLabels } from '../../rsvp'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
@@ -36,7 +36,7 @@ export default function ImportScreen() {
   async function add() {
     setBusy(true)
     setError(undefined)
-    const result = await save('POST', `/weddings/${id}/households/import`, { households })
+    const result = await callApi('POST', `/weddings/${id}/households/import`, { households })
     if (result.ok) return router.dismissTo('/guests')
     setError(result.message)
     // If the answer got lost on the way back, this shows the guests as repeated.

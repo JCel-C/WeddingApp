@@ -2,7 +2,7 @@ import { dietaryTagLabels, type DietaryTag } from '@repo/core'
 import { useCallback, useState } from 'react'
 import { StyleSheet, Switch, View } from 'react-native'
 import { readMenu } from '../../lib/data'
-import { save } from '../../lib/requests'
+import { callApi } from '../../lib/requests'
 import { useTheme } from '../../lib/theme'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
@@ -23,7 +23,7 @@ export default function DishesScreen() {
   async function offer(itemId: string, isOffered: boolean, confirmedGuests?: number) {
     setSaving(itemId)
     setProblem(undefined)
-    const result = await save('PUT', `/weddings/${id}/dishes`, { itemId, offered: isOffered, confirmedGuests })
+    const result = await callApi('PUT', `/weddings/${id}/dishes`, { itemId, offered: isOffered, confirmedGuests })
     if (result.ok) {
       setAsking(undefined)
       await loaded.refresh()

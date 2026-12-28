@@ -136,43 +136,70 @@ export function Field({ label, hint, style, ...props }: TextInputProps & { label
   )
 }
 
-/** A row of options, where one is always chosen. */
+interface Options<T extends string> {
+  /** Read aloud. */
+  label: string
+  /** Shown above the options. */
+  title?: string
+  options: Record<T, string>
+}
+
+/** A row of options, where one is chosen. */
 export function Choice<T extends string>({
-  label,
-  options,
   value,
   onChange,
-}: {
-  label: string
-  options: Record<T, string>
-  value: T
-  onChange: (value: T) => void
-}) {
+  ...props
+}: Options<T> & { value: T | undefined; onChange: (value: T) => void }) {
+  return <Chips {...props} role="radio" isChosen={(option) => option === value} onPress={onChange} />
+}
+
+/** A row of options, where any number are chosen. */
+export function Choices<T extends string>({
+  values,
+  onChange,
+  ...props
+}: Options<T> & { values: T[]; onChange: (values: T[]) => void }) {
+  const toggle = (option: T) =>
+    onChange(values.includes(option) ? values.filter((value) => value !== option) : [...values, option])
+  return <Chips {...props} role="checkbox" isChosen={(option) => values.includes(option)} onPress={toggle} />
+}
+
+function Chips<T extends string>({
+  label,
+  title,
+  options,
+  role,
+  isChosen,
+  onPress,
+}: Options<T> & { role: 'radio' | 'checkbox'; isChosen: (option: T) => boolean; onPress: (option: T) => void }) {
   const theme = useTheme()
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.choices}>
-      {(Object.keys(options) as T[]).map((option) => {
-        const chosen = option === value
-        return (
-          <Pressable
-            key={option}
-            accessibilityRole="radio"
-            accessibilityLabel={options[option]}
-            accessibilityState={{ checked: chosen }}
-            aria-checked={chosen}
-            onPress={() => onChange(option)}
-            style={[
-              styles.choice,
-              { borderColor: chosen ? theme.primary : theme.mutedText },
-              chosen && { backgroundColor: theme.primary },
-            ]}
-          >
-            <Txt tone={chosen ? 'onPrimary' : 'text'} size={14}>
-              {options[option]}
-            </Txt>
-          </Pressable>
-        )
-      })}
+    <View style={styles.field}>
+      {title && <Txt bold>{title}</Txt>}
+      <View role={role === 'radio' ? 'radiogroup' : 'group'} accessibilityLabel={label} style={styles.choices}>
+        {(Object.keys(options) as T[]).map((option) => {
+          const chosen = isChosen(option)
+          return (
+            <Pressable
+              key={option}
+              accessibilityRole={role}
+              accessibilityLabel={options[option]}
+              accessibilityState={{ checked: chosen }}
+              aria-checked={chosen}
+              onPress={() => onPress(option)}
+              style={[
+                styles.choice,
+                { borderColor: chosen ? theme.primary : theme.mutedText },
+                chosen && { backgroundColor: theme.primary },
+              ]}
+            >
+              <Txt tone={chosen ? 'onPrimary' : 'text'} size={14}>
+                {options[option]}
+              </Txt>
+            </Pressable>
+          )
+        })}
+      </View>
     </View>
   )
 }

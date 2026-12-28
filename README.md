@@ -41,6 +41,8 @@ As `admin@rosewood.example` you can set up rooms, tables, menus, the brand and t
 
 On the phone, a couple picks the dishes to offer and manages their guests. To accept an invitation there, tap **I have an invitation** and paste the link from the email.
 
+To reply as a guest, open a household in the app, tap **Share invitation**, and open the link on any device on the same Wi-Fi.
+
 To see an invitation from start to finish, create a venue, open the test inbox and follow the link:
 
 ```powershell

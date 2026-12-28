@@ -1,12 +1,23 @@
-import { householdSchema, joinNames, type AgeGroup, type Rsvp } from '@repo/core'
+import {
+  dietaryNeedLabels,
+  formatMoment,
+  formatPlainDate,
+  householdSchema,
+  joinNames,
+  noAnswers,
+  type AgeGroup,
+  type Answers,
+} from '@repo/core'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { readHousehold } from '../../../lib/data'
-import { save } from '../../../lib/requests'
+import { Share } from 'react-native'
+import { offeredCourses, readHousehold, readMenu } from '../../../lib/data'
+import { callApi } from '../../../lib/requests'
+import { apiUrl } from '../../../lib/supabase'
 import { useLoad } from '../../../lib/use-load'
 import { useWedding } from '../../../lib/wedding'
 import { ageLabels, rsvpLabels } from '../../../rsvp'
-import { Button, Card, Choice, Confirm, ErrorText, Field, Heading, Page, Txt, Waiting } from '../../../ui'
+import { Button, Card, Choice, Choices, Confirm, ErrorText, Field, Heading, Page, Txt, Waiting } from '../../../ui'
 
 export default function HouseholdScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -33,18 +44,19 @@ function ExistingHousehold({ id }: { id: string }) {
   return <HouseholdForm existing={loaded.data} />
 }
 
-interface GuestDraft {
+interface GuestDraft extends Answers {
   key: number
   id?: string
   name: string
   ageGroup: AgeGroup
-  rsvp: Rsvp
 }
-const newGuest = (key: number): GuestDraft => ({ key, name: '', ageGroup: 'adult', rsvp: 'pending' })
+const newGuest = (key: number): GuestDraft => ({ key, name: '', ageGroup: 'adult', ...noAnswers })
 
 function HouseholdForm({ existing }: { existing?: Existing }) {
   const router = useRouter()
-  const weddingId = useWedding().wedding.id
+  const { id: weddingId, menuId } = useWedding().wedding
+  const menu = useLoad(useCallback(() => readMenu({ id: weddingId, menuId }), [weddingId, menuId]))
+  const courses = menu.data && offeredCourses(menu.data)
   const [start] = useState(existing)
   const [name, setName] = useState(start?.name ?? '')
   const [guests, setGuests] = useState<GuestDraft[]>(
@@ -59,7 +71,16 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
     setGuests((all) => all.map((guest) => (guest.key === key ? { ...guest, ...values } : guest)))
 
   async function submit() {
-    const parsed = householdSchema.safeParse({ name: name.trim() || suggestedName, guests })
+    // Leaves out any dish that has been withdrawn. Without the menu, the server checks.
+    const answered = guests.map((guest) => ({
+      ...guest,
+      meals: Object.fromEntries(
+        Object.entries(guest.meals).filter(
+          ([course, dish]) => !courses || courses.some(({ id, dishes }) => id === course && dishes.some((d) => d.id === dish)),
+        ),
+      ),
+    }))
+    const parsed = householdSchema.safeParse({ name: name.trim() || suggestedName, guests: answered })
     if (!parsed.success) {
       // Point at the missing guest name, rather than the household name made from it.
       const issue = parsed.error.issues.find(({ path }) => path[0] === 'guests') ?? parsed.error.issues[0]
@@ -69,8 +90,8 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
     setError(undefined)
     const path = `/weddings/${weddingId}/households`
     const result = start
-      ? await save('PUT', `${path}/${start.id}`, { version: start.version, data: parsed.data })
-      : await save('POST', path, { data: parsed.data })
+      ? await callApi('PUT', `${path}/${start.id}`, { version: start.version, data: parsed.data })
+      : await callApi('POST', path, { data: parsed.data })
     if (result.ok) return router.dismissTo('/guests')
     setError(result.message)
     setBusy(undefined)
@@ -80,7 +101,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
     if (!start) return
     setBusy('delete')
     setError(undefined)
-    const result = await save('DELETE', `/weddings/${weddingId}/households/${start.id}`)
+    const result = await callApi('DELETE', `/weddings/${weddingId}/households/${start.id}`)
     if (result.ok) return router.dismissTo('/guests')
     setError(result.message)
     setBusy(undefined)
@@ -89,6 +110,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
 
   return (
     <Page>
+      {start && <Invitation household={start} weddingId={weddingId} />}
       {guests.map((guest, index) => (
         <Card key={guest.key}>
           <Field
@@ -112,7 +134,38 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
             onChange={(rsvp) => change(guest.key, { rsvp })}
           />
           {start?.guests.find(({ id }) => id === guest.id)?.rsvp === 'attending' && guest.rsvp !== 'attending' && (
-            <Txt size={14}>Saving this clears their meal choices and seat.</Txt>
+            <Txt size={14}>Saving this clears their meal choices, dietary details and seat.</Txt>
+          )}
+          {guest.rsvp === 'attending' && (
+            <>
+              {!courses && menu.problem && <ErrorText>The dishes couldn’t be loaded. You can still save the rest.</ErrorText>}
+              {courses?.map((course) => (
+                <Choice
+                  key={course.id}
+                  title={course.name}
+                  label={`Guest ${index + 1} ${course.name}`}
+                  options={Object.fromEntries(course.dishes.map((dish) => [dish.id, dish.name]))}
+                  value={guest.meals[course.id]}
+                  onChange={(dish) => change(guest.key, { meals: { ...guest.meals, [course.id]: dish } })}
+                />
+              ))}
+              <Choices
+                title="Dietary needs"
+                label={`Guest ${index + 1} dietary needs`}
+                options={dietaryNeedLabels}
+                values={guest.dietaryTags}
+                onChange={(dietaryTags) => change(guest.key, { dietaryTags })}
+              />
+              <Field
+                label="Allergies"
+                accessibilityLabel={`Guest ${index + 1} allergies`}
+                hint="The kitchen sees this exactly as written."
+                value={guest.allergyText}
+                onChangeText={(allergyText) => change(guest.key, { allergyText })}
+                multiline
+                maxLength={500}
+              />
+            </>
           )}
           {guests.length > 1 && (
             <Button
@@ -130,7 +183,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
       />
       <Field
         label="Household name"
-        hint="Guests see this on their invitation."
+        hint="A short name for your own list."
         placeholder={suggestedName}
         value={name}
         onChangeText={setName}
@@ -151,5 +204,64 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
           <Button label="Delete household" onPress={() => setDeleting(true)} quiet />
         ))}
     </Page>
+  )
+}
+
+/** The household's private link. The phone's share sheet sends it, or copies it. */
+function Invitation({ household, weddingId }: { household: Existing; weddingId: string }) {
+  const { wedding } = useWedding()
+  const [busy, setBusy] = useState<'share' | 'cancel'>()
+  const [asking, setAsking] = useState(false)
+  const [cancelled, setCancelled] = useState(false)
+  const [error, setError] = useState<string>()
+  const path = `/weddings/${weddingId}/households/${household.id}/link`
+
+  async function share() {
+    setBusy('share')
+    setError(undefined)
+    const result = await callApi('GET', path)
+    if (result.ok) {
+      const where = `${formatPlainDate(wedding.date)} at ${wedding.venueName}`
+      const link = `${apiUrl}${String(result.data.path)}`
+      // Closing the share sheet without sending is not a problem.
+      await Share.share({
+        message: `You’re invited to the wedding of ${wedding.coupleNames}, ${where}. Please reply here: ${link}`,
+      }).catch(() => {})
+      setCancelled(false)
+    } else {
+      setError(result.message)
+    }
+    setBusy(undefined)
+  }
+
+  async function cancel() {
+    setBusy('cancel')
+    setError(undefined)
+    const result = await callApi('DELETE', path)
+    if (result.ok) setCancelled(true)
+    else setError(result.message)
+    setAsking(false)
+    setBusy(undefined)
+  }
+
+  return (
+    <Card>
+      <Heading>Invitation</Heading>
+      <Txt>{household.repliedAt ? `Last replied ${formatMoment(household.repliedAt, wedding.timeZone)}.` : 'No reply through the link yet.'}</Txt>
+      {cancelled && <Txt accessibilityRole="alert">The old link no longer works. Share the invitation again to send a new one.</Txt>}
+      {error && <ErrorText>{error}</ErrorText>}
+      <Button label="Share invitation" onPress={share} busy={busy === 'share'} />
+      {asking ? (
+        <Confirm
+          message="Anyone who has the current link won’t be able to open it. Replies are kept."
+          action="Yes, cancel the link"
+          busy={busy === 'cancel'}
+          onConfirm={cancel}
+          onCancel={() => setAsking(false)}
+        />
+      ) : (
+        <Button label="Cancel the link" onPress={() => setAsking(true)} quiet />
+      )}
+    </Card>
   )
 }

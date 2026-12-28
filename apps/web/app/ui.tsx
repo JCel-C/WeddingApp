@@ -51,7 +51,7 @@ export function Select({ label, hint, children, ...select }: Labels & ComponentP
 
 export function Button(props: ComponentProps<'button'>) {
   return (
-    <button className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60" {...props} />
+    <button className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:opacity-60" {...props} />
   )
 }
 

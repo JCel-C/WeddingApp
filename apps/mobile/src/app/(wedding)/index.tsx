@@ -33,7 +33,7 @@ export default function HomeScreen() {
   const { wedding, refresh: refreshWedding } = useWedding()
   const { id, menuId } = wedding
   const router = useRouter()
-  const loaded = useLoad(useCallback(() => readProgress({ id, menuId }), [id, menuId]))
+  const loaded = useLoad(useCallback(() => readProgress({ id, menuId }), [id, menuId]), { live: true })
   // Only a pull shows the spinner, not each quiet refresh.
   const [pulling, setPulling] = useState(false)
 

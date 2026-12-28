@@ -10,8 +10,11 @@ export interface VenueBrand extends BrandColours {
   coverPath: string | null
 }
 
-/** A page in a venue's look. The brand preview uses it too, so they always match. */
-export function Branded({ brand, children }: { brand: VenueBrand; children: ReactNode }) {
+/**
+ * A page in a venue's look. The brand preview uses it too, so they always match.
+ * With a title, such as the couple's names, the venue's name becomes a smaller line.
+ */
+export function Branded({ brand, title, children }: { brand: VenueBrand; title?: string; children: ReactNode }) {
   return (
     <div style={brandStyle(brandTokens(brand))} className="flex min-h-full flex-col bg-background text-text">
       {/* Plain images, because they are already sized for this when uploaded. */}
@@ -24,7 +27,8 @@ export function Branded({ brand, children }: { brand: VenueBrand; children: Reac
           // eslint-disable-next-line @next/next/no-img-element
           <img src={assetUrl(brand.logoPath)} alt="" className="max-h-24 max-w-48 self-start object-contain" />
         )}
-        <h1 className="text-3xl font-semibold text-primary-text">{brand.name}</h1>
+        {title && <p className="text-muted">{brand.name}</p>}
+        <h1 className="text-3xl font-semibold break-words text-primary-text">{title ?? brand.name}</h1>
         {brand.welcomeText && <p className="whitespace-pre-line">{brand.welcomeText}</p>}
         {children}
       </div>

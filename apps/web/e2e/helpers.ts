@@ -144,3 +144,12 @@ export async function makePartner(venueId: string, weddingId: string) {
     .throwOnError()
   return email
 }
+
+/** The household's guest link, as the couple's app gets it. */
+export async function guestLink(request: APIRequestContext, weddingId: string, partner: string) {
+  const { data } = await admin.from('households').select('id').eq('wedding_id', weddingId).single().throwOnError()
+  const response = await request.get(`/api/weddings/${weddingId}/households/${data.id}/link`, {
+    headers: { Authorization: `Bearer ${await tokenFor(partner)}` },
+  })
+  return { householdId: data.id, path: ((await response.json()) as { path: string }).path }
+}

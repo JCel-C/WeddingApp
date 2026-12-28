@@ -1,6 +1,6 @@
 import { invitationTokenIn, minimumPasswordLength } from '@repo/core'
 import { useState } from 'react'
-import { save } from './lib/requests'
+import { callApi } from './lib/requests'
 import { useSession } from './lib/session'
 import { supabase } from './lib/supabase'
 import { Button, ErrorText, Field, Txt } from './ui'
@@ -28,7 +28,7 @@ export function JoinForm({
 
     setBusy(true)
     setError(undefined)
-    const result = await save('POST', '/invitations/accept', session ? { token } : { token, password })
+    const result = await callApi('POST', '/invitations/accept', session ? { token } : { token, password })
     if (!result.ok) {
       setError(result.message)
       return setBusy(false)

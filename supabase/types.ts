@@ -456,6 +456,12 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token_hash": string,"p_user_id": string }; Returns: boolean
                            },
+"allow_request":
+{ Args: { "p_key": string,"p_limit": number,"p_seconds": number }; Returns: boolean
+                           },
+"cancel_guest_link":
+{ Args: { "p_actor_id": string,"p_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
 "create_invitation":
 { Args: { "p_actor_id": string,"p_email": string,"p_expires_at": string,"p_role": string,"p_token_hash": string,"p_venue_id": string,"p_wedding_id": string }; Returns: string
                            },
@@ -485,6 +491,9 @@ isOneToOne: false
                            },
 "save_menu":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: Json
+                           },
+"save_reply":
+{ Args: { "p_guests": Json,"p_household_id": string,"p_link_version": number,"p_version": number }; Returns: number
                            },
 "save_room":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: string

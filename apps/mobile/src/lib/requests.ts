@@ -20,8 +20,8 @@ export async function read<T>(
 
 type Result = { ok: true; data: Record<string, unknown> } | { ok: false; message: string; confirmGuests?: number }
 
-/** Saves something through the web app's API. Its messages are written for people. */
-export async function save(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<Result> {
+/** Calls the web app's API, which makes every change. Its messages are written for people. */
+export async function callApi(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<Result> {
   let response: Response
   try {
     const { data } = await supabase.auth.getSession()
@@ -32,7 +32,7 @@ export async function save(method: 'POST' | 'PUT' | 'DELETE', path: string, body
         // The API reads a request without this header as one from a web page.
         Authorization: `Bearer ${data.session?.access_token ?? 'signed-out'}`,
       },
-      body: JSON.stringify(body ?? {}),
+      ...(method !== 'GET' && { body: JSON.stringify(body ?? {}) }),
     })
   } catch {
     return { ok: false, message: new OfflineError().message }

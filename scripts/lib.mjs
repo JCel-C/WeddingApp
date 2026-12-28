@@ -63,6 +63,8 @@ export function ensureSupabase() {
       SUPABASE_SECRET_KEY: status.SECRET_KEY,
       DATABASE_URL: status.DB_URL,
       APP_URL: 'http://localhost:3100',
+      // Signs guest links. Hosted environments need their own long random value.
+      GUEST_LINK_SECRET: 'local-only-not-a-secret-0123456789abcdef',
       // Mailpit, the local test inbox. Its web page is at MAILPIT_URL.
       SMTP_URL: 'smtp://127.0.0.1:54325',
       EMAIL_FROM: 'WeddingApp <no-reply@weddingapp.example>',

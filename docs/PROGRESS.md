@@ -43,6 +43,19 @@ Built: accepting an invitation, a home screen in the venue's brand, choosing dis
 
 `couple-api.spec.ts` checks that nobody else can change a couple's wedding, and that nothing changes once it is finalised.
 
+## Phase 4: Guest invitation and RSVP (done 2026-12-28)
+
+Built: the branded guest page with replies, dishes, dietary needs, allergy text and a confirmation. In the couple's app: share and cancel links, live replies, and editing guests' answers.
+
+**Done when**, in `apps/web/e2e/guest.spec.ts` unless noted:
+- [x] A guest can reply for a household of four on a small phone without zooming. Tested at 320 pixels wide.
+- [x] A guest can return through the same link and change their reply before the deadline. After it, the reply is read-only.
+- [x] Altered, cancelled and expired links are refused, and reveal nothing.
+- [x] Fetching a link as a preview bot changes no data.
+- [x] Pages work with a keyboard and a screen reader. A test replies using only the keyboard, and an automated scan finds no problems. **Not yet tried with a real screen reader.**
+
+Sharing, cancelling and live replies are in `couple-app.spec.ts`.
+
 ## Next
 
-Phase 4: guest invitation and RSVP. Raise `households.version` whenever a guest replies, so a couple's older copy can't overwrite the reply.
+Phase 5: layout and seating. A reply that changes to "not coming" already clears the seat, in the database.

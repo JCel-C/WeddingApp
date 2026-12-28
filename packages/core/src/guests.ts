@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { answersSchema } from './replies'
 
-export const rsvpSchema = z.enum(['pending', 'attending', 'declined'])
+export const rsvpSchema = answersSchema.shape.rsvp
 export type Rsvp = z.infer<typeof rsvpSchema>
 export const ageGroupSchema = z.enum(['adult', 'child'])
 export type AgeGroup = z.infer<typeof ageGroupSchema>
@@ -18,7 +19,7 @@ const householdName = z
 export const householdSchema = z.object({
   name: householdName,
   guests: z
-    .array(z.object({ id: z.uuid().optional(), name: personName, ageGroup: ageGroupSchema, rsvp: rsvpSchema }))
+    .array(answersSchema.extend({ id: z.uuid().optional(), name: personName, ageGroup: ageGroupSchema }))
     .min(1, 'Add at least one guest.')
     .max(30, 'Use a second household for more than 30 guests.'),
 })

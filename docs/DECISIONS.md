@@ -100,3 +100,25 @@ One line is one household. The app never guesses a surname, shows how it read th
 
 ## 2026-12-28: A guest who isn't coming loses their seat and meals
 The database does this itself, so it holds whoever makes the change.
+
+## 2026-12-28: Guest links
+A link holds the household ID and link version, signed with `GUEST_LINK_SECRET`. Changing the secret cancels every link. Every link that doesn't work gets the same page, whatever the reason. The API returns only the path, and the app adds the web address it already uses, so links also open on a phone during development.
+
+## 2026-12-28: Counting requests
+Counts are kept in the database, so they hold with several servers and need no extra service. Addresses are scrambled first, and counts older than a day are cleared from time to time. Opening a link raises a count, but never touches wedding data. The host in front of the app must set `X-Forwarded-For` itself; check this in Phase 7.
+
+## 2026-12-28: Replies
+- A household can reply for some people and return for the rest. Everyone who is coming needs a dish for each course that has any.
+- Someone who isn't coming keeps no dietary details, because the kitchen doesn't need them.
+- Without a last day to reply, replies close after the wedding day.
+- The couple can edit meals, dietary needs and allergy text at any time before the numbers are final, because late guests are told to contact them.
+- Allergy text is stored and shown exactly as typed.
+
+## 2026-12-28: Live replies
+The home and guest screens load again every 10 seconds while open. That meets the 15-second goal without keeping a connection open.
+
+## 2026-12-28: Pictures come from our own address
+The web app passes venue pictures on from storage, so they load wherever the page does.
+
+## 2026-12-28: Accessibility checks
+`@axe-core/playwright`, a development dependency, scans the guest page in every state. It finds only some problems, so try a real screen reader before the alpha.

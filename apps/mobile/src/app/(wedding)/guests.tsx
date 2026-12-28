@@ -1,8 +1,9 @@
+import { dietaryNeedLabels } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { readHouseholds, type HouseholdRow } from '../../lib/data'
+import { readHouseholds, readMenu, type HouseholdRow } from '../../lib/data'
 import { useTheme } from '../../lib/theme'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
@@ -12,8 +13,22 @@ import { Button, Field, StaleNotice, Txt, Waiting } from '../../ui'
 export default function GuestsScreen() {
   const theme = useTheme()
   const router = useRouter()
-  const { id } = useWedding().wedding
-  const loaded = useLoad(useCallback(() => readHouseholds(id), [id]))
+  const { id, menuId } = useWedding().wedding
+  const loaded = useLoad(
+    useCallback(async () => {
+      const [households, menu] = await Promise.all([readHouseholds(id), readMenu({ id, menuId })])
+      const dishes = menu.courses.flatMap((course) => course.menu_items.map((dish) => ({ course: course.id, ...dish })))
+      // Each guest's dishes by name, in the order they are served.
+      return households.map((household) => ({
+        ...household,
+        guests: household.guests.map((guest) => ({
+          ...guest,
+          dishes: dishes.filter((dish) => guest.meals[dish.course] === dish.id).map((dish) => dish.name),
+        })),
+      }))
+    }, [id, menuId]),
+    { live: true },
+  )
   const [search, setSearch] = useState('')
   const [pulling, setPulling] = useState(false)
   const bottom = useSafeAreaInsets().bottom
@@ -77,32 +92,55 @@ export default function GuestsScreen() {
   )
 }
 
+/** What the kitchen has to know. Allergies are shown exactly as they were written. */
+function needs(guest: HouseholdWithDishes['guests'][number]): string[] {
+  return [
+    guest.dishes.join(' · '),
+    guest.dietaryTags.map((tag) => dietaryNeedLabels[tag]).join(' · '),
+    guest.allergyText.trim() && `Allergies: ${guest.allergyText}`,
+  ].filter((line) => line !== '')
+}
+
+const describeGuest = (guest: HouseholdWithDishes['guests'][number]) =>
+  [guest.name, rsvpLabels[guest.rsvp], ...needs(guest)].join(', ')
+
+type HouseholdWithDishes = Omit<HouseholdRow, 'guests'> & {
+  guests: (HouseholdRow['guests'][number] & { dishes: string[] })[]
+}
+
 /** Memoised, so a long list redraws only the rows that changed. */
 const HouseholdCard = memo(function HouseholdCard({
   household,
   onOpen,
 }: {
-  household: HouseholdRow
+  household: HouseholdWithDishes
   onOpen: (id: string) => void
 }) {
   const theme = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${household.name}. ${household.guests.map((guest) => `${guest.name}, ${rsvpLabels[guest.rsvp]}`).join('. ')}`}
+      accessibilityLabel={`${household.name}. ${household.guests.map((guest) => describeGuest(guest)).join('. ')}`}
       onPress={() => onOpen(household.id)}
       style={({ pressed }) => [styles.household, { backgroundColor: theme.surface }, pressed && styles.pressed]}
     >
       <Txt bold>{household.name}</Txt>
       {household.guests.map((guest) => (
-        <View key={guest.id} style={styles.guest}>
-          <Txt style={styles.name}>
-            {guest.name}
-            {guest.ageGroup === 'child' && ' (child)'}
-          </Txt>
-          <Txt tone="mutedText" size={14}>
-            {rsvpLabels[guest.rsvp]}
-          </Txt>
+        <View key={guest.id}>
+          <View style={styles.guest}>
+            <Txt style={styles.name}>
+              {guest.name}
+              {guest.ageGroup === 'child' && ' (child)'}
+            </Txt>
+            <Txt tone="mutedText" size={14}>
+              {rsvpLabels[guest.rsvp]}
+            </Txt>
+          </View>
+          {needs(guest).map((line) => (
+            <Txt key={line} size={14}>
+              {line}
+            </Txt>
+          ))}
         </View>
       ))}
     </Pressable>

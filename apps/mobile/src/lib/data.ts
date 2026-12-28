@@ -1,5 +1,5 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, rsvpSchema } from '@repo/core'
+import { ageGroupSchema, answersSchema } from '@repo/core'
 import { read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
@@ -8,7 +8,7 @@ export async function readMyWeddings(userId: string) {
   const rows = await read(
     supabase
       .from('wedding_members')
-      .select('weddings (id, couple_names, wedding_date, status, menu_id, venues (name, venue_branding (*)))')
+      .select('weddings (id, couple_names, wedding_date, status, menu_id, venues (name, time_zone, venue_branding (*)))')
       .eq('user_id', userId),
   )
   return rows
@@ -24,6 +24,7 @@ export async function readMyWeddings(userId: string) {
         finalised: wedding.status === 'finalised',
         menuId: wedding.menu_id,
         venueName: wedding.venues.name,
+        timeZone: wedding.venues.time_zone,
         welcomeText: brand.welcome_text,
         logo: picture(brand.logo_path),
         cover: picture(brand.cover_photo_path),
@@ -55,14 +56,30 @@ export async function readMenu({ id, menuId }: Pick<Wedding, 'id' | 'menuId'>) {
   return { courses, offered: offered.map((row) => row.item_id) }
 }
 
-const guestFields = 'id, name, age_group, rsvp'
+const guestFields =
+  'id, name, age_group, rsvp, dietary_tags, allergy_text, guest_meal_choices (course_id, item_id)'
 
-function toGuest(row: { id: string; name: string; age_group: string; rsvp: string }) {
+interface GuestRow {
+  id: string
+  name: string
+  age_group: string
+  rsvp: string
+  dietary_tags: string[]
+  allergy_text: string
+  guest_meal_choices: { course_id: string; item_id: string }[]
+}
+
+function toGuest(row: GuestRow) {
   return {
     id: row.id,
     name: row.name,
     ageGroup: ageGroupSchema.parse(row.age_group),
-    rsvp: rsvpSchema.parse(row.rsvp),
+    ...answersSchema.parse({
+      rsvp: row.rsvp,
+      meals: Object.fromEntries(row.guest_meal_choices.map((choice) => [choice.course_id, choice.item_id])),
+      dietaryTags: row.dietary_tags,
+      allergyText: row.allergy_text,
+    }),
   }
 }
 
@@ -86,13 +103,20 @@ export async function readHousehold(weddingId: string, id: string) {
   const [row] = await read(
     supabase
       .from('households')
-      .select(`id, display_name, version, guests (${guestFields})`)
+      .select(`id, display_name, version, last_replied_at, guests (${guestFields})`)
       .eq('wedding_id', weddingId)
       .eq('id', id)
       .order('position', { referencedTable: 'guests' })
       .order('id', { referencedTable: 'guests' }),
   )
-  return row ? { id: row.id, name: row.display_name, version: row.version, guests: row.guests.map(toGuest) } : null
+  if (!row) return null
+  return {
+    id: row.id,
+    name: row.display_name,
+    version: row.version,
+    repliedAt: row.last_replied_at,
+    guests: row.guests.map(toGuest),
+  }
 }
 
 /** What the home screen counts. Leaves out names and dietary answers, which it doesn't show. */
@@ -116,9 +140,18 @@ export async function readProgress(wedding: Pick<Wedding, 'id' | 'menuId'>) {
     offeredItemIds: menu.offered,
     guests: households.flatMap((household) =>
       household.guests.map((guest) => ({
-        rsvp: rsvpSchema.parse(guest.rsvp),
+        rsvp: answersSchema.shape.rsvp.parse(guest.rsvp),
         chosenCourseIds: guest.guest_meal_choices.map((choice) => choice.course_id),
       })),
     ),
   }
+}
+
+export type Menu = Awaited<ReturnType<typeof readMenu>>
+
+/** The courses guests can choose from, with only the dishes on offer. */
+export function offeredCourses({ courses, offered }: Menu) {
+  return courses
+    .map(({ id, name, menu_items }) => ({ id, name, dishes: menu_items.filter((dish) => offered.includes(dish.id)) }))
+    .filter((course) => course.dishes.length > 0)
 }

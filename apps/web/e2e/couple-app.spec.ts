@@ -353,6 +353,69 @@ test('saving without a connection keeps what was typed', async ({ page }) => {
   await expect(page.getByText('There’s a problem with the connection.')).toBeVisible()
 })
 
+test('a couple shares a link, sees the reply arrive, and cancels the link', async ({ page, browser }) => {
+  // Stands in for the phone's share sheet.
+  await page.addInitScript(() => {
+    const shared: string[] = []
+    Object.assign(window, { shared })
+    Object.defineProperty(navigator, 'share', { value: async ({ text }: { text: string }) => void shared.push(text) })
+  })
+  const shared = () => page.evaluate(() => (window as unknown as { shared: string[] }).shared)
+  const linkIn = (text: string) => text.match(/http:\S+\/i\/\S+$/)![0]
+  const share = async (times: number) => {
+    await button(page, 'Share invitation').click()
+    await expect.poll(async () => (await shared()).length).toBe(times)
+    return (await shared()).at(-1)!
+  }
+
+  await openApp(page, partner)
+  await button(page, 'Guests (1)').click()
+  await button(page, /^Test family/).click()
+  await expect(page.getByText('No reply through the link yet.')).toBeVisible()
+  const message = await share(1)
+  expect(message).toContain('the wedding of Zola & Kim, 4 May 2030 at Test Venue.')
+  // The same link again, not a new one each time.
+  expect(linkIn(await share(2))).toBe(linkIn(message))
+
+  // The couple watches the list while a guest replies, and touches nothing.
+  await page.goBack()
+  await expect(button(page, 'Test family. Test guest, Coming, Beef')).toBeVisible()
+  const guest = await browser.newPage()
+  await guest.goto(linkIn(message))
+  await guest.getByLabel('Risotto').check()
+  await guest.getByLabel('Vegetarian').check()
+  await guest.getByLabel('Allergies for Test guest').fill('Nuts!! (all)')
+  await guest.getByRole('button', { name: 'Send reply' }).click()
+  await expect(guest.getByText('Thank you.')).toBeVisible()
+  await expect(
+    button(page, 'Test family. Test guest, Coming, Risotto, Vegetarian, Allergies: Nuts!! (all)'),
+  ).toBeVisible({ timeout: 15_000 })
+
+  await button(page, /^Test family/).click()
+  await expect(page.getByText(/^Last replied /)).toBeVisible()
+  await button(page, 'Cancel the link').click()
+  await button(page, 'Yes, cancel the link').click()
+  await expect(page.getByText('The old link no longer works.')).toBeVisible()
+  expect((await guest.goto(linkIn(message)))?.status()).toBe(404)
+  expect((await guest.goto(linkIn(await share(3))))?.status()).toBe(200)
+  await guest.close()
+})
+
+test('the couple can still edit answers after the last day to reply', async ({ page }) => {
+  await admin.from('weddings').update({ rsvp_deadline: '2026-01-01T00:00:00Z' }).eq('id', made.wedding).throwOnError()
+  await openApp(page, partner)
+  await button(page, 'Guests (1)').click()
+  await button(page, /^Test family/).click()
+  await expect(page.getByRole('radio', { name: 'Beef' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Risotto' }).click()
+  await page.getByRole('checkbox', { name: 'No gluten' }).click()
+  await page.getByLabel('Guest 1 allergies').fill('  Shellfish ')
+  await button(page, 'Save').click()
+  await expect(button(page, /Risotto, No gluten, Allergies:\s+Shellfish/)).toBeVisible()
+  const { data } = await admin.from('guests').select('allergy_text').eq('id', made.guest).single().throwOnError()
+  expect(data.allergy_text).toBe('  Shellfish ')
+})
+
 test('someone from a venue team finds no wedding here', async ({ page }) => {
   await openApp(page, venue.staff)
   await expect(page.getByText('Venue teams sign in on the web.')).toBeVisible()
