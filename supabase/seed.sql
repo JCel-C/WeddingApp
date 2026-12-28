@@ -1,7 +1,10 @@
 -- Invented data only. Two venues with two weddings each, and at least one row
 -- in every table for every venue and wedding, so isolation can be tested.
 --
--- Every seeded account has the password below. It is for local use only.
+-- Password for every account below, for local use only:
+--   local-password-only
+--
+-- Accounts:
 --   admin@rosewood.example    staff@rosewood.example
 --   admin@lakeside.example    staff@lakeside.example
 --   couple1a@rosewood.example couple1b@rosewood.example (first wedding)
