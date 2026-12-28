@@ -9,7 +9,10 @@ import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { startReports } from '../lib/reports'
 import { SessionProvider, useSession } from '../lib/session'
+
+startReports()
 
 export default function RootLayout() {
   return (

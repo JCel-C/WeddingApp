@@ -78,6 +78,17 @@ Built: in the couple's app, a list of exactly who and what is missing, and submi
 - [x] The sheets print clearly in black and white, with nothing cut off. `final.spec.ts` checks A4 pages with 150 guests, long names and the longest allergy text, and the PDFs were looked at. **Not yet printed on paper.**
 - [x] The "vegetarian test" passes as an automated end-to-end test. In `final.spec.ts`.
 
+## Phase 7: Alpha release (stage 1 of 3 done 2026-12-28)
+
+Stage 1 built, on this computer only: exporting and deleting a wedding, error reports without personal data, "Send feedback", a draft privacy notice, backup and restore, settings for staging, alpha and phone builds, and a check for secrets.
+
+**Done when**
+- [ ] The full chain has been done on a real iPhone, a real Android phone and a laptop, against the alpha environment. **Needs stages 2 and 3.**
+- [ ] A backup has been restored successfully. `pnpm test:backup` proves it on a temporary database. **Still to do with the alpha environment.**
+- [x] No secrets or privileged keys are in the repo or client bundles. `pnpm check:secrets`, also in CI.
+- [x] Deleting a wedding removes its guests, answers and files. `supabase/tests/delete-wedding.test.ts` checks every table, and `apps/web/e2e/wedding-data.spec.ts` checks the whole path. Weddings have no files of their own.
+- [x] `docs/ALPHA_GUIDE.md` tells a venue, a couple and a guest how to take part. Its addresses are filled in at stage 2.
+
 ## Next
 
-Phase 7: alpha release.
+Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).

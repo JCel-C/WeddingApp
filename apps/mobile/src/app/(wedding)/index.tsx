@@ -2,6 +2,7 @@ import { formatPlainDate, joinNames, weddingProgress, type ToDo } from '@repo/co
 import { useRouter, type Href } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
+import { AboutButtons } from '../../about-buttons'
 import { readProgress } from '../../lib/data'
 import { supabase } from '../../lib/supabase'
 import { useLoad } from '../../lib/use-load'
@@ -121,6 +122,7 @@ export default function HomeScreen() {
       <Button label="Room plan" onPress={() => router.push('/plan')} quiet />
       <Button label="Dishes" onPress={() => router.push('/dishes')} quiet />
       <Button label="Final numbers" onPress={() => router.push('/final')} quiet />
+      <AboutButtons privacy="/privacy" />
       <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />
     </Page>
   )

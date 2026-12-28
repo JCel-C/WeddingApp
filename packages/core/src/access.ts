@@ -39,10 +39,13 @@ export const createVenueSchema = z.object({
   adminEmail: emailSchema,
 })
 
-/** What each part of the venue console lets you change. */
-export type VenueArea = 'weddings' | 'setup' | 'branding' | 'team'
+/** Deleting a wedding needs the couple's names typed out, so it can't happen by a slip. */
+export const deleteWeddingSchema = z.object({ coupleNames: z.string().trim().min(1, 'Type the couple’s names.').max(200) })
 
-/** Staff do everything except branding and managing other staff. */
+/** What each part of the venue console lets you change. */
+export type VenueArea = 'weddings' | 'setup' | 'branding' | 'team' | 'data'
+
+/** Staff do everything except branding, managing other staff, and exporting or deleting a wedding. */
 export function canManage(role: VenueRole, area: VenueArea): boolean {
   return role === 'admin' || area === 'weddings' || area === 'setup'
 }

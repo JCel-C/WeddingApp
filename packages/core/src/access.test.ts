@@ -8,8 +8,8 @@ test('admins invite staff and couples, staff invite only couples', () => {
   expect(canInvite('staff', 'couple')).toBe(true)
 })
 
-test('staff manage weddings and setup, but not branding or the team', () => {
-  const areas = ['weddings', 'setup', 'branding', 'team'] as const
+test('staff manage weddings and setup, but not branding, the team or a wedding’s data', () => {
+  const areas = ['weddings', 'setup', 'branding', 'team', 'data'] as const
   expect(areas.filter((area) => canManage('admin', area))).toEqual(areas)
   expect(areas.filter((area) => canManage('staff', area))).toEqual(['weddings', 'setup'])
 })

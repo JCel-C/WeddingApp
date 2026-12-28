@@ -1,5 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseEnv } from 'node:util'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -16,13 +19,14 @@ export function stopTree(child) {
   else child.kill()
 }
 
-function fail(message) {
+export function fail(message) {
   console.error(`\n${message}\n`)
   process.exit(1)
 }
 
-function readStatus() {
-  const result = spawnSync('pnpm exec supabase status -o json', { cwd: root, shell: true, encoding: 'utf8' })
+/** `flags` can point to another local copy of the database. Pass only fixed text. */
+export function readStatus(flags = '') {
+  const result = spawnSync(`pnpm exec supabase status -o json ${flags}`, { cwd: root, shell: true, encoding: 'utf8' })
   if (result.status !== 0) return null
   // Notices can surround the JSON, so take only the object.
   const json = result.stdout.slice(result.stdout.indexOf('{'), result.stdout.lastIndexOf('}') + 1)
@@ -58,6 +62,8 @@ export function ensureSupabase() {
       EXPO_PUBLIC_SUPABASE_URL: status.API_URL,
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
       EXPO_PUBLIC_API_URL: 'http://localhost:3100',
+      NEXT_PUBLIC_FEEDBACK_EMAIL: 'feedback@weddingapp.example',
+      EXPO_PUBLIC_FEEDBACK_EMAIL: 'feedback@weddingapp.example',
     },
     server: {
       SUPABASE_SECRET_KEY: status.SECRET_KEY,
@@ -71,4 +77,18 @@ export function ensureSupabase() {
       MAILPIT_URL: status.MAILPIT_URL,
     },
   }
+}
+
+export const hostedEnvironments = ['staging', 'alpha']
+
+/** The settings of an environment: "local", or a hosted one, from its own file that Git ignores. */
+export function settingsFor(environment) {
+  if (environment === 'local') {
+    const { client, server } = ensureSupabase()
+    return { ...client, ...server }
+  }
+  if (!hostedEnvironments.includes(environment)) fail(`Choose one of: local, ${hostedEnvironments.join(', ')}.`)
+  const file = join(root, `.env.${environment}`)
+  if (!existsSync(file)) fail(`There is no .env.${environment} file. Copy .env.example to it and fill it in.`)
+  return parseEnv(readFileSync(file, 'utf8'))
 }

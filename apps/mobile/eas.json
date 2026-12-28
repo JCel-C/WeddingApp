@@ -1,0 +1,30 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "node": "24.13.0",
+      "pnpm": "12.31.0",
+      "distribution": "internal",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "staging": {
+      "extends": "base",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging"
+      }
+    },
+    "alpha": {
+      "extends": "base",
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "alpha"
+      }
+    }
+  }
+}

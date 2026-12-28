@@ -1,6 +1,7 @@
 import 'server-only'
 import { NextResponse } from 'next/server'
 import type { z } from 'zod'
+import { reportLater } from './report'
 import { setting } from './settings'
 import { bearerClient, sessionClient } from './supabase'
 
@@ -23,6 +24,7 @@ export async function respond(work: () => Promise<object>, status = 200): Promis
   } catch (error) {
     if (error instanceof ApiError) return NextResponse.json({ error: error.message, ...error.details }, { status: error.status })
     console.error('API error:', error instanceof Error ? error.message : 'unknown')
+    reportLater(error)
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
   }
 }

@@ -1,4 +1,4 @@
-import { dateInZone } from '@repo/core'
+import { canManage, dateInZone } from '@repo/core'
 import { notFound } from 'next/navigation'
 import { emailsOf, venuePage } from '../../../../../lib/venue-page'
 import { Card } from '../../../../ui'
@@ -6,12 +6,13 @@ import { InviteForm } from '../../invite-form'
 import { PendingInvitations } from '../../pending-invitations'
 import { FinalVersions } from './final-versions'
 import { LiveNumbers } from './live-numbers'
+import { WeddingData } from './wedding-data'
 import { WeddingForm } from './wedding-form'
 import { WeddingPlan } from './wedding-plan'
 
 export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/weddings/[id]'>) {
   const { slug, id } = await params
-  const { client, venue } = await venuePage(slug)
+  const { client, venue, role } = await venuePage(slug)
   const [rooms, menus] = await Promise.all([
     client.from('rooms').select('id, name').eq('venue_id', venue.id).order('name').throwOnError(),
     client.from('menus').select('id, name').eq('venue_id', venue.id).order('name').throwOnError(),
@@ -88,6 +89,16 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
           }}
         />
       </Card>
+      {canManage(role, 'data') && (
+        <Card>
+          <h2 className="text-lg font-semibold">Wedding data</h2>
+          <WeddingData
+            url={`/api/venues/${venue.id}/weddings/${wedding.id}`}
+            coupleNames={wedding.couple_names}
+            home={`/venue/${slug}`}
+          />
+        </Card>
+      )}
     </>
   )
 }

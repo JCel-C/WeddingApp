@@ -16,7 +16,12 @@
     "db:stop": "supabase stop",
     "db:reset": "node scripts/with-supabase.mjs supabase db reset",
     "db:types": "supabase gen types typescript > supabase/types.ts",
-    "venue:create": "node scripts/create-venue.mjs"
+    "venue:create": "node scripts/create-venue.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "test:backup": "node scripts/test-backup.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:release": "node scripts/check-release.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

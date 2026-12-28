@@ -1,5 +1,6 @@
 import { canManage } from '@repo/core'
 import { venuePage } from '../../../lib/venue-page'
+import { AboutLinks } from '../../about-links'
 import { SignOutButton } from '../../sign-out-button'
 import { VenueNav } from './venue-nav'
 
@@ -30,6 +31,7 @@ export default async function VenueLayout({ params, children }: LayoutProps<'/ve
         <VenueNav links={links} home={`/venue/${slug}`} />
       </header>
       <main className="flex flex-col gap-4 print:block">{children}</main>
+      <AboutLinks from="venue" />
     </div>
   )
 }

@@ -477,6 +477,12 @@ isOneToOne: false
 "delete_setup":
 { Args: { "p_actor_id": string,"p_id": string,"p_kind": string,"p_venue_id": string }; Returns: undefined
                            },
+"delete_wedding":
+{ Args: { "p_actor_id": string,"p_couple_names": string,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
+"export_wedding":
+{ Args: { "p_actor_id": string,"p_venue_id": string,"p_wedding_id": string }; Returns: Json
+                           },
 "import_households":
 { Args: { "p_actor_id": string,"p_data": Json,"p_wedding_id": string }; Returns: number
                            },

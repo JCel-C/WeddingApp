@@ -57,6 +57,10 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - Anything about a whole wedding (what is missing, totals, sheets, changes) reads a snapshot, through `readSnapshot` in `apps/web/lib/snapshot.ts` and the functions in `packages/core/src/final.ts`. Submitted versions never change, so `snapshotSchema` must keep reading old ones.
 - Printed sheets use `Sheet`. Check them with the print test in `apps/web/e2e/final.spec.ts`, and look at the PDF too.
 - Database functions raise `UE404` or `UE409` with a message written for people. The API passes those on.
+- Error reports go only through `cleanReport` in `packages/core/src/reports.ts`, which keeps what is known to be safe and drops messages. Never call Sentry anywhere else. `apps/web/e2e/reports.spec.ts` records what is really sent.
+- Whatever belongs to a wedding must go when it is deleted. `supabase/tests/delete-wedding.test.ts` finds tables by their `wedding_id`. If weddings ever get files, `delete_wedding` must remove those too. `export_wedding` must include anything new.
+- `packages/core/src/privacy.ts` is the privacy notice for the web and the app. Change it with any change to what is collected, shared or kept.
+- Hosted settings live in `.env.staging` and `.env.alpha`, which only the owner fills in. Don't open or print them. `docs/RELEASE.md` has the steps.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
 - If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.
 - Don't run `pnpm test` and `pnpm test:e2e` at the same time: they share one database.

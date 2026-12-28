@@ -150,3 +150,28 @@ The web app passes venue pictures on from storage, so they load wherever the pag
 
 ## 2026-12-28: Live numbers for the venue
 The wedding page loads its data again every 10 seconds while it is visible, like the couple's app.
+
+## 2026-12-28: Exporting and deleting a wedding
+- Only venue admins can do either. Deleting needs the couple's names typed out, and the database checks them.
+- Deleting is immediate and permanent. It also removes the couple's sign-ins, unless they are used for another wedding or a venue. A record stays that a wedding was deleted, without names.
+- The export is one JSON file with everything the app holds. Each export is recorded.
+- Weddings have no files of their own, only venues do. A test fails if a new kind of file storage is added without deleting it too.
+- Backups still hold a deleted wedding until they are deleted themselves.
+
+## 2026-12-28: Error reports
+- Reports go to Sentry, with every automatic feature off. A new report is built from a short list of safe facts, instead of removing what looks personal.
+- Error messages are dropped, because they can quote an answer. Only a database code is kept.
+- Crashes in the phone's own code are not reported, because those reports would skip the cleaning.
+- Without a Sentry address, nothing loads and nothing is sent. This is so locally.
+- Source maps are not uploaded yet, so phone and browser reports name a place in the built code. Uploading needs an account.
+
+## 2026-12-28: Backups
+- `pnpm backup` saves the rows, sign-ins and pictures. The tables come from the migrations, so both sides must have the same ones.
+- A backup can only be restored into an empty environment, so it can never overwrite anything. Everything is read back and compared.
+- Backups are not encrypted. Keep them on an encrypted disk.
+
+## 2026-12-28: Release settings
+- The app ID is empty in `packages/core/product.json` until the owner chooses it, and installable builds refuse to start without it.
+- Staging gets its own app ID and name, so both apps fit on one phone.
+- The icon is a neutral placeholder.
+- Vercel replaces `X-Forwarded-For` itself, so the guest limits can trust it: <https://vercel.com/docs/headers/request-headers>.

@@ -149,6 +149,8 @@ test('both partners sign in and see each other’s changes', async ({ page, brow
   await button(page, /^Ada Moyo/).click()
   await button(page, 'Delete household').click()
   await button(page, 'Yes, delete household').click()
+  // Back on the list means that it has been deleted.
+  await expect(button(page, 'Add a household')).toBeVisible()
   await expect(button(page, /^Ada Moyo/)).toHaveCount(0)
   await button(second, /^Ada Moyo/).click()
   await expect(second.getByRole('heading', { name: 'No longer on your list' })).toBeVisible()

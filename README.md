@@ -61,9 +61,16 @@ pnpm venue:create "My Test Venue" my-test-venue owner@example.com
 | `pnpm db:reset` | Rebuilds the local database from migrations and seed data. **Erases local data** |
 | `pnpm db:types` | Updates `supabase/types.ts` after a migration |
 | `pnpm venue:create "Name" slug email` | Creates a venue and emails its first admin an invitation |
+| `pnpm test:backup` | Proves that a backup can be restored, using a second, temporary database |
+| `pnpm backup local` | Saves the data, sign-ins and pictures in `backups/` |
+| `pnpm restore local <folder>` | Puts a backup into an **empty** environment and checks it |
+| `pnpm check:secrets` | Looks for secrets in the project and in built apps. Add `--history` to search all of Git |
+| `pnpm check:release alpha` | Checks the settings of `staging` or `alpha` |
 | `pnpm db:start`, `pnpm db:stop` | Starts or stops only the database |
 
 Press Ctrl+C to stop `pnpm dev`. The database keeps running until `pnpm db:stop`.
+
+To put it online, see [docs/RELEASE.md](docs/RELEASE.md). For the people testing it, see [docs/ALPHA_GUIDE.md](docs/ALPHA_GUIDE.md).
 
 ## If something goes wrong
 

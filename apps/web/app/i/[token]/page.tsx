@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { formatPlainDate } from '@repo/core'
 import { findGuestInvitation } from '../../../lib/guest-links'
+import { AboutLinks } from '../../about-links'
 import { Branded } from '../../branded'
 import { ReplyForm } from './reply-form'
 
@@ -39,6 +40,7 @@ export default async function GuestPage({ params }: PageProps<'/i/[token]'>) {
           courses={courses}
           hasReplied={hasReplied}
         />
+        <AboutLinks from="guest" privacy={`/i/${token}/privacy`} />
       </Branded>
     </main>
   )

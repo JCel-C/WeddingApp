@@ -10,3 +10,5 @@ overrides:
 allowBuilds:
   # Works without its install script, which only speeds up starting.
   esbuild: false
+  # Only uploads source maps, which needs an account.
+  '@sentry/cli': false

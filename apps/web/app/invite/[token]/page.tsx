@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { findInvitation } from '../../../lib/invitations'
 import { sessionClient } from '../../../lib/supabase'
 import { SignOutButton } from '../../sign-out-button'
+import { AboutLinks } from '../../about-links'
 import { Branded } from '../../branded'
 import { Screen } from '../../ui'
 import { AcceptForm } from './accept-form'
@@ -40,6 +41,7 @@ export default async function InvitePage({ params }: PageProps<'/invite/[token]'
       <Screen title={invitation.brand.name}>
         <p>You’re invited to join the venue team.</p>
         {form}
+        <AboutLinks from="venue" />
       </Screen>
     )
   }
@@ -48,6 +50,7 @@ export default async function InvitePage({ params }: PageProps<'/invite/[token]'
       <Branded brand={invitation.brand}>
         <p>You’re invited to plan your wedding with us.</p>
         {form}
+        <AboutLinks from="couple" />
       </Branded>
     </main>
   )

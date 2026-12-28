@@ -1,6 +1,7 @@
 import { productName, signInSchema } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+import { AboutButtons } from '../../about-buttons'
 import { supabase } from '../../lib/supabase'
 import { Button, ErrorText, Field, Heading, Page } from '../../ui'
 
@@ -52,6 +53,7 @@ export default function SignInScreen() {
       {error && <ErrorText>{error}</ErrorText>}
       <Button label="Sign in" onPress={signIn} busy={busy} />
       <Button label="I have an invitation" onPress={() => router.push('/join')} quiet />
+      <AboutButtons privacy="/privacy-notice" />
     </Page>
   )
 }

@@ -26,9 +26,11 @@ jobs:
           - name: Unit and database tests
             run: pnpm test
           - name: End-to-end tests
-            run: pnpm --filter @repo/web exec playwright install --with-deps chromium && pnpm test:e2e
+            run: pnpm --filter @repo/web exec playwright install --with-deps chromium && pnpm test:e2e && pnpm check:secrets
           - name: Mobile bundle
-            run: pnpm --filter @repo/mobile exec expo export --platform android --platform ios
+            run: pnpm --filter @repo/mobile exec expo export --platform android --platform ios && pnpm check:secrets
+          - name: Backup and restore
+            run: pnpm test:backup
     steps:
       # Linux may give these ports to outgoing connections, which stops Supabase from starting.
       - name: Reserve the local Supabase ports
