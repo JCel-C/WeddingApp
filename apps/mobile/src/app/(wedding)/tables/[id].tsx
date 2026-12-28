@@ -3,14 +3,15 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { readGuestNames, readPlan } from '../../../lib/data'
+import { readGuests, readPlan, type HouseholdWithDishes } from '../../../lib/data'
 import { callApi } from '../../../lib/requests'
 import { useTheme } from '../../../lib/theme'
 import { useLoad } from '../../../lib/use-load'
 import { useWedding } from '../../../lib/wedding'
+import { needs } from '../../../needs'
 import { Button, ErrorText, Field, Heading, Page, StaleNotice, Tabs, Txt, Waiting } from '../../../ui'
 
-type Guest = Awaited<ReturnType<typeof readGuestNames>>[number]
+type Guest = HouseholdWithDishes['guests'][number] & { household: string }
 
 /** Who sits at one table, and everyone who still needs a seat. */
 export default function TableScreen() {
@@ -18,12 +19,13 @@ export default function TableScreen() {
   const theme = useTheme()
   const router = useRouter()
   const bottom = useSafeAreaInsets().bottom
-  const { id, venueId, finalised } = useWedding().wedding
+  const { id, venueId, menuId, finalised } = useWedding().wedding
   const loaded = useLoad(
     useCallback(async () => {
-      const [plan, guests] = await Promise.all([readPlan({ id, venueId }), readGuestNames(id)])
+      const [plan, households] = await Promise.all([readPlan({ id, venueId }), readGuests({ id, menuId })])
+      const guests = households.flatMap(({ name, guests }): Guest[] => guests.map((guest) => ({ ...guest, household: name })))
       return { plan, guests }
-    }, [id, venueId]),
+    }, [id, venueId, menuId]),
     { live: true },
   )
   const { refresh, data } = loaded
@@ -33,7 +35,7 @@ export default function TableScreen() {
   const [saving, setSaving] = useState<string>()
   const [error, setError] = useState<string>()
 
-  const { table, type, sitting, names, waiting } = useMemo(() => {
+  const { table, type, sitting, people, waiting } = useMemo(() => {
     const here = data?.plan.tables.find((each) => each.id === tableId)
     const seated = new Set(data?.plan.tables.flatMap((each) => each.seats.map((seat) => seat.guestId)))
     return {
@@ -41,7 +43,7 @@ export default function TableScreen() {
       type: data?.plan.rules.tableTypes.find((each) => each.id === here?.tableTypeId),
       /** Who is in each seat. */
       sitting: Object.fromEntries(here?.seats.map((seat) => [seat.seatNumber, seat.guestId]) ?? []) as Record<number, string | undefined>,
-      names: Object.fromEntries(data?.guests.map((guest) => [guest.id, guest.name]) ?? []) as Record<string, string | undefined>,
+      people: Object.fromEntries(data?.guests.map((guest) => [guest.id, guest]) ?? []) as Record<string, Guest | undefined>,
       waiting: data?.guests.filter((guest) => guest.rsvp === 'attending' && !seated.has(guest.id)) ?? [],
     }
   }, [data, tableId])
@@ -80,7 +82,11 @@ export default function TableScreen() {
       </Page>
     )
   }
-  const nameOf = (guestId: string) => names[guestId] ?? 'A guest'
+  const nameOf = (guestId: string) => people[guestId]?.name ?? 'A guest'
+  const needsAt = (guestId: string) => {
+    const guest = people[guestId]
+    return guest ? needs(guest) : []
+  }
   const pending = data.guests.filter((guest) => guest.rsvp === 'pending').length
 
   const full = next === undefined
@@ -140,9 +146,16 @@ export default function TableScreen() {
             if (guestId) {
               return (
                 <View key={number} style={[styles.seat, { borderColor: theme.surface, backgroundColor: theme.surface }]}>
-                  <Txt style={styles.name}>
-                    {number}. {nameOf(guestId)}
-                  </Txt>
+                  <View style={styles.sitting}>
+                    <Txt>
+                      {number}. {nameOf(guestId)}
+                    </Txt>
+                    {needsAt(guestId).map((line) => (
+                      <Txt key={line} size={14}>
+                        {line}
+                      </Txt>
+                    ))}
+                  </View>
                   {!finalised && (
                     <Pressable
                       accessibilityRole="button"
@@ -240,6 +253,7 @@ const styles = StyleSheet.create({
   header: { gap: 8 },
   seat: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 8 },
   name: { flex: 1 },
+  sitting: { flex: 1, paddingVertical: 8 },
   status: { gap: 8, paddingHorizontal: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   remove: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   guest: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },

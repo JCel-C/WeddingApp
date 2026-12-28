@@ -54,6 +54,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - Test the guest page at 320 pixels wide, and scan every new state with axe in `apps/web/e2e/guest.spec.ts`.
 - Room plans: read with `planColumns` and `toPlan`, and check with `layoutProblems`, all from `packages/core`. A table's position is its middle.
 - Screen readers skip `PlanCanvas`, so every screen that shows it also needs a list of the tables. Give each view the whole screen with `Tabs`, and check it at 360 by 640 pixels.
+- Anything about a whole wedding (what is missing, totals, sheets, changes) reads a snapshot, through `readSnapshot` in `apps/web/lib/snapshot.ts` and the functions in `packages/core/src/final.ts`. Submitted versions never change, so `snapshotSchema` must keep reading old ones.
+- Printed sheets use `Sheet`. Check them with the print test in `apps/web/e2e/final.spec.ts`, and look at the PDF too.
 - Database functions raise `UE404` or `UE409` with a message written for people. The API passes those on.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
 - If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.

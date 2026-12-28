@@ -135,3 +135,18 @@ The web app passes venue pictures on from storage, so they load wherever the pag
 ## 2026-12-28: Seats
 - Each seat is saved at once. The app sends where it last saw the guest, so only real clashes are refused and both partners can seat guests together.
 - Removing a table that has seated guests asks first, with the number of guests.
+
+## 2026-12-28: Final numbers
+- One database function, `wedding_snapshot`, describes a whole wedding. The readiness list, the venue's live numbers and the submitted versions all use it. A submission is refused if anything changed after it was checked.
+- Besides rule 9, submitting is blocked while a room plan has problems, there is no room or menu, a course has no dishes, or nobody is coming. Without these, the sheets would be wrong or empty.
+- Staff can reopen a wedding, because they do everything except branding and managing staff.
+- A version keeps guests' names and dietary answers, so a sheet can be printed again exactly. They are deleted only with the wedding. Decide in Phase 7 how long to keep them.
+- Changes are listed against the version before, or any earlier one that is chosen.
+
+## 2026-12-28: Printed sheets
+- They are ordinary pages printed by the browser, so they need no PDF package. The heading repeats on every page, because loose pages get mixed up.
+- The room is drawn at the largest usual scale that fits, such as 1:100. That is exact only when printed at 100%.
+- A sheet says so if a newer version exists, or if the wedding was reopened after it.
+
+## 2026-12-28: Live numbers for the venue
+The wedding page loads its data again every 10 seconds while it is visible, like the couple's app.

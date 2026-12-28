@@ -194,3 +194,38 @@ export async function guestLink(request: APIRequestContext, weddingId: string, p
   })
   return { householdId: data.id, path: ((await response.json()) as { path: string }).path }
 }
+
+/** Adds guests who are coming to the wedding's household, and returns their IDs by name. */
+export async function addGuests(
+  venueId: string,
+  weddingId: string,
+  guests: { name: string; age_group?: string; rsvp?: string; dietary_tags?: string[]; allergy_text?: string }[],
+) {
+  const { data: household } = await admin.from('households').select('id').eq('wedding_id', weddingId).single().throwOnError()
+  const { data } = await admin
+    .from('guests')
+    .insert(
+      guests.map((guest, index) => ({
+        venue_id: venueId, wedding_id: weddingId, household_id: household.id, rsvp: 'attending', position: index + 1,
+        age_group: 'adult', dietary_tags: [] as string[], allergy_text: '', ...guest,
+      })),
+    )
+    .select('id, name')
+    .throwOnError()
+  return Object.fromEntries(data.map(({ id, name }) => [name, id])) as Record<string, string>
+}
+
+/** Gives guests a dish and a seat, without checking any rule. */
+export async function settle(
+  venueId: string,
+  made: { wedding: string; course: string },
+  guests: { id: string; dish?: string; table?: string; seat?: number }[],
+) {
+  const inWedding = { venue_id: venueId, wedding_id: made.wedding }
+  const meals = guests.flatMap(({ id, dish }) => (dish ? [{ ...inWedding, guest_id: id, course_id: made.course, item_id: dish }] : []))
+  const seats = guests.flatMap(({ id, table, seat }) =>
+    table && seat ? [{ ...inWedding, guest_id: id, layout_table_id: table, seat_number: seat }] : [],
+  )
+  if (meals.length) await admin.from('guest_meal_choices').insert(meals).throwOnError()
+  if (seats.length) await admin.from('seat_assignments').insert(seats).throwOnError()
+}

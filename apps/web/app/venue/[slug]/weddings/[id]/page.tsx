@@ -4,6 +4,8 @@ import { emailsOf, venuePage } from '../../../../../lib/venue-page'
 import { Card } from '../../../../ui'
 import { InviteForm } from '../../invite-form'
 import { PendingInvitations } from '../../pending-invitations'
+import { FinalVersions } from './final-versions'
+import { LiveNumbers } from './live-numbers'
 import { WeddingForm } from './wedding-form'
 import { WeddingPlan } from './wedding-plan'
 
@@ -39,6 +41,19 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
   return (
     <>
       <h1 className="text-2xl font-semibold">{wedding.couple_names}</h1>
+      <Card>
+        <h2 className="text-lg font-semibold">Final numbers</h2>
+        <FinalVersions
+          client={client}
+          venue={venue}
+          base={`/venue/${slug}/weddings/${wedding.id}`}
+          wedding={{ id: wedding.id, finalised: wedding.status === 'finalised' }}
+        />
+      </Card>
+      <Card>
+        <h2 className="text-lg font-semibold">Live numbers</h2>
+        <LiveNumbers weddingId={wedding.id} />
+      </Card>
       <Card>
         <h2 className="text-lg font-semibold">The couple</h2>
         {emails.size > 0 ? (

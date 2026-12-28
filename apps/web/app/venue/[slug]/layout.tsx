@@ -16,8 +16,8 @@ export default async function VenueLayout({ params, children }: LayoutProps<'/ve
   ].map(({ href, label }) => ({ label, href: `/venue/${slug}${href}` }))
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
-      <header className="flex flex-col gap-3 border-b border-muted pb-3">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6 print:block print:max-w-none print:p-0">
+      <header className="flex flex-col gap-3 border-b border-muted pb-3 print:hidden">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-xl font-semibold">{venue.name}</p>
           <div className="flex flex-wrap gap-3 text-sm">
@@ -29,7 +29,7 @@ export default async function VenueLayout({ params, children }: LayoutProps<'/ve
         </div>
         <VenueNav links={links} home={`/venue/${slug}`} />
       </header>
-      <main className="flex flex-col gap-4">{children}</main>
+      <main className="flex flex-col gap-4 print:block">{children}</main>
     </div>
   )
 }

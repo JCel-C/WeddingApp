@@ -18,7 +18,7 @@ export async function read<T>(
   throw new Error('Something went wrong. Please try again.')
 }
 
-type Result = { ok: true; data: Record<string, unknown> } | { ok: false; message: string; confirmGuests?: number }
+type Result = { ok: true; data: Record<string, unknown> } | { ok: false; message: string; offline?: boolean; confirmGuests?: number }
 
 /** Calls the web app's API, which makes every change. Its messages are written for people. */
 export async function callApi(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<Result> {
@@ -35,7 +35,7 @@ export async function callApi(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: s
       ...(method !== 'GET' && { body: JSON.stringify(body ?? {}) }),
     })
   } catch {
-    return { ok: false, message: new OfflineError().message }
+    return { ok: false, message: new OfflineError().message, offline: true }
   }
   const answer = await response.json().catch(() => ({}))
   if (response.ok) return { ok: true, data: answer }

@@ -28,6 +28,7 @@ function routes(existing: Awaited<ReturnType<typeof makeWedding>>, roomId: strin
     ['DELETE', `/menus/${existing.menu}`, {}, true],
     ['POST', '/weddings', { data: wedding }, true],
     ['PUT', `/weddings/${existing.wedding}`, { data: wedding, confirmedGuests: 99 }, true],
+    ['POST', `/weddings/${existing.wedding}/reopen`, {}, true],
     ['DELETE', `/invitations/${randomUUID()}`, {}, true],
     ['PUT', '/branding', branding, false],
     ['PUT', '/branding/images/logo', {}, false],
@@ -77,6 +78,8 @@ test('one venue cannot use or change another venue’s records through its own r
     expect(await call('PUT', `/menus/${theirs.menu}`, { data: menu, version: 1, confirmedGuests: 99 })).toBe(404)
     expect(await call('DELETE', `/menus/${theirs.menu}`, {})).toBe(404)
     expect(await call('PUT', `/weddings/${theirs.wedding}`, { data: wedding, confirmedGuests: 99 })).toBe(404)
+    await admin.from('weddings').update({ status: 'finalised' }).eq('id', theirs.wedding).throwOnError()
+    expect(await call('POST', `/weddings/${theirs.wedding}/reopen`, {})).toBe(404)
     expect(await call('POST', '/weddings', { data: { ...wedding, menuId: theirs.menu } })).toBe(404)
 
     // Another venue's course and dish IDs become new records, and theirs stay.

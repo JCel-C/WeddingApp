@@ -67,6 +67,17 @@ Built: a room plan to scale in the couple's app, with an editor to add, drag, tu
 - [x] If both partners edit at once, the later save is refused with a clear message.
 - [x] Every action also works without dragging, using a list and buttons.
 
+## Phase 6: Final numbers and venue sheets (done 2026-12-28)
+
+Built: in the couple's app, a list of exactly who and what is missing, and submitting. In the console, live numbers, every submitted version, what changed between versions, reopening, a kitchen sheet and a setup sheet. A table's seats now show dishes and dietary needs.
+
+**Done when**
+- [x] Tests prove that, for each course, dish totals equal attending guests. `packages/core/src/final.test.ts` checks this on 2,000 made-up weddings.
+- [x] Submitting is blocked, with names, for every case in rule 9. In `final.test.ts`, and in `apps/web/e2e/final.spec.ts` for the server.
+- [x] Older versions never change after the wedding is reopened. In `final.spec.ts`.
+- [x] The sheets print clearly in black and white, with nothing cut off. `final.spec.ts` checks A4 pages with 150 guests, long names and the longest allergy text, and the PDFs were looked at. **Not yet printed on paper.**
+- [x] The "vegetarian test" passes as an automated end-to-end test. In `final.spec.ts`.
+
 ## Next
 
-Phase 6: final numbers and venue sheets.
+Phase 7: alpha release.

@@ -104,8 +104,8 @@ begin
 
       insert into public.households (venue_id, wedding_id, display_name, last_replied_at)
         values (v_venue, v_wedding, v.households[w], now()) returning id into v_household;
-      insert into public.guests (venue_id, wedding_id, household_id, name)
-        values (v_venue, v_wedding, v_household, 'Sipho Example');
+      insert into public.guests (venue_id, wedding_id, household_id, name, rsvp)
+        values (v_venue, v_wedding, v_household, 'Sipho Example', 'declined');
       insert into public.guests (venue_id, wedding_id, household_id, name, rsvp, dietary_tags, allergy_text)
         values (v_venue, v_wedding, v_household, 'Ruth Example', 'attending', '{vegetarian}', 'Peanuts, even traces')
         returning id into v_guest;
@@ -118,7 +118,9 @@ begin
         values (v_venue, v_wedding, v_guest, v_table, 1);
 
       insert into public.final_versions (venue_id, wedding_id, version_number, snapshot, submitted_by)
-        values (v_venue, v_wedding, 1, '{"note": "Invented snapshot"}', v_partner);
+        values (v_venue, v_wedding, 1, public.wedding_snapshot(v_wedding), v_partner);
+      -- Reopened since, and one guest has to reply again.
+      update public.guests set rsvp = 'pending' where wedding_id = v_wedding and name = 'Sipho Example';
       insert into public.audit_events (venue_id, wedding_id, actor_id, action, entity_type, entity_id)
         values (v_venue, v_wedding, v_partner, 'submitted', 'final_version', v_wedding);
     end loop;

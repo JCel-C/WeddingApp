@@ -247,7 +247,8 @@ async function controlDatabase(page: Page) {
     table: /./,
     release: () => {},
   }
-  await page.route(/\/rest\/v1\//, async (route) => {
+  // One screen reads through the API, because the server decides what is still missing.
+  await page.route(/\/rest\/v1\/|\/api\/weddings\/[^/]+\/final$/, async (route) => {
     const table = new URL(route.request().url()).pathname.split('/').at(-1)!
     const mode = database.table.test(table) ? database.mode : 'normal'
     if (mode === 'offline') return route.abort('internetdisconnected')
@@ -277,6 +278,7 @@ const screens = [
   { name: 'room plan', what: 'your room plan', table: /^weddings$/, taps: ['Room plan'] },
   { name: 'arrange tables', what: 'your room plan', table: /^weddings$/, taps: ['Room plan', 'Arrange tables'] },
   { name: 'table', what: 'this table', table: /^weddings$/, taps: ['Room plan', 'List', /^Table 1:/] },
+  { name: 'final numbers', what: 'your final numbers', table: /^final$/, taps: ['Final numbers'] },
 ]
 for (const { name, what, table, taps } of screens) {
   test(`the ${name} screen shows loading, error and no-connection states`, async ({ page }) => {

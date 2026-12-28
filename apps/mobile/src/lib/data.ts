@@ -1,6 +1,6 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, answersSchema, layoutProblems, planColumns, tableTypeColumns, toPlan } from '@repo/core'
-import { read } from './requests'
+import { ageGroupSchema, answersSchema, layoutProblems, planColumns, tableTypeColumns, toPlan, type Readiness } from '@repo/core'
+import { callApi, OfflineError, read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
 /** The weddings this person is marrying at. Venue staff have none here. */
@@ -97,7 +97,6 @@ export async function readHouseholds(weddingId: string) {
   )
   return rows.map((row) => ({ id: row.id, name: row.display_name, guests: row.guests.map(toGuest) }))
 }
-export type HouseholdRow = Awaited<ReturnType<typeof readHouseholds>>[number]
 
 /** null if it was removed, perhaps by the other partner. */
 export async function readHousehold(weddingId: string, id: string) {
@@ -175,24 +174,23 @@ export async function readPlan({ id, venueId }: Pick<Wedding, 'id' | 'venueId'>)
   return toPlan(wedding, types)
 }
 
-/** Everyone invited, by household. Leaves out dietary answers, which seating doesn't show. */
-export async function readGuestNames(weddingId: string) {
-  const households = await read(
-    supabase
-      .from('households')
-      .select('display_name, guests (id, name, rsvp)')
-      .eq('wedding_id', weddingId)
-      .order('display_name')
-      .order('id')
-      .order('position', { referencedTable: 'guests' })
-      .order('id', { referencedTable: 'guests' }),
-  )
-  return households.flatMap((household) =>
-    household.guests.map((guest) => ({
-      id: guest.id,
-      name: guest.name,
-      household: household.display_name,
-      rsvp: answersSchema.shape.rsvp.parse(guest.rsvp),
+/** Every household, with each guest's dishes by name, in the order they are served. */
+export async function readGuests(wedding: Pick<Wedding, 'id' | 'menuId'>) {
+  const [households, menu] = await Promise.all([readHouseholds(wedding.id), readMenu(wedding)])
+  const dishes = menu.courses.flatMap((course) => course.menu_items.map((dish) => ({ course: course.id, ...dish })))
+  return households.map((household) => ({
+    ...household,
+    guests: household.guests.map((guest) => ({
+      ...guest,
+      dishes: dishes.filter((dish) => guest.meals[dish.course] === dish.id).map((dish) => dish.name),
     })),
-  )
+  }))
+}
+export type HouseholdWithDishes = Awaited<ReturnType<typeof readGuests>>[number]
+
+/** Whether the final numbers can go to the venue. The server decides, with the same check it uses on submitting. */
+export async function readReadiness(weddingId: string) {
+  const result = await callApi('GET', `/weddings/${weddingId}/final`)
+  if (result.ok) return result.data as unknown as Readiness
+  throw result.offline ? new OfflineError() : new Error(result.message)
 }

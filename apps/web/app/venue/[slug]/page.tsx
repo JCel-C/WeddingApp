@@ -7,7 +7,7 @@ export default async function WeddingsPage({ params }: PageProps<'/venue/[slug]'
   const { client, venue } = await venuePage(slug)
   const { data, error } = await client
     .from('weddings')
-    .select('id, couple_names, wedding_date, rooms (name), wedding_members (user_id), invitations (id)')
+    .select('id, couple_names, wedding_date, status, rooms (name), wedding_members (user_id), invitations (id)')
     .eq('venue_id', venue.id)
     .is('invitations.accepted_at', null)
     .is('invitations.revoked_at', null)
@@ -30,7 +30,7 @@ export default async function WeddingsPage({ params }: PageProps<'/venue/[slug]'
         return {
           id: wedding.id,
           name: wedding.couple_names,
-          detail: [formatPlainDate(wedding.wedding_date), wedding.rooms?.name ?? 'No room yet', couple].join(' · '),
+          detail: [formatPlainDate(wedding.wedding_date), wedding.rooms?.name ?? 'No room yet', couple, ...(wedding.status === 'finalised' ? ['Final numbers are in'] : [])].join(' · '),
         }
       })}
     />

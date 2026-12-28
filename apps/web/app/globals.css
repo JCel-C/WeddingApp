@@ -16,3 +16,24 @@
   --color-on-accent: var(--brand-on-accent);
   --color-primary-text: var(--brand-primary-text);
 }
+
+@page {
+  size: A4;
+  margin: 12mm;
+  @bottom-right {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    font: 9pt sans-serif;
+  }
+}
+
+/* Paper is white, and its ink may be only black. */
+@media print {
+  html {
+    --brand-background: #fff !important;
+    --brand-surface: #fff !important;
+    --brand-text: #000 !important;
+    --brand-muted: #444 !important;
+    --brand-error: #000 !important;
+    --brand-primary-text: #000 !important;
+  }
+}

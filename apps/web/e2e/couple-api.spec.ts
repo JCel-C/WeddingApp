@@ -27,13 +27,15 @@ const routes = (made: Awaited<ReturnType<typeof makeWedding>>, householdId: stri
     ['POST', '/households/import', { households: [household] }],
     ['PUT', '/layout', { version: 1, tables: [] }],
     ['PUT', '/seats', { guestId: made.guest, from: { tableId: made.guest, seatNumber: 1 }, to: null }],
+    ['POST', '/final', {}],
   ] as const
 
-/** Links hold no answers, so these still work once a wedding is finalised. */
-const linkRoutes = (householdId: string) =>
+/** These change no answers, so they still work once a wedding is finalised. */
+const otherRoutes = (householdId: string) =>
   [
     ['GET', `/households/${householdId}/link`, {}],
     ['DELETE', `/households/${householdId}/link`, {}],
+    ['GET', '/final', {}],
   ] as const
 
 const snapshot = async (weddingId: string) => {
@@ -64,14 +66,15 @@ test('only this couple can change their wedding, and not once it is finalised', 
   const as = (token: string) => ({ Authorization: `Bearer ${token}` })
 
   await admin.from('weddings').update({ status: 'finalised' }).eq('id', made.wedding).throwOnError()
-  for (const [method, path, body] of [...routes(made, own.id), ...linkRoutes(own.id)]) {
+  const changes = routes(made, own.id)
+  for (const [method, path, body] of [...changes, ...otherRoutes(own.id)]) {
     const what = `${method} ${path}`
     expect(await call(method, path, body, as(otherCouple)), `${what} another couple here`).toBe(404)
     expect(await call(method, path, body, as(outsider)), `${what} another venue’s couple`).toBe(404)
     expect(await call(method, path, body, as(venueAdmin)), `${what} venue admin`).toBe(404)
     expect(await call(method, path, body, as('nonsense')), `${what} no session`).toBe(401)
     expect(await call(method, path, body, { origin: 'https://evil.example' }), `${what} other site`).toBe(403)
-    if (!path.endsWith('/link')) expect(await call(method, path, body, as(couple)), `${what} finalised`).toBe(409)
+    if (changes.some((change) => change[0] === method && change[1] === path)) expect(await call(method, path, body, as(couple)), `${what} finalised`).toBe(409)
   }
   expect(await snapshot(made.wedding)).toEqual(before)
 })

@@ -486,6 +486,9 @@ isOneToOne: false
 "remove_venue_member":
 { Args: { "p_actor_id": string,"p_user_id": string,"p_venue_id": string }; Returns: undefined
                            },
+"reopen_wedding":
+{ Args: { "p_actor_id": string,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
 "revoke_invitation":
 { Args: { "p_actor_id": string,"p_id": string,"p_venue_id": string }; Returns: undefined
                            },
@@ -518,6 +521,12 @@ isOneToOne: false
                            },
 "set_dish_offered":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_item_id": string,"p_offered": boolean,"p_wedding_id": string }; Returns: Json
+                           },
+"submit_final":
+{ Args: { "p_actor_id": string,"p_snapshot": Json,"p_wedding_id": string }; Returns: number
+                           },
+"wedding_snapshot":
+{ Args: { "p_wedding_id": string }; Returns: Json
                            }
           }
           Enums: {

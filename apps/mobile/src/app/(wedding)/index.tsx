@@ -44,7 +44,14 @@ export default function HomeScreen() {
   const { wedding, refresh: refreshWedding } = useWedding()
   const { id, menuId, venueId } = wedding
   const router = useRouter()
-  const loaded = useLoad(useCallback(() => readProgress({ id, menuId, venueId }), [id, menuId, venueId]), { live: true })
+  const loaded = useLoad(
+    useCallback(async () => {
+      // The wedding too, because the venue can reopen it at any time.
+      const [progress] = await Promise.all([readProgress({ id, menuId, venueId }), refreshWedding()])
+      return progress
+    }, [id, menuId, venueId, refreshWedding]),
+    { live: true },
+  )
   // Only a pull shows the spinner, not each quiet refresh.
   const [pulling, setPulling] = useState(false)
 
@@ -53,7 +60,7 @@ export default function HomeScreen() {
 
   async function pull() {
     setPulling(true)
-    await Promise.all([loaded.refresh(), refreshWedding()])
+    await loaded.refresh()
     setPulling(false)
   }
 
@@ -72,6 +79,7 @@ export default function HomeScreen() {
       {wedding.finalised && (
         <Card>
           <Txt>Your final numbers are in. Ask your venue if something needs to change.</Txt>
+          <Button label="See your numbers" onPress={() => router.push('/final')} quiet />
         </Card>
       )}
 
@@ -88,23 +96,31 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      <Card>
-        <Heading>Still to do</Heading>
-        {toDo.length === 0 && <Txt>Nothing right now. Everyone has replied, chosen and has a seat.</Txt>}
-        {toDo.map((item) => {
-          const { text, action } = describe(item)
-          return (
-            <View key={item.kind} style={styles.toDo}>
-              <Txt>{text}</Txt>
-              {action && <Button label={action.label} onPress={() => router.push(action.href)} />}
-            </View>
-          )
-        })}
-      </Card>
+      {!wedding.finalised && (
+        <Card>
+          <Heading>Still to do</Heading>
+          {toDo.length === 0 && (
+            <>
+              <Txt>Everyone has replied, chosen and has a seat. Send your venue the final numbers.</Txt>
+              <Button label="Check and submit" onPress={() => router.push('/final')} />
+            </>
+          )}
+          {toDo.map((item) => {
+            const { text, action } = describe(item)
+            return (
+              <View key={item.kind} style={styles.toDo}>
+                <Txt>{text}</Txt>
+                {action && <Button label={action.label} onPress={() => router.push(action.href)} />}
+              </View>
+            )
+          })}
+        </Card>
+      )}
 
       <Button label={`Guests (${total})`} onPress={() => router.push('/guests')} quiet />
       <Button label="Room plan" onPress={() => router.push('/plan')} quiet />
       <Button label="Dishes" onPress={() => router.push('/dishes')} quiet />
+      <Button label="Final numbers" onPress={() => router.push('/final')} quiet />
       <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />
     </Page>
   )
