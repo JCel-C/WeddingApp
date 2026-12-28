@@ -13,5 +13,6 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${port}`,
     url: `http://localhost:${port}`,
     timeout: 180_000,
+    env: { APP_URL: `http://localhost:${port}` },
   },
 })

@@ -1,29 +1,42 @@
 import { defaultTokens } from '@repo/brand'
-import { productName } from '@repo/core'
+import { formatPlainDate, productName } from '@repo/core'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { readStatus } from '../lib/read-status'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { useSession } from '../lib/session'
+import { supabase } from '../lib/supabase'
+import { Button, ErrorText, Screen } from '../ui'
 
-type State = { kind: 'loading' } | { kind: 'ready'; message: string } | { kind: 'error' }
+/** Weddings this person is marrying at. Venue staff see none here. */
+async function readMyWeddings(userId: string) {
+  const { data, error } = await supabase
+    .from('wedding_members')
+    .select('weddings (id, couple_names, wedding_date, venues (name))')
+    .eq('user_id', userId)
+  if (error) throw new Error(error.message)
+  return data.map((row) => row.weddings)
+}
+
+type State =
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  | { kind: 'ready'; weddings: Awaited<ReturnType<typeof readMyWeddings>> }
 
 export default function HomeScreen() {
+  const userId = useSession()?.user.id
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (!userId) return
     let current = true
-    readStatus().then(
-      (message) => current && setState({ kind: 'ready', message }),
-      (error: unknown) => {
-        console.warn('Could not read app_status:', error)
-        if (current) setState({ kind: 'error' })
-      },
+    readMyWeddings(userId).then(
+      (weddings) => current && setState({ kind: 'ready', weddings }),
+      () => current && setState({ kind: 'error' }),
     )
     return () => {
       current = false
     }
-  }, [attempt])
+  }, [userId, attempt])
 
   function retry() {
     setState({ kind: 'loading' })
@@ -31,38 +44,32 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {productName}
-      </Text>
+    <Screen title={productName}>
       {state.kind === 'loading' && <ActivityIndicator accessibilityLabel="Loading" color={defaultTokens.text} />}
-      {state.kind === 'ready' && (
-        <View style={styles.card}>
-          <Text style={styles.label}>Read from the database</Text>
-          <Text style={styles.message}>{state.message}</Text>
-        </View>
-      )}
       {state.kind === 'error' && (
         <>
-          <Text accessibilityRole="alert" style={styles.error}>
-            The database could not be read. Check that this phone is on the same Wi-Fi as the computer.
-          </Text>
-          <Pressable accessibilityRole="button" onPress={retry} style={styles.button}>
-            <Text style={styles.buttonText}>Try again</Text>
-          </Pressable>
+          <ErrorText>Your wedding couldn’t be loaded. Check your connection.</ErrorText>
+          <Button label="Try again" onPress={retry} />
         </>
       )}
-    </SafeAreaView>
+      {state.kind === 'ready' && state.weddings.length === 0 && (
+        <Text style={styles.text}>This app is for couples. Venue teams sign in on the web.</Text>
+      )}
+      {state.kind === 'ready' &&
+        state.weddings.map((wedding) => (
+          <View key={wedding.id} style={styles.card}>
+            <Text style={styles.names}>{wedding.couple_names}</Text>
+            <Text style={styles.text}>{formatPlainDate(wedding.wedding_date)}</Text>
+            <Text style={styles.text}>{wedding.venues.name}</Text>
+          </View>
+        ))}
+      <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} />
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', gap: 16, padding: 24, backgroundColor: defaultTokens.background },
-  title: { fontSize: 30, fontWeight: '600', color: defaultTokens.text },
   card: { gap: 4, padding: 16, borderRadius: 8, backgroundColor: defaultTokens.surface },
-  label: { fontSize: 14, color: defaultTokens.mutedText },
-  message: { fontSize: 16, color: defaultTokens.text },
-  error: { fontSize: 16, color: defaultTokens.error },
-  button: { alignItems: 'center', padding: 14, borderRadius: 8, backgroundColor: defaultTokens.text },
-  buttonText: { fontSize: 16, color: defaultTokens.surface },
+  names: { fontSize: 20, fontWeight: '600', color: defaultTokens.text },
+  text: { fontSize: 16, color: defaultTokens.text },
 })

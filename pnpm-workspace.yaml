@@ -6,3 +6,7 @@ packages:
 overrides:
   # Expo SDK 58 uses React Native 0.88.2, so its Metro config must match.
   '@react-native/metro-config': 0.88.2
+
+allowBuilds:
+  # Works without its install script, which only speeds up starting.
+  esbuild: false

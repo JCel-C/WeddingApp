@@ -42,4 +42,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - The web app runs on port 3100, and its end-to-end tests on 3101.
 - Root scripts read the local database settings from the Supabase CLI and pass them to the apps, so no `.env` file is needed locally.
 - New tables are not exposed automatically: each migration must enable RLS and grant what clients may read.
-- Database tests are in `supabase/tests`, and run as real API clients.
+- Database tests are in `supabase/tests`, and run as real API clients. Add each new table to the `access` list in `isolation.test.ts` and give it seed rows for every venue and wedding.
+- After a migration, run `pnpm db:reset` and `pnpm db:types`.
+- API routes use `respond`, `readBody` and `requireUser` from `apps/web/lib/api.ts`. Read through the person's own client first, so RLS checks the tenant, and use `adminClient` only for the write.
+- Writes that belong together go in one database function that only `service_role` may call.
+- Don't run `pnpm test` and `pnpm test:e2e` at the same time: they share one database.

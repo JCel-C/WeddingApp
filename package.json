@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.31.0",
-  "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
+  "engines": {
+    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
+  },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "lint": "eslint scripts && turbo run lint",
@@ -12,7 +14,9 @@
     "test:e2e": "node scripts/with-supabase.mjs pnpm --filter @repo/web test:e2e",
     "db:start": "node scripts/with-supabase.mjs",
     "db:stop": "supabase stop",
-    "db:reset": "node scripts/with-supabase.mjs supabase db reset"
+    "db:reset": "node scripts/with-supabase.mjs supabase db reset",
+    "db:types": "supabase gen types typescript > supabase/types.ts",
+    "venue:create": "node scripts/create-venue.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

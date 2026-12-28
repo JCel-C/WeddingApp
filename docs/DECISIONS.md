@@ -34,3 +34,27 @@ It exists to prove both apps can read the database. Phase 1 can drop it once rea
 
 ## 2026-12-28: CI reserves the Supabase ports
 Linux can give ports 32768 to 60999 to outgoing connections, which includes Supabase's local ports. One CI run failed because 54324 was taken, so CI reserves 54320 to 54329 first.
+
+## 2026-12-28: `app_status` and its tests are gone
+Phase 1 dropped the temporary table. The isolation tests now cover every real table, including the read-only checks it had.
+
+## 2026-12-28: What couples can read
+Their own wedding, and their venue's details, branding, rooms, table types and menus. Not the venue's staff list, invitations or audit events.
+
+## 2026-12-28: Accounts exist only through invitations
+Public sign-up is off. The server creates the account when an invitation is accepted. The link proves the person owns the address, so there is no second confirmation email.
+
+## 2026-12-28: Invitation links
+Links last 7 days, and only a hash of the token is stored. Inviting the same address again to the same place cancels the earlier link. Someone who is already a member keeps their current role.
+
+## 2026-12-28: Couples accept on the web, then use the mobile app
+The emailed link opens a web page. Accepting inside the app belongs to Phase 3.
+
+## 2026-12-28: The app sends its own email over SMTP
+It uses nodemailer, and locally the mail goes to Supabase's test inbox. Phase 7 needs an email provider, which is an owner decision.
+
+## 2026-12-28: The web session cookie is hidden from page scripts
+Only the server uses it. The mobile app sends its access token to the API instead.
+
+## 2026-12-28: API routes are tested through Playwright
+The tests call the built app over HTTP, so cookies, origin checks and redirects are real. Vitest covers the shared rules and the database.

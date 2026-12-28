@@ -1,41 +1,23 @@
-import { createClient } from '@supabase/supabase-js'
-import { appStatusSchema, productName } from '@repo/core'
+import { productName } from '@repo/core'
+import { redirect } from 'next/navigation'
+import { sessionClient } from '../lib/supabase'
+import { SignOutButton } from './sign-out-button'
+import { Screen } from './ui'
 
-// Read the database on every request, not once at build time.
-export const dynamic = 'force-dynamic'
-
-async function readStatus(): Promise<string | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  if (!url || !key) {
-    console.error('Supabase settings are missing. Start the app with "pnpm dev" from the repository root.')
-    return null
-  }
-
-  const { data, error } = await createClient(url, key).from('app_status').select('message').single()
-  if (error) {
-    console.error('Could not read app_status:', error.message)
-    return null
-  }
-  return appStatusSchema.parse(data).message
-}
-
+/** Sends each person to their own area. */
 export default async function HomePage() {
-  const message = await readStatus()
+  const client = await sessionClient()
+  const { data } = await client.auth.getUser()
+  if (!data.user) redirect('/sign-in')
+
+  const { data: memberships, error } = await client.from('venue_members').select('venue_id').eq('user_id', data.user.id)
+  if (error) throw new Error('Could not read venue memberships')
+  if (memberships.length > 0) redirect('/venue')
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
-      <h1 className="text-3xl font-semibold">{productName}</h1>
-      {message ? (
-        <div className="rounded-lg bg-surface p-4">
-          <p className="text-sm text-muted">Read from the database</p>
-          <p data-testid="status">{message}</p>
-        </div>
-      ) : (
-        <p role="alert" className="text-error">
-          The database could not be read. Check that it is running, then reload.
-        </p>
-      )}
-    </main>
+    <Screen title={productName}>
+      <p>You’re signed in as {data.user.email}. Couples plan their wedding in the {productName} mobile app.</p>
+      <SignOutButton />
+    </Screen>
   )
 }

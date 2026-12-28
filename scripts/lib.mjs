@@ -28,15 +28,15 @@ function readStatus() {
   const json = result.stdout.slice(result.stdout.indexOf('{'), result.stdout.lastIndexOf('}') + 1)
   try {
     const status = JSON.parse(json)
-    return status.API_URL && status.PUBLISHABLE_KEY ? status : null
+    return status.API_URL && status.PUBLISHABLE_KEY && status.SECRET_KEY ? status : null
   } catch {
     return null
   }
 }
 
 /**
- * Starts local Supabase if needed and returns the settings the apps read.
- * Only the public URL and publishable key are passed on, never the secret key.
+ * Starts local Supabase if needed and returns its settings in two groups:
+ * `client` is public, and `server` must only reach the web server and tests.
  */
 export function ensureSupabase() {
   let status = readStatus()
@@ -45,16 +45,27 @@ export function ensureSupabase() {
     if (docker.status !== 0) fail('Docker is not running. Start Docker Desktop, wait until it is ready, then try again.')
 
     console.log('Starting the local database. The first run downloads several images and can take a while.')
-    const started = spawnSync('pnpm exec supabase start', { cwd: root, shell: true, stdio: 'inherit' })
+    const started = spawnSync('pnpm exec supabase start', { cwd: root, shell: true, stdio: ['inherit', 'ignore', 'inherit'] })
     if (started.status !== 0) fail('The local database did not start. See the messages above.')
     status = readStatus()
     if (!status) fail('The local database started, but its settings could not be read. Run "pnpm exec supabase status".')
   }
 
   return {
-    NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
-    EXPO_PUBLIC_SUPABASE_URL: status.API_URL,
-    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+    client: {
+      NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+      EXPO_PUBLIC_SUPABASE_URL: status.API_URL,
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+    },
+    server: {
+      SUPABASE_SECRET_KEY: status.SECRET_KEY,
+      DATABASE_URL: status.DB_URL,
+      APP_URL: 'http://localhost:3100',
+      // Mailpit, the local test inbox. Its web page is at MAILPIT_URL.
+      SMTP_URL: 'smtp://127.0.0.1:54325',
+      EMAIL_FROM: 'WeddingApp <no-reply@weddingapp.example>',
+      MAILPIT_URL: status.MAILPIT_URL,
+    },
   }
 }
