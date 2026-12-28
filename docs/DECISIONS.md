@@ -31,3 +31,6 @@ Edge functions and log analytics aren't used, and leaving them out makes startup
 
 ## 2026-12-28: `app_status` is temporary
 It exists to prove both apps can read the database. Phase 1 can drop it once real tables replace it.
+
+## 2026-12-28: CI reserves the Supabase ports
+Linux can give ports 32768 to 60999 to outgoing connections, which includes Supabase's local ports. One CI run failed because 54324 was taken, so CI reserves 54320 to 54329 first.
