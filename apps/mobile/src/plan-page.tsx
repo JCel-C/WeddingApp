@@ -1,39 +1,36 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTheme } from './lib/theme'
 
-/** The plan stays in view at the top, and the rest scrolls below it. */
-export function PlanPage({ plan, footer, children }: { plan: ReactNode; footer?: ReactNode; children: ReactNode }) {
+/** One view that fills the screen, above a short footer that never scrolls away. */
+export function PlanPage({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const theme = useTheme()
-  const [typing, setTyping] = useState(false)
-  useEffect(() => {
-    const listeners = [
-      Keyboard.addListener('keyboardDidShow', () => setTyping(true)),
-      Keyboard.addListener('keyboardDidHide', () => setTyping(false)),
-    ]
-    return () => listeners.forEach((listener) => listener.remove())
-  }, [])
-
   return (
     <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill} keyboardVerticalOffset={90}>
-        {/* Makes way for the keyboard. */}
-        <View style={typing ? styles.away : styles.plan}>{plan}</View>
-        <ScrollView style={styles.rest} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
-        {footer && !typing && <View style={[styles.footer, { borderColor: theme.mutedText }]}>{footer}</View>}
+        <View style={styles.fill}>{children}</View>
+        {footer && <View style={[styles.footer, { borderColor: theme.mutedText }]}>{footer}</View>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
 
+/** The list that can stand in for the plan, with the same row of tabs above it. */
+export function PlanList({ toolbar, children }: { toolbar: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      <View style={styles.toolbar}>{toolbar}</View>
+      <ScrollView testID="plan-list" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </>
+  )
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  plan: { flex: 6 },
-  away: { height: 0, overflow: 'hidden' },
-  rest: { flex: 5 },
-  content: { gap: 16, padding: 20 },
-  footer: { gap: 8, paddingHorizontal: 20, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  toolbar: { flexDirection: 'row', paddingHorizontal: 12, paddingBottom: 6 },
+  content: { gap: 12, paddingHorizontal: 20, paddingVertical: 12 },
+  footer: { gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
 })

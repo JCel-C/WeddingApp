@@ -158,6 +158,41 @@ export function Choice<T extends string>({
   return <Chips {...props} role="radio" isChosen={(option) => option === value} onPress={onChange} />
 }
 
+/** Switches between views that each need the whole screen. */
+export function Tabs<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: Record<T, string>
+  value: T
+  onChange: (value: T) => void
+}) {
+  const theme = useTheme()
+  return (
+    <View accessibilityRole="tablist" style={[styles.tabs, { borderColor: theme.primary }]}>
+      {(Object.keys(options) as T[]).map((option) => {
+        const chosen = option === value
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="tab"
+            accessibilityLabel={options[option]}
+            accessibilityState={{ selected: chosen }}
+            aria-selected={chosen}
+            onPress={() => onChange(option)}
+            style={[styles.tab, chosen && { backgroundColor: theme.primary }]}
+          >
+            <Txt tone={chosen ? 'onPrimary' : 'text'} bold size={14} numberOfLines={1}>
+              {options[option]}
+            </Txt>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
 /** A row of options, where any number are chosen. */
 export function Choices<T extends string>({
   values,
@@ -302,6 +337,8 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.6 },
   field: { gap: 4 },
   input: { minHeight: 48, padding: 12, fontSize: 16, borderWidth: 1, borderRadius: 8 },
+  tabs: { flex: 1, flexDirection: 'row', borderWidth: 1, borderRadius: 8, overflow: 'hidden' },
+  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderRadius: 22 },
   waiting: { flex: 1, justifyContent: 'center', gap: 16, padding: 24 },

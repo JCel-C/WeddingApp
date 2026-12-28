@@ -129,6 +129,7 @@ The web app passes venue pictures on from storage, so they load wherever the pag
 - A plan is saved as a whole, with the version it started from. If the plan has changed since, the save is refused.
 - The API checks the plan with the shared rules, then hands the room and tables it used to `save_layout`. The database refuses the save if the venue has changed them since.
 - A venue can still change a room or table that a plan uses. The couple and the venue then see what no longer fits. Phase 6 must not accept final numbers while a plan has problems.
+- The plan and its controls each get the whole screen, with tabs to switch between them, and so do a table's guests and its seats. Sharing one screen left too little room on a real phone.
 - The app draws the plan with ordinary views, so it needs no drawing package. While a table is dragged, the screen redraws only when a problem comes or goes.
 
 ## 2026-12-28: Seats

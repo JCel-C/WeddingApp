@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { admin, makePartner, makeRoom, makeVenue, makeWedding, placeTables, seededPassword, signIn, type TestVenue } from './helpers'
 
+/** A small phone, where space is tightest. */
+const phone = { width: 360, height: 640 }
 // The couple's app, drawn in a phone-sized browser, as in couple-app.spec.ts.
-test.use({ viewport: { width: 390, height: 844 }, launchOptions: { args: ['--disable-web-security'] } })
+test.use({ viewport: phone, launchOptions: { args: ['--disable-web-security'] } })
 test.describe.configure({ mode: 'parallel' })
 
 let venue: TestVenue
@@ -33,9 +35,17 @@ async function openEditor(page: Page) {
   await button(page, 'Arrange tables').click()
   await expect(button(page, /^Add Round/)).toBeVisible()
 }
+const tab = (page: Page, name: string | RegExp) => page.getByRole('tab', { name }).filter({ visible: true }).last()
 async function middle(page: Page, label: string) {
   const box = (await drawn(page, `plan-table ${label}`).boundingBox())!
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+/** Opens a table's controls from the list, without touching the plan. */
+async function openTable(page: Page, label: string) {
+  await tab(page, 'List').click()
+  const back = button(page, 'All tables')
+  if (await back.isVisible()) await back.click()
+  await button(page, label).click()
 }
 /** Drags a table by a distance in the room, and holds it there. */
 async function dragBy(page: Page, label: string, xMm: number, yMm: number) {
@@ -73,12 +83,12 @@ test('dragging shows a clash as it happens, and it can’t be saved until it’s
   await expect(page.getByRole('alert')).toHaveText('Table 1 overlaps Table 2.')
   expect(await border()).toBe('dashed')
   await page.mouse.up()
-  await expect(button(page, 'Fix the problems to save')).toBeDisabled()
+  await expect(button(page, 'Save plan')).toBeDisabled()
 
   await dragBy(page, 'Table 1', -9000, 0)
   await page.mouse.up()
   await expect(page.getByRole('alert')).toHaveText('Table 1 doesn’t fit inside the room.')
-  await expect(button(page, 'Fix the problems to save')).toBeDisabled()
+  await expect(button(page, 'Save plan')).toBeDisabled()
   expect(await places()).toEqual(before)
 
   await dragBy(page, 'Table 1', 3000, 6000)
@@ -97,21 +107,24 @@ test('every action works without dragging', async ({ page }) => {
   await openPlan(page)
   await expect(page.getByText('No tables yet.')).toBeVisible()
   await openEditor(page)
-  await button(page, 'Add Round (0 of 14 used)').click()
-  await button(page, 'Add Long (0 of 6 used)').click()
-  await button(page, 'Add Long (1 of 6 used)').click()
+  await tab(page, 'List').click()
+  await button(page, 'Add Round (0/14)').click()
+  await button(page, 'Add Long (0/6)').click()
+  await button(page, 'Add Long (1/6)').click()
 
-  await page.getByRole('radio', { name: 'Table 2' }).click()
+  await openTable(page, 'Table 2')
   await page.getByLabel('Table name').fill('Family')
   await page.getByRole('radio', { name: '2 m', exact: true }).click()
   for (const way of ['Down', 'Down', 'Down', 'Right', 'Left', 'Up']) await button(page, way).click()
   await button(page, 'Turn right 15°').click()
   await button(page, 'Turn left 15°').click()
   await button(page, 'Turn left 15°').click()
-  await page.getByRole('radio', { name: 'Table 3' }).click()
+  const spot = await page.getByText(/^Its middle is/).innerText()
+  await openTable(page, 'Table 3')
   await button(page, 'Remove Table 3').click()
-  const spot = await page.getByRole('radio', { name: 'Family' }).click().then(() => page.getByText(/^Its middle is/).innerText())
   await button(page, 'Save plan').click()
+  await expect(button(page, 'Arrange tables')).toBeVisible()
+  await tab(page, 'List').click()
   await expect(button(page, 'Family: 0 of 8 seats taken')).toBeVisible()
 
   const [family, first] = await places()
@@ -123,7 +136,9 @@ test('every action works without dragging', async ({ page }) => {
   await button(page, 'Family: 0 of 8 seats taken').click()
   await button(page, 'Seat Test guest, Test family').click()
   await expect(page.getByText('Everyone who is coming has a seat.')).toBeVisible()
+  await tab(page, /^At this table/).click()
   await button(page, 'Take Test guest off seat 1').click()
+  await tab(page, /^Add guests/).click()
   await expect(button(page, 'Seat Test guest, Test family')).toBeVisible()
 })
 
@@ -138,22 +153,25 @@ test('tapping a table seats guests, and the venue sees the same plan', async ({ 
     })),
   )
   await openPlan(page)
-  await expect(button(page, 'Table 1: 0 of 10 seats taken')).toBeVisible()
+  await expect(drawn(page, 'plan-table Table 1')).toContainText('0/10')
   const table = await middle(page, 'Table 1')
   await page.mouse.click(table.x, table.y)
   await expect(page.getByRole('heading', { name: 'Table 1' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Without a seat (3)' })).toBeVisible()
+  await expect(tab(page, 'Add guests (3)')).toBeVisible()
   await expect(page.getByText('1 guest hasn’t replied yet.')).toBeVisible()
   await expect(button(page, /^Seat Cleo/)).toHaveCount(0)
 
-  await page.getByRole('radio', { name: 'Seat 4, empty' }).click()
+  await tab(page, /^At this table/).click()
+  await button(page, 'Choose a guest for seat 4').click()
+  await expect(page.getByText('Tap a guest for seat 4.')).toBeVisible()
   await button(page, /^Seat Ada/).click()
-  await expect(button(page, 'Take Ada off seat 4')).toBeVisible()
   // Without a choice, the next guest gets the first free seat.
+  await expect(page.getByText('Tap a guest for seat 1.')).toBeVisible()
   await button(page, /^Seat Ben/).click()
+  await tab(page, 'At this table (2)').click()
+  await expect(button(page, 'Take Ada off seat 4')).toBeVisible()
   await expect(button(page, 'Take Ben off seat 1')).toBeVisible()
   await page.goBack()
-  await expect(button(page, 'Table 1: 2 of 10 seats taken')).toBeVisible()
   await expect(drawn(page, 'plan-table Table 1')).toContainText('2/10')
   await page.goBack()
   await expect(page.getByText('1 guest coming without a seat.')).toBeVisible()
@@ -203,12 +221,12 @@ test('tapping a table seats guests, and the venue sees the same plan', async ({ 
 
 test('when both partners edit at once, the later save is refused', async ({ page, browser }) => {
   await twoTables()
-  const other = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const other = await browser.newPage({ viewport: phone })
   await Promise.all([openPlan(page), openPlan(other, await makePartner(venue.id, made.wedding))])
   await Promise.all([openEditor(page), openEditor(other)])
-  await page.getByRole('radio', { name: 'Table 1' }).click()
+  await openTable(page, 'Table 1')
   await button(page, 'Down').click()
-  await other.getByRole('radio', { name: 'Table 1' }).click()
+  await openTable(other, 'Table 1')
   await button(other, 'Up').click()
 
   await button(page, 'Save plan').click()
@@ -225,16 +243,19 @@ test('when both partners edit at once, the later save is refused', async ({ page
   await other.goBack()
   await button(other, 'Leave without saving').click()
   await openEditor(other)
-  await other.getByRole('radio', { name: 'Table 1' }).click()
+  await openTable(other, 'Table 1')
   await expect(other.getByText('5.5 m from the top wall')).toBeVisible()
 
   // Seats: both try to seat the same guest.
   await other.goBack()
+  await tab(page, 'List').click()
+  await tab(other, 'List').click()
   await button(page, /^Table 1:/).click()
   await button(other, /^Table 2:/).click()
   await expect(button(other, /^Seat Test guest/)).toBeVisible()
   await other.route('**/rest/v1/**', (route) => route.abort())
   await button(page, /^Seat Test guest/).click()
+  await tab(page, 'At this table (1)').click()
   await expect(button(page, 'Take Test guest off seat 1')).toBeVisible()
   await button(other, /^Seat Test guest/).click()
   await expect(other.getByText('This guest’s seat has just changed')).toBeVisible()
@@ -265,10 +286,10 @@ test('problems and warnings are shown to everyone they concern', async ({ page, 
   await button(page, 'Fix the plan').click()
 
   await openEditor(page)
-  await page.getByRole('radio', { name: 'Table 2' }).click()
+  await openTable(page, 'Table 2')
   await page.getByRole('radio', { name: '2 m', exact: true }).click()
   await button(page, 'Left').click()
-  await page.getByRole('radio', { name: 'Table 1' }).click()
+  await openTable(page, 'Table 1')
   await button(page, 'Remove Table 1').click()
   await button(page, 'Save plan').click()
   await expect(page.getByText('1 guest is seated at a table you removed.')).toBeVisible()
@@ -283,7 +304,58 @@ test('problems and warnings are shown to everyone they concern', async ({ page, 
   await button(page, 'Room plan').click()
   await expect(page.getByText('Tap a table to see who sits there.')).toBeVisible()
   await expect(button(page, 'Arrange tables')).toHaveCount(0)
+  await tab(page, 'List').click()
   await button(page, 'Table 2: 0 of 8 seats taken').click()
   await expect(page.getByText('8. Empty')).toBeVisible()
-  await expect(button(page, /^Seat /)).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: /^Add guests/ })).toHaveCount(0)
+})
+
+test('on a small phone, each view has most of the screen, and nothing is cut off', async ({ page }) => {
+  await placeTables(venue.id, made.wedding, Array.from({ length: 20 }, (_, index) => ({
+    type: index < 14 ? types.round : types.long, label: `Table ${index + 1}`, x: 2000 + (index % 4) * 2700, y: 3000 + Math.floor(index / 4) * 3000,
+  })))
+  await admin.from('rooms').update({ max_seated_guests: 200 }).eq('id', types.room).throwOnError()
+  const { data: guest } = await admin.from('guests').select('household_id').eq('id', made.guest).single().throwOnError()
+  await admin
+    .from('guests')
+    .insert(Array.from({ length: 30 }, (_, index) => ({
+      venue_id: venue.id, wedding_id: made.wedding, household_id: guest.household_id, name: `Guest ${index}`, rsvp: 'attending', position: index + 1,
+    })))
+    .throwOnError()
+  const height = async (id: string) => (await drawn(page, id).boundingBox())!.height
+  /** A finger can reach these without scrolling. */
+  const reachable = async (...names: (string | RegExp)[]) => {
+    for (const name of names) await expect(button(page, name)).toBeInViewport({ ratio: 1 })
+  }
+  await openPlan(page)
+  expect(await height('plan')).toBeGreaterThan(phone.height * 0.6)
+  await reachable('Arrange tables', 'Zoom in')
+  await tab(page, 'List').click()
+  expect(await height('plan-list')).toBeGreaterThan(phone.height * 0.6)
+
+  await button(page, 'Arrange tables').click()
+  await expect(button(page, 'Save plan')).toBeVisible()
+  expect(await height('plan')).toBeGreaterThan(phone.height * 0.5)
+  await reachable('Save plan', 'Zoom in')
+  const before = await height('plan')
+  const place = await middle(page, 'Table 15')
+  await page.mouse.click(place.x, place.y)
+  await reachable('Turn left', 'Turn right', 'Edit')
+  await button(page, 'Edit').click()
+  await reachable('All tables', 'Save plan')
+  await tab(page, 'Plan').click()
+  // Choosing a table doesn't resize the plan, so nothing jumps in a drag.
+  expect(await height('plan')).toBe(before)
+  await page.goBack()
+
+  await tab(page, 'List').click()
+  await button(page, /^Table 1:/).click()
+  await expect(button(page, 'Seat Guest 0, Test family')).toBeInViewport({ ratio: 1 })
+  expect(await height('waiting-list')).toBeGreaterThan(phone.height * 0.6)
+  // Filling a table leads on to the next one.
+  await admin.from('table_types').update({ seats: 1 }).eq('id', types.round).throwOnError()
+  await button(page, 'Seat Guest 0, Test family').click()
+  await button(page, 'Next: Table 2').click()
+  await expect(tab(page, 'At this table (0)')).toBeVisible()
+  await expect(button(page, 'Seat Guest 1, Test family')).toBeVisible()
 })

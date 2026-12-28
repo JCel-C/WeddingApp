@@ -1,11 +1,11 @@
 import { tableReach, type LayoutRules, type LayoutTable, type TableType } from '@repo/core'
-import { memo, useCallback, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useTheme } from './lib/theme'
-import { Button, Txt } from './ui'
+import { Txt } from './ui'
 
 /** Tables land on a 5 cm grid, which is finer than a finger can aim. */
 const gridMm = 50
@@ -28,6 +28,9 @@ interface Props {
   /** The keys of tables that break a rule. */
   problems: ReadonlySet<string>
   onPress: (key: string) => void
+  onPressFloor?: () => void
+  /** Shares a row with the zoom buttons, to leave more of the screen for the plan. */
+  toolbar: ReactNode
   /** Without this, tables stay where they are. */
   onMove?: (key: string, xMm: number, yMm: number) => void
   /** Called often while a table is dragged, and with null when that ends. */
@@ -38,7 +41,7 @@ interface Props {
  * The room, to scale. Screen readers skip it, so every screen that shows it
  * also has a list of the tables.
  */
-export function PlanCanvas({ rules, tables, selected, problems, onPress, onMove, onDrag }: Props) {
+export function PlanCanvas({ rules, tables, selected, problems, onPress, onPressFloor, onMove, onDrag, toolbar }: Props) {
   const theme = useTheme()
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [zoom, setZoom] = useState(0)
@@ -89,6 +92,11 @@ export function PlanCanvas({ rules, tables, selected, problems, onPress, onMove,
 
   return (
     <View style={styles.fill}>
+      <View style={styles.toolbar}>
+        {toolbar}
+        <ZoomButton label="Zoom out" sign="−" onPress={() => changeZoom(-1)} disabled={zoom === 0} />
+        <ZoomButton label="Zoom in" sign="+" onPress={() => changeZoom(1)} disabled={zoom === zoomLevels.length - 1} />
+      </View>
       <View
         testID="plan"
         aria-hidden
@@ -98,7 +106,7 @@ export function PlanCanvas({ rules, tables, selected, problems, onPress, onMove,
         onLayout={({ nativeEvent: { layout } }: LayoutChangeEvent) => setSize({ width: layout.width, height: layout.height })}
       >
         <GestureDetector gesture={pan}>
-          <View style={StyleSheet.absoluteFill} testID="plan-background" />
+          <Pressable style={StyleSheet.absoluteFill} testID="plan-background" onPress={onPressFloor} />
         </GestureDetector>
         {scale > 0 && (
           <Animated.View
@@ -154,11 +162,25 @@ export function PlanCanvas({ rules, tables, selected, problems, onPress, onMove,
           </Animated.View>
         )}
       </View>
-      <View style={styles.zoom}>
-        <Button label="Zoom out" onPress={() => changeZoom(-1)} disabled={zoom === 0} quiet />
-        <Button label="Zoom in" onPress={() => changeZoom(1)} disabled={zoom === zoomLevels.length - 1} quiet />
-      </View>
     </View>
+  )
+}
+
+function ZoomButton({ label, sign, onPress, disabled }: { label: string; sign: string; onPress: () => void; disabled: boolean }) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.zoom, { borderColor: theme.mutedText }, disabled && styles.disabled]}
+    >
+      <Txt size={22} bold>
+        {sign}
+      </Txt>
+    </Pressable>
   )
 }
 
@@ -187,7 +209,6 @@ const Table = memo(function Table({
   const y = useSharedValue(yMm)
   const startX = useSharedValue(0)
   const startY = useSharedValue(0)
-  const lastTold = useSharedValue(0)
   useEffect(() => {
     x.set(xMm)
     y.set(yMm)
@@ -219,10 +240,6 @@ const Table = memo(function Table({
       if (nextX === x.get() && nextY === y.get()) return
       x.set(nextX)
       y.set(nextY)
-      // The rules are checked about ten times a second, which is enough to follow.
-      const now = Date.now()
-      if (now - lastTold.get() < 100) return
-      lastTold.set(now)
       scheduleOnRN(tellDrag, nextX, nextY)
     },
     onDeactivate: (event) => {
@@ -284,5 +301,7 @@ const styles = StyleSheet.create({
   table: { position: 'absolute', left: 0, top: 0 },
   target: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   shape: { position: 'absolute' },
-  zoom: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 8 },
+  toolbar: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },
+  zoom: { width: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 8 },
+  disabled: { opacity: 0.6 },
 })

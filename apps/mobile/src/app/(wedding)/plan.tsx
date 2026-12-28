@@ -1,17 +1,19 @@
 import { layoutProblems } from '@repo/core'
 import { useRouter } from 'expo-router'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { readPlan } from '../../lib/data'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
 import { PlanCanvas } from '../../plan-canvas'
-import { PlanPage } from '../../plan-page'
-import { Button, Card, ErrorText, Heading, Page, StaleNotice, Txt, Waiting } from '../../ui'
+import { PlanList, PlanPage } from '../../plan-page'
+import { Button, Card, ErrorText, Heading, Page, StaleNotice, Tabs, Txt, Waiting } from '../../ui'
 
 export default function PlanScreen() {
   const router = useRouter()
   const { id, venueId, finalised } = useWedding().wedding
   const loaded = useLoad(useCallback(() => readPlan({ id, venueId }), [id, venueId]), { live: true })
+  const [view, setView] = useState<'plan' | 'list'>('plan')
   const plan = loaded.data
   const tables = useMemo(
     () =>
@@ -41,28 +43,54 @@ export default function PlanScreen() {
       </Page>
     )
   }
+  const toolbar = <Tabs options={{ plan: 'Plan', list: 'List' }} value={view} onChange={setView} />
   return (
-    <PlanPage plan={<PlanCanvas rules={plan.rules} tables={tables} problems={problemKeys} onPress={open} />}>
+    <PlanPage
+      footer={
+        <View style={styles.footer}>
+          <View style={styles.status}>
+            {problems[0] ? (
+              <ErrorText>{problems[0].message}</ErrorText>
+            ) : (
+              <Txt size={14}>
+                {tables.length === 0 ? 'No tables yet.' : finalised ? 'Tap a table to see who sits there.' : 'Tap a table to seat guests.'}
+              </Txt>
+            )}
+          </View>
+          {!finalised && <Button label="Arrange tables" onPress={() => router.push('/arrange')} />}
+        </View>
+      }
+    >
       <StaleNotice loaded={loaded} />
-      {problems.length > 0 && (
-        <Card>
-          <Txt bold>Your venue changed something, so this plan needs fixing</Txt>
-          {problems.map(({ message }) => (
-            <ErrorText key={message}>{message}</ErrorText>
+      {view === 'plan' ? (
+        <PlanCanvas rules={plan.rules} tables={tables} problems={problemKeys} onPress={open} toolbar={toolbar} />
+      ) : (
+        <PlanList toolbar={toolbar}>
+          {problems.length > 0 && (
+            <Card>
+              <Txt bold>Your venue changed something, so this plan needs fixing</Txt>
+              {problems.map(({ message }) => (
+                <Txt key={message} tone="error">
+                  {message}
+                </Txt>
+              ))}
+            </Card>
+          )}
+          {tables.map((table) => (
+            <Button
+              key={table.key}
+              label={`${table.label}: ${table.seats.length} of ${table.ofSeats} seats taken`}
+              onPress={() => open(table.key)}
+              quiet
+            />
           ))}
-        </Card>
+        </PlanList>
       )}
-      {tables.length === 0 && <Txt>No tables yet.</Txt>}
-      {tables.length > 0 && <Txt>{finalised ? 'Tap a table to see who sits there.' : 'Tap a table to seat guests.'}</Txt>}
-      {tables.map((table) => (
-        <Button
-          key={table.key}
-          label={`${table.label}: ${table.seats.length} of ${table.ofSeats} seats taken`}
-          onPress={() => open(table.key)}
-          quiet
-        />
-      ))}
-      {!finalised && <Button label="Arrange tables" onPress={() => router.push('/arrange')} />}
     </PlanPage>
   )
 }
+
+const styles = StyleSheet.create({
+  footer: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  status: { flex: 1 },
+})

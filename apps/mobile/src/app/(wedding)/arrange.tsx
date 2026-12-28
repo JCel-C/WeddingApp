@@ -1,14 +1,14 @@
 import { findSpace, layoutProblems, mmToMetres, nextTableLabel, saveLayoutSchema, type LayoutProblem, type Plan } from '@repo/core'
 import { usePreventRemove, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { readPlan } from '../../lib/data'
 import { callApi } from '../../lib/requests'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
 import { PlanCanvas, type PlanTable } from '../../plan-canvas'
-import { PlanPage } from '../../plan-page'
-import { Button, Card, Choice, Confirm, ErrorText, Field, Txt, Waiting } from '../../ui'
+import { PlanList, PlanPage } from '../../plan-page'
+import { Button, Card, Choice, Confirm, ErrorText, Field, Heading, Tabs, Txt, Waiting } from '../../ui'
 
 export default function ArrangeScreen() {
   const { id, venueId } = useWedding().wedding
@@ -27,6 +27,7 @@ function Editor({ plan }: { plan: Plan }) {
   const [tables, setTables] = useState<PlanTable[]>(() => savedTables.map(({ seats: _, ...table }) => ({ ...table, key: table.id })))
   const [nextKey, setNextKey] = useState(0)
   const [selected, setSelected] = useState<string>()
+  const [view, setView] = useState<'plan' | 'list'>('plan')
   /** The problems while a table is dragged, once they differ from those of the plan itself. */
   const [dragProblems, setDragProblems] = useState<LayoutProblem[] | null>(null)
   const [step, setStep] = useState<keyof typeof steps>('500')
@@ -68,7 +69,6 @@ function Editor({ plan }: { plan: Plan }) {
     const key = `new-${nextKey}`
     setNextKey(nextKey + 1)
     setTables([...tables, { key, tableTypeId, label: nextTableLabel(tables), rotationDegrees: 0, ...spot }])
-    setSelected(key)
     setChanged(true)
   }
 
@@ -107,19 +107,23 @@ function Editor({ plan }: { plan: Plan }) {
     if (result.confirmGuests === undefined) setError(result.message)
   }
 
+  const toolbar = <Tabs options={{ plan: 'Plan', list: 'List' }} value={view} onChange={setView} />
+  const name = table?.label.trim() || 'table'
+  const addButtons = rules.tableTypes.map((kind) => {
+    const used = tables.filter(({ tableTypeId }) => tableTypeId === kind.id).length
+    return (
+      <Button
+        key={kind.id}
+        label={`Add ${kind.name} (${used}/${kind.quantityOwned})`}
+        onPress={() => add(kind.id)}
+        disabled={used >= kind.quantityOwned}
+        quiet
+      />
+    )
+  })
+
   return (
     <PlanPage
-      plan={
-        <PlanCanvas
-          rules={rules}
-          tables={tables}
-          selected={selected}
-          problems={problemKeys}
-          onPress={setSelected}
-          onMove={move}
-          onDrag={drag}
-        />
-      }
       footer={
         <>
           {leave && (
@@ -147,91 +151,121 @@ function Editor({ plan }: { plan: Plan }) {
             />
           )}
           {error && <ErrorText>{error}</ErrorText>}
-          {/* Always two lines high, so the plan never jumps while a table is dragged. */}
-          <View style={styles.status}>
-            {problems[0] ? (
-              <ErrorText>{problems[0].message}</ErrorText>
-            ) : (
-              <Txt>{tables.length === 0 ? 'Add your first table.' : 'Every table fits.'}</Txt>
-            )}
+          {/* A fixed height, so the plan never jumps while a table is dragged. */}
+          <View style={styles.footer}>
+            <View style={styles.status}>
+              {problems[0] ? (
+                <Txt accessibilityRole="alert" tone="error" size={14} numberOfLines={3}>
+                  {problems[0].message}
+                </Txt>
+              ) : (
+                <Txt size={14}>{tables.length === 0 ? 'Add your first table.' : 'Every table fits.'}</Txt>
+              )}
+            </View>
+            <Button label="Save plan" onPress={() => save()} busy={busy} disabled={problems.length > 0 || !changed} />
           </View>
-          <Button
-            label={problems.length > 0 ? 'Fix the problems to save' : 'Save plan'}
-            onPress={() => save()}
-            busy={busy}
-            disabled={problems.length > 0 || !changed}
-          />
         </>
       }
     >
-      {problems.length > 1 && (
-        <Card>
-          <Txt bold>{problems.length} problems to fix</Txt>
-          {problems.map(({ message }) => (
-            <ErrorText key={message}>{message}</ErrorText>
-          ))}
-        </Card>
-      )}
-
-      {tables.length > 0 && (
-        <Choice
-          title="Tables"
-          label="Tables"
-          options={Object.fromEntries(tables.map(({ key, label }) => [key, label.trim() || 'No name']))}
-          value={selected}
-          onChange={setSelected}
-        />
-      )}
-      {table && type && (
-        <Card>
-          <Txt bold>
-            {type.name}, {type.seats} seats
-          </Txt>
-          <Txt size={14}>
-            Its middle is {mmToMetres(table.xMm)} m from the left wall and {mmToMetres(table.yMm)} m from the top wall, turned{' '}
-            {table.rotationDegrees}°.
-          </Txt>
-          <Field
-            label="Table name"
-            value={table.label}
-            onChangeText={(label) => change(table.key, () => ({ label }))}
-            maxLength={30}
+      {view === 'plan' ? (
+        <>
+          <PlanCanvas
+            rules={rules}
+            tables={tables}
+            selected={selected}
+            problems={problemKeys}
+            onPress={setSelected}
+            onPressFloor={() => setSelected(undefined)}
+            onMove={move}
+            onDrag={drag}
+            toolbar={toolbar}
           />
-          <Choice title="Move by" label="Move by" options={steps} value={step} onChange={setStep} />
-          <View style={styles.row}>
-            <Button label="Left" onPress={() => nudge(-1, 0)} quiet />
-            <Button label="Right" onPress={() => nudge(1, 0)} quiet />
-            <Button label="Up" onPress={() => nudge(0, -1)} quiet />
-            <Button label="Down" onPress={() => nudge(0, 1)} quiet />
-          </View>
-          {type.shape === 'rectangular' && (
-            <View style={styles.row}>
-              <Button label="Turn left 15°" onPress={() => turn(-15)} quiet />
-              <Button label="Turn right 15°" onPress={() => turn(15)} quiet />
-            </View>
+          {/* One row: tools for the chosen table, or else tables to add. It scrolls sideways. */}
+          <ScrollView horizontal style={styles.tools} contentContainerStyle={styles.toolRow} keyboardShouldPersistTaps="handled">
+            {table && type ? (
+              <>
+                {type.shape === 'rectangular' && (
+                  <>
+                    <Button label="Turn left" onPress={() => turn(-15)} quiet />
+                    <Button label="Turn right" onPress={() => turn(15)} quiet />
+                  </>
+                )}
+                <Button label="Edit" onPress={() => setView('list')} quiet />
+                <Button label="Remove" onPress={remove} quiet />
+                <Button label="Done" onPress={() => setSelected(undefined)} quiet />
+              </>
+            ) : (
+              addButtons
+            )}
+          </ScrollView>
+        </>
+      ) : (
+        <PlanList toolbar={toolbar}>
+          {table && type ? (
+            <>
+              <Button label="All tables" onPress={() => setSelected(undefined)} quiet />
+              <Card>
+                <Txt bold>
+                  {type.name}, {type.seats} seats
+                </Txt>
+                <Txt size={14}>
+                  Its middle is {mmToMetres(table.xMm)} m from the left wall and {mmToMetres(table.yMm)} m from the top wall,
+                  turned {table.rotationDegrees}°.
+                </Txt>
+                <Field
+                  label="Table name"
+                  value={table.label}
+                  onChangeText={(label) => change(table.key, () => ({ label }))}
+                  maxLength={30}
+                />
+                <Choice title="Move by" label="Move by" options={steps} value={step} onChange={setStep} />
+                <View style={styles.row}>
+                  <Button label="Left" onPress={() => nudge(-1, 0)} quiet />
+                  <Button label="Right" onPress={() => nudge(1, 0)} quiet />
+                  <Button label="Up" onPress={() => nudge(0, -1)} quiet />
+                  <Button label="Down" onPress={() => nudge(0, 1)} quiet />
+                </View>
+                {type.shape === 'rectangular' && (
+                  <View style={styles.row}>
+                    <Button label="Turn left 15°" onPress={() => turn(-15)} quiet />
+                    <Button label="Turn right 15°" onPress={() => turn(15)} quiet />
+                  </View>
+                )}
+                <Button label={`Remove ${name}`} onPress={remove} quiet />
+              </Card>
+            </>
+          ) : (
+            <>
+              {problems.length > 1 && (
+                <Card>
+                  <Txt bold>{problems.length} problems to fix</Txt>
+                  {problems.map(({ message }) => (
+                    <Txt key={message} tone="error">
+                      {message}
+                    </Txt>
+                  ))}
+                </Card>
+              )}
+              {rules.tableTypes.length === 0 && <Txt>Your venue hasn’t added its tables yet.</Txt>}
+              {addButtons}
+              {tables.length > 0 && <Heading>Tables</Heading>}
+              <View style={styles.row}>
+                {tables.map(({ key, label }) => (
+                  <Button key={key} label={label.trim() || 'No name'} onPress={() => setSelected(key)} quiet />
+                ))}
+              </View>
+            </>
           )}
-          <Button label={`Remove ${table.label.trim() || 'table'}`} onPress={remove} quiet />
-        </Card>
+        </PlanList>
       )}
-
-      {rules.tableTypes.length === 0 && <Txt>Your venue hasn’t added its tables yet.</Txt>}
-      {rules.tableTypes.map((kind) => {
-        const used = tables.filter(({ tableTypeId }) => tableTypeId === kind.id).length
-        return (
-          <Button
-            key={kind.id}
-            label={`Add ${kind.name} (${used} of ${kind.quantityOwned} used)`}
-            onPress={() => add(kind.id)}
-            disabled={used >= kind.quantityOwned}
-            quiet
-          />
-        )
-      })}
     </PlanPage>
   )
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  status: { height: 44, justifyContent: 'center', overflow: 'hidden' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tools: { flexGrow: 0 },
+  toolRow: { gap: 8, paddingHorizontal: 12, paddingVertical: 6 },
+  footer: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  status: { flex: 1 },
 })

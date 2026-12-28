@@ -276,7 +276,7 @@ const screens = [
   { name: 'import', what: 'your guests', table: /households/, taps: ['Guests (1)', 'Paste a list'] },
   { name: 'room plan', what: 'your room plan', table: /^weddings$/, taps: ['Room plan'] },
   { name: 'arrange tables', what: 'your room plan', table: /^weddings$/, taps: ['Room plan', 'Arrange tables'] },
-  { name: 'table', what: 'this table', table: /^weddings$/, taps: ['Room plan', /^Table 1:/] },
+  { name: 'table', what: 'this table', table: /^weddings$/, taps: ['Room plan', 'List', /^Table 1:/] },
 ]
 for (const { name, what, table, taps } of screens) {
   test(`the ${name} screen shows loading, error and no-connection states`, async ({ page }) => {
@@ -295,9 +295,10 @@ for (const { name, what, table, taps } of screens) {
       if (taps.length === 0) database.mode = mode
       await page.goto(app)
       for (const [index, tap] of taps.entries()) {
-        await expect(button(page, tap)).toBeVisible()
+        const target = tap === 'List' ? page.getByRole('tab', { name: tap }) : button(page, tap)
+        await expect(target).toBeVisible()
         if (index === taps.length - 1) database.mode = mode
-        await button(page, tap).click()
+        await target.click()
       }
     }
 

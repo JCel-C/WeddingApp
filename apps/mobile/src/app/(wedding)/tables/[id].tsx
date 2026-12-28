@@ -1,14 +1,14 @@
 import type { Seat } from '@repo/core'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
-import { FlatList, Pressable, StyleSheet, View } from 'react-native'
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { readGuestNames, readPlan } from '../../../lib/data'
 import { callApi } from '../../../lib/requests'
 import { useTheme } from '../../../lib/theme'
 import { useLoad } from '../../../lib/use-load'
 import { useWedding } from '../../../lib/wedding'
-import { Button, Card, ErrorText, Field, Heading, Page, StaleNotice, Txt, Waiting } from '../../../ui'
+import { Button, ErrorText, Field, Heading, Page, StaleNotice, Tabs, Txt, Waiting } from '../../../ui'
 
 type Guest = Awaited<ReturnType<typeof readGuestNames>>[number]
 
@@ -28,6 +28,7 @@ export default function TableScreen() {
   )
   const { refresh, data } = loaded
   const [chosen, setChosen] = useState<number>()
+  const [chosenView, setChosenView] = useState<'guests' | 'seats'>()
   const [search, setSearch] = useState('')
   const [saving, setSaving] = useState<string>()
   const [error, setError] = useState<string>()
@@ -82,94 +83,119 @@ export default function TableScreen() {
   const nameOf = (guestId: string) => names[guestId] ?? 'A guest'
   const pending = data.guests.filter((guest) => guest.rsvp === 'pending').length
 
+  const full = next === undefined
+  // A full table has nobody to add, so it opens on who sits there.
+  const view = finalised ? 'seats' : (chosenView ?? (full ? 'seats' : 'guests'))
+  const elsewhere = data.plan.tables.find((each) => {
+    const seats = data.plan.rules.tableTypes.find((kind) => kind.id === each.tableTypeId)?.seats ?? 0
+    return each.id !== tableId && each.seats.length < seats
+  })
+
   return (
     <View style={[styles.fill, { backgroundColor: theme.background }]}>
-      <FlatList
-        testID="waiting-list"
-        contentContainerStyle={[styles.list, { paddingBottom: finalised ? bottom + 24 : 24 }]}
-        data={finalised || next === undefined ? [] : shown}
-        keyExtractor={(guest) => guest.id}
-        renderItem={({ item }) => <GuestRow guest={item} onPress={seat} busy={saving === item.id} disabled={saving !== undefined} />}
-        keyboardShouldPersistTaps="handled"
-        // An element, not a component, so that typing in the search keeps its focus.
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <StaleNotice loaded={loaded} />
-            <Heading>{table.label}</Heading>
-            <Txt>
-              {type.name}, {type.seats} seats
-            </Txt>
-            <Card>
-              {numbers.map((number) => {
-                const guestId = sitting[number]
-                if (guestId) {
-                  return (
-                    <View key={number} style={styles.seat}>
-                      <Txt style={styles.name}>
-                        {number}. {nameOf(guestId)}
-                      </Txt>
-                      {!finalised && (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`Take ${nameOf(guestId)} off seat ${number}`}
-                          disabled={saving !== undefined}
-                          onPress={() => change(guestId, { tableId, seatNumber: number }, null)}
-                          style={styles.remove}
-                        >
-                          <Txt tone="primaryText" bold size={14}>
-                            Remove
-                          </Txt>
-                        </Pressable>
-                      )}
-                    </View>
-                  )
-                }
-                if (finalised) return <Txt key={number} tone="mutedText">{number}. Empty</Txt>
-                return (
-                  <Pressable
-                    key={number}
-                    accessibilityRole="radio"
-                    accessibilityLabel={`Seat ${number}, empty`}
-                    accessibilityState={{ checked: number === next }}
-                    aria-checked={number === next}
-                    onPress={() => setChosen(number)}
-                    style={[styles.seat, styles.empty, { borderColor: number === next ? theme.primary : theme.mutedText }]}
-                  >
-                    <Txt tone={number === next ? 'text' : 'mutedText'} bold={number === next}>
-                      {number}. {number === next ? 'Next guest sits here' : 'Empty'}
-                    </Txt>
-                  </Pressable>
-                )
-              })}
-            </Card>
-            {!finalised && next !== undefined && (
-              <>
-                <Heading>Without a seat ({waiting.length})</Heading>
-                {waiting.length > 0 && <Txt>Tap a guest to give them seat {next}.</Txt>}
-                {pending > 0 && (
-                  <Txt tone="mutedText" size={14}>
-                    {pending === 1 ? '1 guest hasn’t' : `${pending} guests haven’t`} replied yet. Guests can have a seat once
-                    they’re coming.
+      <Stack.Screen options={{ title: table.label }} />
+      <StaleNotice loaded={loaded} />
+      {!finalised && (
+        <View style={styles.tabs}>
+          <Tabs
+            options={{ guests: `Add guests (${waiting.length})`, seats: `At this table (${table.seats.length})` }}
+            value={view}
+            onChange={setChosenView}
+          />
+        </View>
+      )}
+      {view === 'guests' ? (
+        <FlatList
+          testID="waiting-list"
+          contentContainerStyle={styles.list}
+          data={full ? [] : shown}
+          keyExtractor={(guest) => guest.id}
+          renderItem={({ item }) => <GuestRow guest={item} onPress={seat} busy={saving === item.id} disabled={saving !== undefined} />}
+          keyboardShouldPersistTaps="handled"
+          // An element, not a component, so that typing in the search keeps its focus.
+          ListHeaderComponent={
+            <View style={styles.header}>
+              {pending > 0 && (
+                <Txt tone="mutedText" size={14}>
+                  {pending === 1 ? '1 guest hasn’t' : `${pending} guests haven’t`} replied yet. Guests can have a seat once
+                  they’re coming.
+                </Txt>
+              )}
+              {!full && waiting.length > 8 && <Field label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />}
+            </View>
+          }
+          ListEmptyComponent={
+            full ? undefined : (
+              <Txt>{waiting.length === 0 ? 'Everyone who is coming has a seat.' : 'Nobody without a seat has that name.'}</Txt>
+            )
+          }
+        />
+      ) : (
+        <ScrollView contentContainerStyle={[styles.list, finalised && { paddingBottom: bottom + 24 }]}>
+          <Txt tone="mutedText">
+            {type.name}, {type.seats} seats
+          </Txt>
+          {numbers.map((number) => {
+            const guestId = sitting[number]
+            if (guestId) {
+              return (
+                <View key={number} style={[styles.seat, { borderColor: theme.surface, backgroundColor: theme.surface }]}>
+                  <Txt style={styles.name}>
+                    {number}. {nameOf(guestId)}
                   </Txt>
-                )}
-                {waiting.length > 8 && <Field label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />}
-              </>
-            )}
-          </View>
-        }
-        ListEmptyComponent={
-          finalised || next === undefined ? undefined : (
-            <Txt>{waiting.length === 0 ? 'Everyone who is coming has a seat.' : 'Nobody without a seat has that name.'}</Txt>
-          )
-        }
-      />
+                  {!finalised && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Take ${nameOf(guestId)} off seat ${number}`}
+                      disabled={saving !== undefined}
+                      onPress={() => change(guestId, { tableId, seatNumber: number }, null)}
+                      style={styles.remove}
+                    >
+                      <Txt tone="primaryText" bold size={14}>
+                        Remove
+                      </Txt>
+                    </Pressable>
+                  )}
+                </View>
+              )
+            }
+            if (finalised) return <Txt key={number} tone="mutedText">{number}. Empty</Txt>
+            return (
+              <Pressable
+                key={number}
+                accessibilityRole="button"
+                accessibilityLabel={`Choose a guest for seat ${number}`}
+                onPress={() => {
+                  setChosen(number)
+                  setChosenView('guests')
+                }}
+                style={[styles.seat, { borderColor: theme.mutedText }]}
+              >
+                <Txt tone="mutedText" style={styles.name}>
+                  {number}. Empty
+                </Txt>
+                <Txt tone="primaryText" bold size={14}>
+                  Choose guest
+                </Txt>
+              </Pressable>
+            )
+          })}
+        </ScrollView>
+      )}
       {/* Stays in view, however far the list is scrolled. */}
       {!finalised && (
-        <View style={[styles.status, { borderColor: theme.mutedText, paddingBottom: bottom + 12 }]}>
+        <View style={[styles.status, { borderColor: theme.mutedText, paddingBottom: bottom + 10 }]}>
           {error && <ErrorText>{error}</ErrorText>}
           <Txt>
-            {table.seats.length} of {type.seats} seats taken. {next === undefined ? 'This table is full.' : `Seat ${next} is next.`}
+            {table.seats.length} of {type.seats} seats taken.{' '}
+            {full ? 'This table is full.' : view === 'guests' && waiting.length > 0 && `Tap a guest for seat ${next}.`}
           </Txt>
+          {full && waiting.length > 0 && elsewhere && (
+            <Button
+              label={`Next: ${elsewhere.label}`}
+              onPress={() => router.replace({ pathname: '/tables/[id]', params: { id: elsewhere.id } })}
+            />
+          )}
         </View>
       )}
     </View>
@@ -209,12 +235,12 @@ function GuestRow({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  list: { gap: 8, padding: 20 },
-  header: { gap: 12, paddingBottom: 4 },
-  seat: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  empty: { paddingHorizontal: 12, borderWidth: 1, borderRadius: 8 },
+  tabs: { flexDirection: 'row', paddingHorizontal: 12, paddingBottom: 6 },
+  list: { gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  header: { gap: 8 },
+  seat: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 8 },
   name: { flex: 1 },
-  status: { gap: 4, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  status: { gap: 8, paddingHorizontal: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   remove: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   guest: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
   pressed: { opacity: 0.6 },
