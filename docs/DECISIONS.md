@@ -175,3 +175,6 @@ The wedding page loads its data again every 10 seconds while it is visible, like
 - Staging gets its own app ID and name, so both apps fit on one phone.
 - The icon is a neutral placeholder.
 - Vercel replaces `X-Forwarded-For` itself, so the guest limits can trust it: <https://vercel.com/docs/headers/request-headers>.
+
+## 2026-12-28: Android first
+The owner has no iPhone to test with, so the alpha starts on Android and the web, without an Apple Developer account. The iPhone part of Phase 7's "Done when" stays open.

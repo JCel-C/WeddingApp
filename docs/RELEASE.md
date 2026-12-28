@@ -6,7 +6,7 @@ Nothing here has been done yet. Each stage needs the owner's approval first. Onl
 
 - [ ] The product name, app ID and domain. The app ID is hard to change after the first build.
 - [ ] Where data is stored. Supabase has no region in Africa. Ireland is suggested, for both the database and the website.
-- [ ] Whether there is an iPhone to test with.
+- [x] Whether there is an iPhone to test with. No, so Android comes first.
 - [ ] How long weddings and backups are kept. 90 days after the wedding date is suggested.
 
 ## Accounts, made by the owner
@@ -18,7 +18,7 @@ Nothing here has been done yet. Each stage needs the owner's approval first. Onl
 | Resend | Invitation emails | Free |
 | Sentry | Error reports. **Choose the EU region when signing up, because it can't be changed** | Free |
 | Expo | Building the phone app | Free |
-| Apple Developer | Installing on iPhones | Paid each year |
+| Apple Developer | Installing on iPhones. **Not now:** Android comes first | Paid each year |
 | Domain name | Email and web address | Paid each year |
 
 ## Set up staging, then repeat for alpha
