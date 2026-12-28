@@ -1,0 +1,73 @@
+import { dateInZone } from '@repo/core'
+import { notFound } from 'next/navigation'
+import { emailsOf, venuePage } from '../../../../../lib/venue-page'
+import { Card } from '../../../../ui'
+import { InviteForm } from '../../invite-form'
+import { PendingInvitations } from '../../pending-invitations'
+import { WeddingForm } from './wedding-form'
+
+export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/weddings/[id]'>) {
+  const { slug, id } = await params
+  const { client, venue } = await venuePage(slug)
+  const [rooms, menus] = await Promise.all([
+    client.from('rooms').select('id, name').eq('venue_id', venue.id).order('name').throwOnError(),
+    client.from('menus').select('id, name').eq('venue_id', venue.id).order('name').throwOnError(),
+  ])
+  const choices = { venueId: venue.id, slug, rooms: rooms.data, menus: menus.data }
+
+  if (id === 'new') {
+    return (
+      <>
+        <h1 className="text-2xl font-semibold">Create wedding</h1>
+        <WeddingForm {...choices} />
+      </>
+    )
+  }
+
+  const { data: wedding } = await client
+    .from('weddings')
+    .select('*, wedding_members (user_id), invitations (id, email, role, expires_at)')
+    .eq('venue_id', venue.id)
+    .eq('id', id)
+    .is('invitations.accepted_at', null)
+    .is('invitations.revoked_at', null)
+    .maybeSingle()
+  if (!wedding) notFound()
+  const emails = await emailsOf(wedding.wedding_members.map((member) => member.user_id))
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">{wedding.couple_names}</h1>
+      <Card>
+        <h2 className="text-lg font-semibold">The couple</h2>
+        {emails.size > 0 ? (
+          <ul>
+            {[...emails.values()].map((email) => (
+              <li key={email} className="break-all">
+                {email} has joined
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Nobody has joined yet.</p>
+        )}
+        <PendingInvitations venueId={venue.id} timeZone={venue.time_zone} invitations={wedding.invitations} />
+        <InviteForm target={{ kind: 'couple', weddingId: wedding.id }} hint="Invite each partner separately." />
+      </Card>
+      <Card>
+        <h2 className="text-lg font-semibold">Details</h2>
+        <WeddingForm
+          {...choices}
+          wedding={{
+            id: wedding.id,
+            coupleNames: wedding.couple_names,
+            weddingDate: wedding.wedding_date,
+            roomId: wedding.room_id,
+            menuId: wedding.menu_id,
+            rsvpDeadline: wedding.rsvp_deadline && dateInZone(wedding.rsvp_deadline, venue.time_zone),
+          }}
+        />
+      </Card>
+    </>
+  )
+}

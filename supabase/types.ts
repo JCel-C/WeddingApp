@@ -191,14 +191,14 @@ isOneToOne: false
                   ]
                 },"menu_items": {
                   Row: {
-                    "course_id": string,"description": string,"dietary_tags": (string)[],"id": string,"menu_id": string,"name": string,"venue_id": string
+                    "course_id": string,"description": string,"dietary_tags": (string)[],"id": string,"menu_id": string,"name": string,"position": number,"venue_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_id": string,"description"?: string,"dietary_tags"?: (string)[],"id"?: string,"menu_id": string,"name": string,"venue_id": string
+                    "course_id": string,"description"?: string,"dietary_tags"?: (string)[],"id"?: string,"menu_id": string,"name": string,"position"?: number,"venue_id": string
                   }
                   Update: {
-                    "course_id"?: string,"description"?: string,"dietary_tags"?: (string)[],"id"?: string,"menu_id"?: string,"name"?: string,"venue_id"?: string
+                    "course_id"?: string,"description"?: string,"dietary_tags"?: (string)[],"id"?: string,"menu_id"?: string,"name"?: string,"position"?: number,"venue_id"?: string
                   }
                   Relationships: [
                     {
@@ -211,14 +211,14 @@ isOneToOne: false
                   ]
                 },"menus": {
                   Row: {
-                    "id": string,"name": string,"venue_id": string
+                    "id": string,"name": string,"venue_id": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"name": string,"venue_id": string
+                    "id"?: string,"name": string,"venue_id": string,"version"?: number
                   }
                   Update: {
-                    "id"?: string,"name"?: string,"venue_id"?: string
+                    "id"?: string,"name"?: string,"venue_id"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -251,14 +251,14 @@ isOneToOne: false
                   ]
                 },"rooms": {
                   Row: {
-                    "id": string,"length_mm": number,"max_seated_guests": number,"name": string,"venue_id": string,"width_mm": number
+                    "id": string,"length_mm": number,"max_seated_guests": number,"name": string,"venue_id": string,"version": number,"width_mm": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"length_mm": number,"max_seated_guests": number,"name": string,"venue_id": string,"width_mm": number
+                    "id"?: string,"length_mm": number,"max_seated_guests": number,"name": string,"venue_id": string,"version"?: number,"width_mm": number
                   }
                   Update: {
-                    "id"?: string,"length_mm"?: number,"max_seated_guests"?: number,"name"?: string,"venue_id"?: string,"width_mm"?: number
+                    "id"?: string,"length_mm"?: number,"max_seated_guests"?: number,"name"?: string,"venue_id"?: string,"version"?: number,"width_mm"?: number
                   }
                   Relationships: [
                     {
@@ -461,6 +461,33 @@ isOneToOne: false
                            },
 "create_venue":
 { Args: { "p_name": string,"p_slug": string,"p_time_zone": string }; Returns: string
+                           },
+"delete_setup":
+{ Args: { "p_actor_id": string,"p_id": string,"p_kind": string,"p_venue_id": string }; Returns: undefined
+                           },
+"remove_venue_member":
+{ Args: { "p_actor_id": string,"p_user_id": string,"p_venue_id": string }; Returns: undefined
+                           },
+"revoke_invitation":
+{ Args: { "p_actor_id": string,"p_id": string,"p_venue_id": string }; Returns: undefined
+                           },
+"save_branding":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_venue_id": string }; Returns: undefined
+                           },
+"save_menu":
+{ Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: Json
+                           },
+"save_room":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: string
+                           },
+"save_table_type":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string }; Returns: string
+                           },
+"save_wedding":
+{ Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string }; Returns: Json
+                           },
+"set_branding_image":
+{ Args: { "p_actor_id": string,"p_kind": string,"p_path": string,"p_venue_id": string }; Returns: string
                            }
           }
           Enums: {

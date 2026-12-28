@@ -58,3 +58,27 @@ Only the server uses it. The mobile app sends its access token to the API instea
 
 ## 2026-12-28: API routes are tested through Playwright
 The tests call the built app over HTTP, so cookies, origin checks and redirects are real. Vitest covers the shared rules and the database.
+
+## 2026-12-28: Staff can edit rooms, tables and menus
+The brief bars staff only from branding and other staff, so everything else in the console is open to them.
+
+## 2026-12-28: Text colours are worked out, not stored
+`brandTokens` in `packages/brand` picks a readable text colour for each brand colour every time, for web and mobile. A pale main colour is not used for headings.
+
+## 2026-12-28: Fonts
+Plain, Playfair Display, Lora and Montserrat, served from our own site through Fontsource. The list is in `packages/brand` and in a database check, so change both.
+
+## 2026-12-28: Venue pictures
+The server redraws each picture as WebP, which removes hidden details such as location. They sit in a public storage bucket, because guests don't sign in. SVG is refused, because it can carry scripts.
+
+## 2026-12-28: Rooms and menus are saved whole, with a version number
+A save based on an older version is refused. Dishes keep their IDs, so renaming one keeps guests' choices.
+
+## 2026-12-28: Removing dishes, and changing a wedding's menu
+Both warn with the number of guests affected, then clear those choices. A guest with no choice for a course is one who needs to choose. Neither is allowed while a wedding is finalised.
+
+## 2026-12-28: Numbers that a room plan relies on
+A venue can't own fewer tables, or have fewer seats at one, than a wedding already uses. A wedding's room can't change once tables are placed. Resizing a room or table that is in use is allowed, so Phase 5 must recheck existing plans.
+
+## 2026-12-28: The last day to reply
+The venue picks a date, and replies close at the end of that day in the venue's time zone.

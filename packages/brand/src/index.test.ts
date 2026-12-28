@@ -1,6 +1,54 @@
-import { expect, test } from 'vitest'
-import { defaultTokens } from './index'
+import { describe, expect, test } from 'vitest'
+import { brandTokens, contrastRatio, defaultTokens, minimumContrast, readableTextOn } from './index'
 
-test.each(Object.entries(defaultTokens))('%s is a six-digit hex colour', (_name, value) => {
+const { font, ...colours } = defaultTokens
+
+test.each(Object.entries(colours))('%s is a six-digit hex colour', (_name, value) => {
   expect(value).toMatch(/^#[0-9a-f]{6}$/)
+})
+
+test('the default font is one every device has', () => {
+  expect(font).toBe('system')
+})
+
+test('contrast matches the WCAG reference values', () => {
+  expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21)
+  expect(contrastRatio('#777777', '#ffffff')).toBeCloseTo(4.48, 2)
+  expect(contrastRatio('#abcdef', '#abcdef')).toBe(1)
+})
+
+describe('readable text', () => {
+  // Every combination of 16 steps per channel: 4,096 colours.
+  const steps = Array.from({ length: 16 }, (_, step) => (step * 17).toString(16).padStart(2, '0'))
+  const all = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)))
+
+  test('is found for every brand colour', () => {
+    for (const primaryColour of all) {
+      const tokens = brandTokens({ primaryColour, accentColour: primaryColour, font: 'lora' })
+      const pairs = [
+        [tokens.onPrimary, tokens.primary],
+        [tokens.onAccent, tokens.accent],
+        [tokens.primaryText, tokens.background],
+        [tokens.primaryText, tokens.surface],
+      ] as const
+      for (const [text, on] of pairs) {
+        if (contrastRatio(text, on) < minimumContrast) throw new Error(`${text} on ${on} is hard to read`)
+      }
+    }
+  })
+
+  test('is white on a dark colour and dark on a pale one', () => {
+    expect(readableTextOn('#7a2e3a')).toBe('#ffffff')
+    expect(readableTextOn('#ffe066')).toBe('#1f1d1a')
+  })
+
+  test('a pale brand colour is not used for headings', () => {
+    expect(brandTokens({ primaryColour: '#ffe066', accentColour: '#000000', font: 'system' }).primaryText).toBe(
+      defaultTokens.text,
+    )
+  })
+})
+
+test('an unknown font falls back to the plain one', () => {
+  expect(brandTokens({ primaryColour: '#000000', accentColour: '#000000', font: 'comic' }).font).toBe('system')
 })

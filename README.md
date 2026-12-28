@@ -37,6 +37,8 @@ The first start downloads the local database, which can take several minutes. No
 
 Sign in with one of the invented accounts listed at the top of [supabase/seed.sql](supabase/seed.sql), which also gives their password. Venue accounts use the web, and couple accounts use the phone.
 
+As `admin@rosewood.example` you can set up rooms, tables, menus, the brand and the team, and invite couples.
+
 To see an invitation from start to finish, create a venue, open the test inbox and follow the link:
 
 ```powershell

@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+const control = 'w-full rounded-lg border border-muted bg-surface p-3 text-text'
+
 export function Screen({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
@@ -9,18 +11,62 @@ export function Screen({ title, children }: { title: string; children: ReactNode
   )
 }
 
-export function Field({ label, hint, ...input }: { label: string; hint?: string } & ComponentProps<'input'>) {
+function Labelled({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex min-w-0 flex-col gap-1">
       <span className="font-medium">{label}</span>
-      <input className="rounded-lg border border-muted bg-surface p-3" {...input} />
+      {children}
       {hint && <span className="text-sm text-muted">{hint}</span>}
     </label>
   )
 }
 
+type Labels = { label: string; hint?: string }
+
+export function Field({ label, hint, ...input }: Labels & ComponentProps<'input'>) {
+  return (
+    <Labelled label={label} hint={hint}>
+      <input className={control} {...input} />
+    </Labelled>
+  )
+}
+
+export function TextArea({ label, hint, ...area }: Labels & ComponentProps<'textarea'>) {
+  return (
+    <Labelled label={label} hint={hint}>
+      <textarea className={control} rows={3} {...area} />
+    </Labelled>
+  )
+}
+
+export function Select({ label, hint, children, ...select }: Labels & ComponentProps<'select'>) {
+  return (
+    <Labelled label={label} hint={hint}>
+      <select className={control} {...select}>
+        {children}
+      </select>
+    </Labelled>
+  )
+}
+
 export function Button(props: ComponentProps<'button'>) {
-  return <button className="rounded-lg bg-text p-3 font-medium text-surface disabled:opacity-60" {...props} />
+  return (
+    <button className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary disabled:opacity-60" {...props} />
+  )
+}
+
+export function PlainButton(props: ComponentProps<'button'>) {
+  return (
+    <button
+      type="button"
+      className="rounded-lg border border-muted px-3 py-2 text-sm disabled:opacity-60"
+      {...props}
+    />
+  )
+}
+
+export function Card({ children }: { children: ReactNode }) {
+  return <section className="flex flex-col gap-3 rounded-lg bg-surface p-4">{children}</section>
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {

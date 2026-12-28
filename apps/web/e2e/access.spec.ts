@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import { postAs, signIn, tokenFor, venue } from './helpers'
 
 test('people who are not signed in reach nothing', async ({ page, request }) => {
-  for (const path of ['/', '/venue']) {
+  for (const path of ['/', '/venue', '/venue/rosewood', '/venue/rosewood/brand']) {
     await page.goto(path)
     await expect(page).toHaveURL('/sign-in')
   }
@@ -15,14 +15,16 @@ test('people who are not signed in reach nothing', async ({ page, request }) => 
 
 test('a venue admin sees their own venue and not the other one', async ({ page }) => {
   await signIn(page, 'admin@rosewood.example')
-  await expect(page).toHaveURL('/venue')
-  await expect(page.getByRole('heading', { name: 'Rosewood Estate' })).toBeVisible()
+  await expect(page).toHaveURL('/venue/rosewood')
+  await expect(page.getByText('Rosewood Estate')).toBeVisible()
   await expect(page.getByText('venue admin')).toBeVisible()
   await expect(page.getByText('Thandi & Marco')).toBeVisible()
   await expect(page.getByText('Priya & Daniel')).toBeVisible()
   await expect(page.locator('body')).not.toContainText('Lakeside')
   await expect(page.locator('body')).not.toContainText('Lerato')
 
+  expect((await page.goto('/venue/lakeside'))?.status()).toBe(404)
+  await page.goto('/venue')
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/sign-in')
   await page.goto('/venue')
@@ -34,6 +36,7 @@ test('a couple cannot open the venue area', async ({ page }) => {
   await expect(page.getByText('mobile app')).toBeVisible()
   await page.goto('/venue')
   await expect(page).toHaveURL('/')
+  expect((await page.goto('/venue/rosewood'))?.status()).toBe(404)
 })
 
 test('a wrong password and an unknown address get the same answer', async ({ page }) => {
@@ -68,7 +71,7 @@ test('only the right people can invite', async ({ request }) => {
 
 test('a request started by another site is refused, even with a valid session', async ({ page }) => {
   await signIn(page, 'admin@rosewood.example')
-  await expect(page).toHaveURL('/venue')
+  await expect(page).toHaveURL('/venue/rosewood')
   const { id } = await venue('rosewood')
   const response = await page.request.post('/api/invitations', {
     data: { kind: 'venue', venueId: id, role: 'staff', email: 'refused@example.com' },
@@ -79,7 +82,7 @@ test('a request started by another site is refused, even with a valid session', 
 
 test('page scripts cannot read the session', async ({ page, context }) => {
   await signIn(page, 'admin@rosewood.example')
-  await expect(page).toHaveURL('/venue')
+  await expect(page).toHaveURL('/venue/rosewood')
   const session = (await context.cookies()).filter((cookie) => cookie.name.startsWith('sb-'))
   expect(session.length).toBeGreaterThan(0)
   expect(session.every((cookie) => cookie.httpOnly)).toBe(true)

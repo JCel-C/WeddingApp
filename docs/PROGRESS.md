@@ -21,6 +21,16 @@ Built: every table in section 4, RLS, seed data for two venues with two weddings
 
 The mobile sign-in builds for Android and iPhone, but has not been tried on a phone yet.
 
+## Phase 2: Venue setup and branding (done 2026-12-28)
+
+Built: the venue console, with weddings, rooms, tables, menus, brand and team. The couple's invitation page uses the venue's brand.
+
+**Done when**, all in `apps/web/e2e/setup.spec.ts` and `venue-api.spec.ts`:
+- [x] A venue admin can set up everything the couple needs without developer help. A test does it for a new venue, using only the screens.
+- [x] Changing the brand restyles the preview without a deployment. Saving it restyles the running invitation page too.
+- [x] A poor-contrast colour still gives readable text. Tested on 4,096 colours, and measured in the browser for six.
+- [x] Staff can manage weddings, but not branding or other staff.
+
 ## Next
 
-Phase 2: venue setup and branding. The invitation API exists, but has no buttons yet.
+Phase 3: couple mobile app. Use `brandTokens` for its look, and `assetUrl` in `apps/web/lib/images.ts` shows how picture addresses are made.

@@ -231,6 +231,21 @@ describe('special cases', () => {
     }
   })
 
+  test('nobody can add, replace, delete or list venue images', async () => {
+    const venues = await database.query('select id from venues')
+    for (const client of [newClient(), clients.get('admin@rosewood.example')!]) {
+      const images = client.storage.from('venue-assets')
+      for (const { id } of venues.rows) {
+        const file = new Blob(['x'], { type: 'image/webp' })
+        expect((await images.upload(`${id}/test.webp`, file)).error).not.toBeNull()
+        expect((await images.upload(`${id}/test.webp`, file, { upsert: true })).error).not.toBeNull()
+        expect((await images.list(id)).data ?? []).toEqual([])
+      }
+    }
+    const { rows } = await database.query("select name from storage.objects where name like '%/test.webp'")
+    expect(rows).toEqual([])
+  })
+
   test('nobody can create their own account', async () => {
     const { data, error } = await newClient().auth.signUp({
       email: `stranger-${crypto.randomUUID()}@example.com`,

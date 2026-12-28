@@ -1,10 +1,18 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/lora';
+@import '@fontsource-variable/montserrat';
 
-/* The values come from @repo/brand and are set on <html> in layout.tsx. */
+/* The values come from @repo/brand and are set by brandStyle in lib/brand-style.ts. */
 @theme inline {
   --color-background: var(--brand-background);
   --color-surface: var(--brand-surface);
   --color-text: var(--brand-text);
   --color-muted: var(--brand-muted);
   --color-error: var(--brand-error);
+  --color-primary: var(--brand-primary);
+  --color-on-primary: var(--brand-on-primary);
+  --color-accent: var(--brand-accent);
+  --color-on-accent: var(--brand-on-accent);
+  --color-primary-text: var(--brand-primary-text);
 }

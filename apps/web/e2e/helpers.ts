@@ -64,3 +64,71 @@ export async function inviteCouple(request: APIRequestContext, address: string, 
   expect(response.status()).toBe(201)
   return emailedLink(request, address)
 }
+
+/** A venue of its own for one test, with an admin and a staff member. */
+export async function makeVenue() {
+  const slug = `test-${randomUUID()}`
+  const id = (
+    await admin.rpc('create_venue', { p_name: 'Test Venue', p_slug: slug, p_time_zone: 'Africa/Johannesburg' }).throwOnError()
+  ).data!
+  const people = { admin: newAddress('admin'), staff: newAddress('staff') }
+  const userIds: string[] = []
+  for (const role of ['admin', 'staff'] as const) {
+    const { data, error } = await admin.auth.admin.createUser({
+      email: people[role],
+      password: seededPassword,
+      email_confirm: true,
+    })
+    if (error) throw error
+    userIds.push(data.user.id)
+    await admin.from('venue_members').insert({ venue_id: id, user_id: data.user.id, role }).throwOnError()
+  }
+
+  async function remove() {
+    // Weddings first, because they hold on to rooms, menus and tables.
+    await admin.from('weddings').delete().eq('venue_id', id).throwOnError()
+    const { data: files } = await admin.storage.from('venue-assets').list(id)
+    if (files?.length) await admin.storage.from('venue-assets').remove(files.map((file) => `${id}/${file.name}`))
+    await admin.from('venues').delete().eq('id', id).throwOnError()
+    for (const userId of userIds) await admin.auth.admin.deleteUser(userId)
+  }
+  return { id, slug, ...people, home: `/venue/${slug}`, remove }
+}
+export type TestVenue = Awaited<ReturnType<typeof makeVenue>>
+
+/** A wedding whose only guest chose the dish "Beef" from a menu with "Beef" and "Risotto". */
+export async function makeWedding(venueId: string) {
+  const id = randomUUID
+  const [menu, course, beef, risotto, wedding, household, guest] = Array.from({ length: 7 }, id) as [
+    string, string, string, string, string, string, string,
+  ]
+  const inVenue = { venue_id: venueId }
+  const inWedding = { ...inVenue, wedding_id: wedding }
+  await admin.from('menus').insert({ ...inVenue, id: menu, name: 'Dinner' }).throwOnError()
+  await admin.from('menu_courses').insert({ ...inVenue, id: course, menu_id: menu, name: 'Main', position: 0 }).throwOnError()
+  await admin
+    .from('menu_items')
+    .insert([
+      { ...inVenue, id: beef, menu_id: menu, course_id: course, name: 'Beef', position: 0 },
+      { ...inVenue, id: risotto, menu_id: menu, course_id: course, name: 'Risotto', position: 1 },
+    ])
+    .throwOnError()
+  await admin
+    .from('weddings')
+    .insert({ ...inVenue, id: wedding, couple_names: 'Zola & Kim', wedding_date: '2030-05-04', menu_id: menu })
+    .throwOnError()
+  await admin
+    .from('wedding_menu_items')
+    .insert([beef, risotto].map((item_id) => ({ ...inWedding, course_id: course, item_id })))
+    .throwOnError()
+  await admin.from('households').insert({ ...inWedding, id: household, display_name: 'Test family' }).throwOnError()
+  await admin
+    .from('guests')
+    .insert({ ...inWedding, id: guest, household_id: household, name: 'Test guest', rsvp: 'attending' })
+    .throwOnError()
+  await admin
+    .from('guest_meal_choices')
+    .insert({ ...inWedding, guest_id: guest, course_id: course, item_id: beef })
+    .throwOnError()
+  return { menu, course, beef, risotto, wedding, guest }
+}

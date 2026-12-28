@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { findInvitation } from '../../../lib/invitations'
 import { sessionClient } from '../../../lib/supabase'
 import { SignOutButton } from '../../sign-out-button'
+import { Branded } from '../../branded'
 import { Screen } from '../../ui'
 import { AcceptForm } from './accept-form'
 
@@ -33,14 +34,21 @@ export default async function InvitePage({ params }: PageProps<'/invite/[token]'
     )
   }
 
+  const form = <AcceptForm token={token} email={invitation.email} signedIn={Boolean(signedInAs)} />
+  if (invitation.kind === 'venue') {
+    return (
+      <Screen title={invitation.brand.name}>
+        <p>You’re invited to join the venue team.</p>
+        {form}
+      </Screen>
+    )
+  }
   return (
-    <Screen title={invitation.venueName}>
-      <p>
-        {invitation.kind === 'couple'
-          ? 'You’re invited to plan your wedding with us.'
-          : 'You’re invited to join the venue team.'}
-      </p>
-      <AcceptForm token={token} email={invitation.email} signedIn={Boolean(signedInAs)} />
-    </Screen>
+    <main className="flex min-h-dvh flex-col *:grow">
+      <Branded brand={invitation.brand}>
+        <p>You’re invited to plan your wedding with us.</p>
+        {form}
+      </Branded>
+    </main>
   )
 }

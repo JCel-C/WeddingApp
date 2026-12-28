@@ -9,6 +9,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Sent along with the message. */
+    readonly details: object = {},
   ) {
     super(message)
   }
@@ -19,7 +21,7 @@ export async function respond(work: () => Promise<object>, status = 200): Promis
   try {
     return NextResponse.json(await work(), { status })
   } catch (error) {
-    if (error instanceof ApiError) return NextResponse.json({ error: error.message }, { status: error.status })
+    if (error instanceof ApiError) return NextResponse.json({ error: error.message, ...error.details }, { status: error.status })
     console.error('API error:', error instanceof Error ? error.message : 'unknown')
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
   }
@@ -27,7 +29,7 @@ export async function respond(work: () => Promise<object>, status = 200): Promis
 
 export async function readBody<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
   const parsed = schema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success) throw new ApiError(400, 'Some details are missing or not valid.')
+  if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? 'Some details are not valid.')
   return parsed.data
 }
 

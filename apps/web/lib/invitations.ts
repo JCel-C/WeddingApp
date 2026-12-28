@@ -52,7 +52,7 @@ export async function findInvitation(token: string) {
   if (!invitationTokenSchema.safeParse(token).success) return null
   const { data, error } = await adminClient()
     .from('invitations')
-    .select('kind, email, expires_at, accepted_at, revoked_at, venues (name)')
+    .select('kind, email, expires_at, accepted_at, revoked_at, venues (name, venue_branding (*))')
     .eq('token_hash', hash(token))
     .maybeSingle()
   if (error) throw new Error(`Could not read the invitation: ${error.message}`)
@@ -66,7 +66,23 @@ export async function findInvitation(token: string) {
     },
     new Date(),
   )
-  return usable ? { kind: data.kind as 'venue' | 'couple', email: data.email, venueName: data.venues.name } : null
+  if (!usable) return null
+
+  const brand = data.venues.venue_branding
+  if (!brand) throw new Error('The venue has no branding')
+  return {
+    kind: data.kind as 'venue' | 'couple',
+    email: data.email,
+    brand: {
+      name: data.venues.name,
+      primaryColour: brand.primary_colour,
+      accentColour: brand.accent_colour,
+      font: brand.font,
+      welcomeText: brand.welcome_text,
+      logoPath: brand.logo_path,
+      coverPath: brand.cover_photo_path,
+    },
+  }
 }
 
 /** False if the invitation can't be used. The database decides, in one step. */

@@ -1,45 +1,34 @@
-import { formatPlainDate } from '@repo/core'
 import { redirect } from 'next/navigation'
 import { sessionClient } from '../../lib/supabase'
 import { SignOutButton } from '../sign-out-button'
 import { Screen } from '../ui'
 
-export default async function VenuePage() {
+/** Goes straight to the person's venue, or lets them pick if they have several. */
+export default async function VenuesPage() {
   const client = await sessionClient()
   const { data } = await client.auth.getUser()
   if (!data.user) redirect('/sign-in')
 
   const { data: memberships, error } = await client
     .from('venue_members')
-    .select('role, venues (id, name, weddings (id, couple_names, wedding_date))')
+    .select('venues (name, slug)')
     .eq('user_id', data.user.id)
-  if (error) throw new Error('Could not read the venue')
-  if (memberships.length === 0) redirect('/')
+  if (error) throw new Error('Could not read the venues')
+  const [first, ...others] = memberships
+  if (!first) redirect('/')
+  if (others.length === 0) redirect(`/venue/${first.venues.slug}`)
 
   return (
-    <Screen title="Your venue">
-      {memberships.map(({ role, venues: venue }) => (
-        <section key={venue.id} className="flex flex-col gap-2 rounded-lg bg-surface p-4">
-          <h2 className="text-xl font-semibold">{venue.name}</h2>
-          <p className="text-sm text-muted">
-            {data.user.email}, {role === 'admin' ? 'venue admin' : 'staff'}
-          </p>
-          <h3 className="font-medium">Weddings</h3>
-          {venue.weddings.length === 0 ? (
-            <p>No weddings yet.</p>
-          ) : (
-            <ul>
-              {venue.weddings
-                .toSorted((a, b) => a.wedding_date.localeCompare(b.wedding_date))
-                .map((wedding) => (
-                  <li key={wedding.id}>
-                    {wedding.couple_names}, {formatPlainDate(wedding.wedding_date)}
-                  </li>
-                ))}
-            </ul>
-          )}
-        </section>
-      ))}
+    <Screen title="Your venues">
+      <ul className="flex flex-col gap-2">
+        {memberships.map(({ venues: venue }) => (
+          <li key={venue.slug}>
+            <a className="underline" href={`/venue/${venue.slug}`}>
+              {venue.name}
+            </a>
+          </li>
+        ))}
+      </ul>
       <SignOutButton />
     </Screen>
   )

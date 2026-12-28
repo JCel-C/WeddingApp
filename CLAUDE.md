@@ -46,4 +46,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - After a migration, run `pnpm db:reset` and `pnpm db:types`.
 - API routes use `respond`, `readBody` and `requireUser` from `apps/web/lib/api.ts`. Read through the person's own client first, so RLS checks the tenant, and use `adminClient` only for the write.
 - Writes that belong together go in one database function that only `service_role` may call.
+- Console routes use `requireVenue` or `recordRoutes` from `apps/web/lib/venue-api.ts`. Add every new one to the list in `apps/web/e2e/venue-api.spec.ts`.
+- Database functions raise `UE404` or `UE409` with a message written for people. The API passes those on.
+- Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
+- If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.
 - Don't run `pnpm test` and `pnpm test:e2e` at the same time: they share one database.

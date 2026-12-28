@@ -1,0 +1,35 @@
+import { canManage } from '@repo/core'
+import { venuePage } from '../../../lib/venue-page'
+import { SignOutButton } from '../../sign-out-button'
+import { VenueNav } from './venue-nav'
+
+export default async function VenueLayout({ params, children }: LayoutProps<'/venue/[slug]'>) {
+  const { slug } = await params
+  const { venue, role, user } = await venuePage(slug)
+  const links = [
+    { href: '', label: 'Weddings' },
+    { href: '/rooms', label: 'Rooms' },
+    { href: '/tables', label: 'Tables' },
+    { href: '/menus', label: 'Menus' },
+    ...(canManage(role, 'branding') ? [{ href: '/brand', label: 'Brand' }] : []),
+    ...(canManage(role, 'team') ? [{ href: '/team', label: 'Team' }] : []),
+  ].map(({ href, label }) => ({ label, href: `/venue/${slug}${href}` }))
+
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
+      <header className="flex flex-col gap-3 border-b border-muted pb-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-xl font-semibold">{venue.name}</p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            <span className="break-all">
+              {user.email}, {role === 'admin' ? 'venue admin' : 'staff'}
+            </span>
+            <SignOutButton />
+          </div>
+        </div>
+        <VenueNav links={links} home={`/venue/${slug}`} />
+      </header>
+      <main className="flex flex-col gap-4">{children}</main>
+    </div>
+  )
+}

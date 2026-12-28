@@ -1,11 +1,17 @@
 import { describe, expect, test } from 'vitest'
-import { acceptInvitationSchema, canInvite, createInvitationSchema, isInvitationUsable, signInSchema } from './access'
+import { acceptInvitationSchema, canInvite, canManage, createInvitationSchema, isInvitationUsable, signInSchema } from './access'
 
 test('admins invite staff and couples, staff invite only couples', () => {
   expect(canInvite('admin', 'venue')).toBe(true)
   expect(canInvite('admin', 'couple')).toBe(true)
   expect(canInvite('staff', 'venue')).toBe(false)
   expect(canInvite('staff', 'couple')).toBe(true)
+})
+
+test('staff manage weddings and setup, but not branding or the team', () => {
+  const areas = ['weddings', 'setup', 'branding', 'team'] as const
+  expect(areas.filter((area) => canManage('admin', area))).toEqual(areas)
+  expect(areas.filter((area) => canManage('staff', area))).toEqual(['weddings', 'setup'])
 })
 
 describe('isInvitationUsable', () => {

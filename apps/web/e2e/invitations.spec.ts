@@ -24,7 +24,7 @@ test('a new staff member accepts by email, once', async ({ page, browser, reques
   await page.goto(link)
   await page.getByLabel('Choose a password').fill(password)
   await page.getByRole('button', { name: 'Accept invitation' }).click()
-  await expect(page).toHaveURL('/venue')
+  await expect(page).toHaveURL('/venue/rosewood')
   await expect(page.getByText(`${address}, staff`)).toBeVisible()
 
   const stranger = await browser.newPage()
@@ -38,7 +38,7 @@ test('a new staff member accepts by email, once', async ({ page, browser, reques
 
   // They can sign in later with the password they chose.
   await signIn(stranger, address, password)
-  await expect(stranger).toHaveURL('/venue')
+  await expect(stranger).toHaveURL('/venue/rosewood')
   await stranger.close()
 })
 
@@ -126,7 +126,7 @@ test('someone with an account signs in to accept, and nobody else can', async ({
 
   // Signed in as someone else.
   await signIn(page, 'admin@lakeside.example')
-  await expect(page).toHaveURL('/venue')
+  await expect(page).toHaveURL('/venue/lakeside')
   await page.goto(link)
   await expect(page.getByRole('heading', { name: 'This invitation is for someone else' })).toBeVisible()
   const wrong = await page.request.post('/api/invitations/accept', {
@@ -170,7 +170,7 @@ test('the script creates a venue and invites its admin', async ({ page, request 
     await page.goto(await emailedLink(request, address))
     await page.getByLabel('Choose a password').fill(password)
     await page.getByRole('button', { name: 'Accept invitation' }).click()
-    await expect(page.getByRole('heading', { name: "Test & O'Brien Venue" })).toBeVisible()
+    await expect(page.getByText("Test & O'Brien Venue")).toBeVisible()
     await expect(page.getByText(`${address}, venue admin`)).toBeVisible()
   } finally {
     await admin.from('venues').delete().eq('slug', slug).throwOnError()

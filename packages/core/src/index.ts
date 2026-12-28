@@ -5,3 +5,5 @@ export const productName: string = product.name
 
 export * from './access'
 export * from './dates'
+export * from './measure'
+export * from './setup'
