@@ -63,7 +63,7 @@ Built: a room plan to scale in the couple's app, with an editor to add, drag, tu
 **Done when**
 - [x] Unit tests cover every layout and seating rule, including rotated tables at room edges. In `packages/core/src/layout.test.ts`.
 - [x] Invalid positions are clearly shown and cannot be saved. In `plan.spec.ts`, and in `plan-api.spec.ts` for the server.
-- [x] 20 tables and 150 guests stay responsive on a mid-range Android phone. Dragging felt smooth on the owner's phone (model not recorded). The owner then found the plan took too much of the screen, so each view now fills it, tested at 360 by 640 pixels. In a browser at a quarter of the normal processor speed, dragging among 20 tables held 60 frames a second. They then tried the new screens with 150 guests on their phone, and confirmed that they are easier to use and scroll smoothly.
+- [x] 20 tables and 150 guests stay responsive on a mid-range Android phone. Dragging felt smooth on the owner's phone, a Samsung Galaxy A05s. The owner then found the plan took too much of the screen, so each view now fills it, tested at 360 by 640 pixels. In a browser at a quarter of the normal processor speed, dragging among 20 tables held 60 frames a second. They then tried the new screens with 150 guests on their phone, and confirmed that they are easier to use and scroll smoothly.
 - [x] If both partners edit at once, the later save is refused with a clear message.
 - [x] Every action also works without dragging, using a list and buttons.
 
