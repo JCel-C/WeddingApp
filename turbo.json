@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "lint": {},
+    "typecheck": {},
+    "test": {},
+    "@repo/database#test": {
+      "cache": false,
+      "passThroughEnv": ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]
+    }
+  }
+}

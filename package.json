@@ -1,0 +1,26 @@
+{
+  "name": "weddingapp",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "lint": "eslint scripts && turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "node scripts/with-supabase.mjs turbo run test",
+    "test:e2e": "node scripts/with-supabase.mjs pnpm --filter @repo/web test:e2e",
+    "db:start": "node scripts/with-supabase.mjs",
+    "db:stop": "supabase stop",
+    "db:reset": "node scripts/with-supabase.mjs supabase db reset"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.0.0",
+    "supabase": "3.8.0",
+    "turbo": "^2.11.17",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

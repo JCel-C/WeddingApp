@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+/* The values come from @repo/brand and are set on <html> in layout.tsx. */
+@theme inline {
+  --color-background: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-text: var(--brand-text);
+  --color-muted: var(--brand-muted);
+  --color-error: var(--brand-error);
+}

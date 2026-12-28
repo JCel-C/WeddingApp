@@ -1,0 +1,16 @@
+node_modules/
+.turbo/
+.next/
+.expo/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+expo-env.d.ts
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/
+.env
+.env.*
+!.env.example
+*.log

@@ -1,0 +1,45 @@
+# WeddingApp
+
+Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.md` is the full brief: scope, data model, business rules and phases. `docs/PROGRESS.md` says what is done.
+
+## Standing rules
+
+**Working style**
+- Build only the current phase. Prefer the simplest thing that meets "Done when".
+- Use current stable versions. Check official docs before using a library's API instead of relying on memory.
+- Ask before adding a paid service, a new framework, or anything that changes section 3 or 4.
+- Never weaken or delete a test to make it pass. Report failures plainly.
+- Record decisions that aren't in this file in `docs/DECISIONS.md`, one short entry each.
+
+**Tenancy and access**
+- Every venue-owned row carries `venue_id`. Every wedding-owned row carries `venue_id` and `wedding_id`. Use composite foreign keys so a child row can't point to another venue's parent.
+- Row Level Security is on for every table, denying by default.
+- Browser and mobile clients may read through RLS, but not write tables directly. All writes go through server API routes that check the session, the role, the tenant and the business rules.
+- The privileged database key is used only on the server. It must never reach a client bundle.
+- Take the tenant from the signed-in user's membership or the verified guest link, never from an ID in the request alone.
+
+**White label**
+- Branding is data, never code. No `if (venue === ...)` anywhere.
+- All couple and guest screens take colours, logo, font and wording from the venue's brand settings.
+- Check text contrast (WCAG AA) when a brand colour is saved. If it fails, pick a readable text colour automatically.
+
+**Correctness**
+- Business rules live as pure functions in `packages/core`, with unit tests, and are shared by web, mobile and API.
+- Store lengths as whole millimetres. Store timestamps in UTC and show them in the venue's time zone. Store the wedding date as a plain date.
+- Validate all input with shared Zod schemas, on the server as well as the client.
+
+**Privacy and safety**
+- Dietary answers can reveal health or religion. Treat them as sensitive: collect only what the kitchen needs, show them only to that couple and that venue, and keep them out of logs, analytics and error reports.
+- Show guests' allergy text word for word. Never infer that a dish is safe for an allergy, and never reword or summarise the text.
+- Use invented data only in development, tests and screenshots.
+
+**Commands that must always work:** `pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm db:reset`
+
+## Notes
+
+- "Section 3" and "section 4" above mean those sections of `ALPHA_BUILD.md`.
+- The product name is set only in `packages/core/product.json`.
+- The web app runs on port 3100, and its end-to-end tests on 3101.
+- Root scripts read the local database settings from the Supabase CLI and pass them to the apps, so no `.env` file is needed locally.
+- New tables are not exposed automatically: each migration must enable RLS and grant what clients may read.
+- Database tests are in `supabase/tests`, and run as real API clients.
