@@ -51,6 +51,7 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - In the mobile app, all text uses `Txt`, colours come from `useTheme`, reads use `useLoad` with `Waiting`, and API calls use `callApi`. Give every new screen a row in the `screens` list in `apps/web/e2e/couple-app.spec.ts`.
 - The mobile app runs in a browser only for the end-to-end tests, on port 3102.
 - Guests have no session. Guest routes use `findGuestInvitation` and `allowRequest` from `apps/web/lib/guest-links.ts`, and save through `save_reply`. Guests' answers are always written by `private.save_answers`.
+- What guests see is `Invitation` in `apps/web/app/i/invitation.tsx`, for both the real link and the couple's preview. It fades in, so tests that scan it ask for reduced motion.
 - Test the guest page at 320 pixels wide, and scan every new state with axe in `apps/web/e2e/guest.spec.ts`.
 - Room plans: read with `planColumns` and `toPlan`, and check with `layoutProblems`, all from `packages/core`. A table's position is its middle.
 - Screen readers skip `PlanCanvas`, so every screen that shows it also needs a list of the tables. Give each view the whole screen with `Tabs`, and check it at 360 by 640 pixels.

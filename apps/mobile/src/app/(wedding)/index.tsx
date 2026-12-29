@@ -12,7 +12,7 @@ import { useRouter, type Href } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { AboutButtons } from '../../about-buttons'
-import { readCosts, readProgress } from '../../lib/data'
+import { readCosts, readInvitation, readProgress } from '../../lib/data'
 import { supabase } from '../../lib/supabase'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
@@ -57,12 +57,13 @@ export default function HomeScreen() {
   const loaded = useLoad(
     useCallback(async () => {
       // The wedding too, because the venue can reopen it at any time.
-      const [progress, costs] = await Promise.all([
+      const [progress, costs, invitation] = await Promise.all([
         readProgress({ id, menuId, venueId }),
         readCosts({ id, timeZone }),
+        readInvitation(id),
         refreshWedding(),
       ])
-      return { progress, costs }
+      return { progress, costs, invitation }
     }, [id, menuId, venueId, timeZone, refreshWedding]),
     { live: true },
   )
@@ -70,7 +71,7 @@ export default function HomeScreen() {
   const [pulling, setPulling] = useState(false)
 
   if (!loaded.data) return <Waiting loaded={loaded} what="your wedding" />
-  const { progress, costs } = loaded.data
+  const { progress, costs, invitation } = loaded.data
   const { replies, total, mealsMissing, toDo } = weddingProgress(progress)
   const nextCost = costs.next
 
@@ -109,6 +110,7 @@ export default function HomeScreen() {
           part={total === 0 ? undefined : (total - replies.pending) / total}
           onPress={() => router.push('/guests')}
         />
+        <Tile title="Invitation" {...written(invitation)} onPress={() => router.push('/invitation')} />
         <Tile title="Room plan" {...seating(progress.plan, replies.attending)} onPress={() => router.push('/plan')} />
         <Tile
           title="Dishes"
@@ -168,6 +170,12 @@ interface Standing {
   detail?: string
   part?: number
   alarm?: boolean
+}
+
+function written({ version, card }: Awaited<ReturnType<typeof readInvitation>>): Standing {
+  if (version === 0) return { value: 'Not written yet' }
+  const missing = [...(card.startTime ? [] : ['time']), ...(card.address ? [] : ['address'])]
+  return { value: 'Written', detail: missing.length > 0 ? `no ${missing.join(' or ')} yet` : undefined }
 }
 
 function seating({ hasRoom, tables, seated }: { hasRoom: boolean; tables: number; seated: number }, coming: number): Standing {

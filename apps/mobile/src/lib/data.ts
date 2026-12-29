@@ -1,5 +1,5 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, layoutProblems, planColumns, tableTypeColumns, toPlan, type Readiness } from '@repo/core'
+import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, invitationColumns, layoutProblems, planColumns, tableTypeColumns, toInvitationCard, toPlan, type Readiness } from '@repo/core'
 import { callApi, OfflineError, read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
@@ -187,6 +187,12 @@ export async function readGuests(wedding: Pick<Wedding, 'id' | 'menuId'>) {
   }))
 }
 export type HouseholdWithDishes = Awaited<ReturnType<typeof readGuests>>[number]
+
+/** What the couple wrote for their guests, and its version, which is 0 before the first save. */
+export async function readInvitation(weddingId: string) {
+  const [row] = await read(supabase.from('invitation_cards').select(invitationColumns).eq('wedding_id', weddingId))
+  return { version: row?.version ?? 0, card: toInvitationCard(row ?? null) }
+}
 
 /** What the couple owes, with every payment the venue recorded. */
 export async function readCosts({ id, timeZone }: Pick<Wedding, 'id' | 'timeZone'>) {

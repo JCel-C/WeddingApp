@@ -49,7 +49,7 @@ begin
     v_venue := public.create_venue(v.name, v.slug, 'Africa/Johannesburg');
     update public.venue_branding
       set primary_colour = v.primary_colour, accent_colour = v.accent_colour,
-          welcome_text = 'Welcome to ' || v.name
+          welcome_text = 'Welcome to ' || v.name, font = 'playfair'
       where venue_id = v_venue;
 
     v_admin := pg_temp.add_user('admin@' || v.slug || '.example');
@@ -116,6 +116,14 @@ begin
         values (v_venue, v_wedding, v_round, 'Table 1', 3000, 5000) returning id into v_table;
       insert into public.seat_assignments (venue_id, wedding_id, guest_id, layout_table_id, seat_number)
         values (v_venue, v_wedding, v_guest, v_table, 1);
+
+      insert into public.invitation_cards (venue_id, wedding_id, message, start_time, address, dress_code, programme, note)
+        values (v_venue, v_wedding,
+          'We can’t imagine this day without you. Come and celebrate with us, under the oaks and long into the night.',
+          '15:00', '1 Example Avenue, Example Valley', 'Garden formal, in soft colours',
+          '[{"time": "15:00", "title": "Ceremony under the oaks"}, {"time": "16:00", "title": "Drinks on the lawn"},
+            {"time": "18:00", "title": "Dinner and speeches"}, {"time": "20:30", "title": "First dance"}]',
+          'Parking is at the main gate. The lawn is soft, so leave thin heels at home.');
 
       insert into public.wedding_costs (venue_id, wedding_id, description, quantity, unit_price_cents, due_date)
         values (v_venue, v_wedding, 'Venue hire', 1, 2500000, current_date + 14) returning id into v_cost;

@@ -10,7 +10,8 @@ import {
   type replyState,
 } from '@repo/core'
 import { useEffect, useRef, useState } from 'react'
-import { Button, Card, ErrorText, TextArea } from '../../ui'
+import { ErrorText, TextArea } from '../../ui'
+import { Sprig } from '../sprig'
 
 type Guest = Answers & { id: string; name: string }
 interface Course {
@@ -69,7 +70,8 @@ export function ReplyForm(props: Props) {
   if (mode !== 'edit') {
     return (
       <>
-        <h2 ref={result} tabIndex={-1} className="text-xl font-semibold text-primary-text outline-none">
+        {mode === 'saved' && <Sprig className="mx-auto w-44" />}
+        <h2 ref={result} tabIndex={-1} className="text-center text-3xl text-primary-text outline-none">
           {mode === 'saved' ? 'Thank you. Your reply is saved.' : 'Your reply'}
         </h2>
         <Summary guests={guests} courses={courses} />
@@ -77,9 +79,9 @@ export function ReplyForm(props: Props) {
           You can change your reply {replyBy ? `until ${replyBy}` : 'until the wedding'}. Use this same link to come
           back.
         </p>
-        <Button type="button" onClick={() => setMode('edit')}>
+        <button type="button" className={main} onClick={() => setMode('edit')}>
           Change reply
-        </Button>
+        </button>
       </>
     )
   }
@@ -125,7 +127,8 @@ export function ReplyForm(props: Props) {
         void submit()
       }}
     >
-      <p>{replyBy ? `Please reply by ${replyBy}.` : 'Please reply below.'}</p>
+      <h2 className="text-center text-3xl text-primary-text">Will you join us?</h2>
+      <p className="text-center">{replyBy ? `Please reply by ${replyBy}.` : 'Please reply below.'}</p>
       {guests.map((guest) => (
         <GuestFields
           key={guest.id}
@@ -153,13 +156,17 @@ export function ReplyForm(props: Props) {
           </ul>
         </div>
       )}
-      <Button disabled={saving}>{saving ? 'Saving…' : 'Send reply'}</Button>
+      <button className={main} disabled={saving}>
+        {saving ? 'Saving…' : 'Send reply'}
+      </button>
     </form>
   )
 }
 
+const main =
+  'min-h-12 rounded-full bg-primary px-8 py-3 font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:opacity-60'
 const option =
-  'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-muted px-3 py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-text has-checked:border-primary-text has-checked:ring-1 has-checked:ring-primary-text'
+  'flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-muted px-3 py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-text has-checked:border-primary-text has-checked:ring-1 has-checked:ring-primary-text'
 const mark = 'size-5 shrink-0 accent-(--brand-primary-text) outline-none'
 
 function GuestFields({
@@ -175,8 +182,8 @@ function GuestFields({
 }) {
   const { id, name, rsvp, meals } = guest
   return (
-    <Card>
-      <h2 id={`guest-${id}`} tabIndex={-1} className="text-xl font-semibold text-primary-text outline-none">
+    <section className="flex flex-col gap-5 rounded-3xl bg-surface p-5">
+      <h2 id={`guest-${id}`} tabIndex={-1} className="text-center text-2xl break-words text-primary-text outline-none">
         {name}
       </h2>
       {problems.map((message) => (
@@ -260,7 +267,7 @@ function GuestFields({
           />
         </>
       )}
-    </Card>
+    </section>
   )
 }
 
@@ -275,7 +282,7 @@ function Summary({ guests, courses }: { guests: Guest[]; courses: Course[] }) {
           return dish ? [{ course: course.name, dish: dish.name }] : []
         })
         return (
-          <li key={guest.id} className="rounded-lg bg-surface p-4">
+          <li key={guest.id} className="rounded-3xl bg-surface p-5">
             <p className="font-semibold">{guest.name}</p>
             <p>{replies[guest.rsvp]}</p>
             {guest.rsvp === 'attending' && (

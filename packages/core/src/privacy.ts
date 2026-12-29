@@ -20,6 +20,7 @@ export const privacyNotice: { title: string; draft: string; sections: { heading:
       text: [
         'Guests: the name the couple entered, adult or child, whether you’re coming, your dishes, your dietary needs and allergies if you give them, and your seat.',
         'Couples and venue teams: your email address, a scrambled form of your password, and a record of the kinds of changes you make.',
+        'What the couple writes on the invitation, such as their message, the address and the programme.',
         'What the venue charges the couple, and the payments it recorded: the amount, the date, how it was paid and a reference. We don’t hold card or bank details.',
         'Dietary needs and allergies can say something about your health or beliefs. They’re optional. Give only what the kitchen needs to know.',
         'If you reply for other people, including children, please make sure that you may.',
@@ -35,6 +36,7 @@ export const privacyNotice: { title: string; draft: string; sections: { heading:
       heading: 'Who can see it',
       text: [
         'The couple and the venue’s team see guests’ replies, dietary needs and allergies. The kitchen gets them on a printed sheet.',
+        'If a guest taps “Open in Maps”, Google Maps opens with the address of the wedding.',
         'Only the couple and the venue’s team see costs and payments. Guests don’t.',
         'Anyone with your household’s link can see and change that household’s answers, so share it only with them.',
         'Companies that store the information and send our emails handle it for us: [list of companies]. It is stored in [country].',

@@ -12,6 +12,8 @@ const noAnswers = { rsvp: 'pending', meals: {}, dietaryTags: [], allergyText: ''
 const guest = { name: 'X', ageGroup: 'adult', ...noAnswers }
 const household = { name: 'X', guests: [guest] }
 
+const card = { message: 'X', startTime: null, address: '', dressCode: '', programme: [], note: '' }
+
 async function householdOf(weddingId: string) {
   const { data } = await admin.from('households').select('id, version').eq('wedding_id', weddingId).single().throwOnError()
   return data
@@ -27,6 +29,7 @@ const routes = (made: Awaited<ReturnType<typeof makeWedding>>, householdId: stri
     ['POST', '/households/import', { households: [household] }],
     ['PUT', '/layout', { version: 1, tables: [] }],
     ['PUT', '/seats', { guestId: made.guest, from: { tableId: made.guest, seatNumber: 1 }, to: null }],
+    ['PUT', '/invitation', { version: 0, data: card }],
     ['POST', '/final', {}],
   ] as const
 
@@ -35,13 +38,14 @@ const otherRoutes = (householdId: string) =>
   [
     ['GET', `/households/${householdId}/link`, {}],
     ['DELETE', `/households/${householdId}/link`, {}],
+    ['GET', '/invitation/preview', {}],
     ['GET', '/final', {}],
   ] as const
 
 const snapshot = async (weddingId: string) => {
   const { data } = await admin
     .from('weddings')
-    .select('households (display_name, version, guests (name, rsvp)), wedding_menu_items (item_id)')
+    .select('households (display_name, version, guests (name, rsvp)), wedding_menu_items (item_id), invitation_cards (version)')
     .eq('id', weddingId)
     .single()
     .throwOnError()

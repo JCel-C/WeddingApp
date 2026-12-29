@@ -117,6 +117,26 @@ isOneToOne: false
       referencedColumns: ["venue_id","id"]
     }
                   ]
+                },"invitation_cards": {
+                  Row: {
+                    "address": string,"dress_code": string,"message": string,"note": string,"programme": NonNullable<Json>,"start_time": string | null,"venue_id": string,"version": number,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string,"dress_code"?: string,"message"?: string,"note"?: string,"programme"?: NonNullable<Json>,"start_time"?: string | null,"venue_id": string,"version"?: number,"wedding_id": string
+                  }
+                  Update: {
+                    "address"?: string,"dress_code"?: string,"message"?: string,"note"?: string,"programme"?: NonNullable<Json>,"start_time"?: string | null,"venue_id"?: string,"version"?: number,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitation_cards_venue_id_wedding_id_fkey"
+      columns: ["venue_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["venue_id","id"]
+    }
+                  ]
                 },"invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"email": string,"expires_at": string,"id": string,"kind": string,"revoked_at": string | null,"role": string | null,"token_hash": string,"venue_id": string,"wedding_id": string | null
@@ -555,6 +575,9 @@ isOneToOne: false
                            },
 "save_household":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_version": number,"p_wedding_id": string }; Returns: string
+                           },
+"save_invitation_card":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_version": number,"p_wedding_id": string }; Returns: number
                            },
 "save_layout":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_rules": Json,"p_tables": Json,"p_version": number,"p_wedding_id": string }; Returns: Json

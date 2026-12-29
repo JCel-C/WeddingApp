@@ -40,3 +40,8 @@ export function countdown(date: string, today: string): string {
   if (days === -1) return 'Yesterday'
   return days > 0 ? `In ${days} days` : `${-days} days ago`
 }
+
+/** The day of the week of a plain date, such as "Saturday". */
+export function weekday(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-ZA', { timeZone: 'UTC', weekday: 'long' })
+}

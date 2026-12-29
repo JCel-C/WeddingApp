@@ -36,6 +36,7 @@ const access: Record<string, 'venue' | 'wedding' | 'staff'> = {
   layout_tables: 'wedding',
   seat_assignments: 'wedding',
   final_versions: 'wedding',
+  invitation_cards: 'wedding',
   wedding_costs: 'wedding',
   wedding_payments: 'wedding',
   venue_members: 'staff',

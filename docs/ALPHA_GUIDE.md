@@ -30,16 +30,17 @@ You need an iPhone or an Android phone.
 2. Copy the link from your venue's email. In the app, tap **I have an invitation**, paste it and choose a password. Each partner has their own invitation.
 3. **Dishes:** choose which dishes your guests can pick from.
 4. **Guests:** add your guests by household, or paste a list.
-5. Open a household and tap **Share invitation** to send its link, for example on WhatsApp. Everyone in that household uses the same link.
-6. **Room plan:** place your tables, then give each guest who is coming a seat.
-7. **Final numbers:** see exactly what is missing. When nothing is, submit to your venue. Changes after that go through the venue.
-8. **Costs:** see what you owe your venue and what is paid. You can't pay in the app yet, so ask your venue how to pay.
+5. **Invitation:** write your message, and add the time, the address, what to wear and the programme. Tap **See it as a guest** to check it.
+6. Open a household and tap **Share invitation** to send its link, for example on WhatsApp. Everyone in that household uses the same link.
+7. **Room plan:** place your tables, then give each guest who is coming a seat.
+8. **Final numbers:** see exactly what is missing. When nothing is, submit to your venue. Changes after that go through the venue.
+9. **Costs:** see what you owe your venue and what is paid. You can't pay in the app yet, so ask your venue how to pay.
 
 ## If you're a guest
 
 You need only a phone with a browser. There's nothing to install and no account.
 
-1. Open the link the couple sent you.
+1. Open the link the couple sent you, read the invitation, and tap **Reply**.
 2. For each person in your household, say whether they're coming, and choose their dishes.
 3. Add dietary needs or allergies, invented for this test. The kitchen sees your words exactly as you write them.
 4. Tap **Send reply**. You can open the same link again to change your answers, until the last day to reply.

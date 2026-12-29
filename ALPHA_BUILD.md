@@ -135,6 +135,7 @@ Refine names if needed, but keep the relationships.
 | `layout_tables` | wedding, table type, label, position, rotation |
 | `seat_assignments` | guest, layout table, seat number |
 | `final_versions` | wedding, version number, full snapshot, who submitted, when. Never edited |
+| `invitation_cards` | per wedding: message, start time, address, dress code, programme, note |
 | `wedding_costs` | wedding, description, quantity, price in cents, due date |
 | `wedding_payments` | cost, amount in cents, how and when it was paid, reference; cancelled with a reason, never erased |
 | `audit_events` | who changed what and when, without dietary details |

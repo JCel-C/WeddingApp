@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { formatPlainDate } from '@repo/core'
 import { findGuestInvitation } from '../../../lib/guest-links'
 import { AboutLinks } from '../../about-links'
-import { Branded } from '../../branded'
+import { Invitation } from '../invitation'
 import { ReplyForm } from './reply-form'
 
 /** What a messaging app's preview shows, so never anything about the guests. */
@@ -23,14 +23,10 @@ export default async function GuestPage({ params }: PageProps<'/i/[token]'>) {
   const invitation = await findGuestInvitation(token)
   if (!invitation) notFound()
 
-  const { brand, coupleNames, date, replyBy, state, version, guests, courses, hasReplied } = invitation
+  const { coupleNames, replyBy, state, version, guests, courses, hasReplied } = invitation
   return (
-    <main className="flex min-h-dvh flex-col *:grow">
-      <Branded brand={brand} title={coupleNames}>
-        <p>
-          You’re invited to our wedding on <strong className="font-semibold">{formatPlainDate(date)}</strong> at{' '}
-          {brand.name}.
-        </p>
+    <main>
+      <Invitation {...invitation} guests={guests.map((guest) => guest.name)} calendar={`/i/${token}/calendar`}>
         <ReplyForm
           token={token}
           version={version}
@@ -42,7 +38,7 @@ export default async function GuestPage({ params }: PageProps<'/i/[token]'>) {
           hasReplied={hasReplied}
         />
         <AboutLinks from="guest" privacy={`/i/${token}/privacy`} />
-      </Branded>
+      </Invitation>
     </main>
   )
 }

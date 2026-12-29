@@ -8,6 +8,9 @@ import { admin, guestLink, makePartner, makeVenue, makeWedding, tokenFor, type T
 test.use({ viewport: { width: 320, height: 568 }, hasTouch: true })
 test.describe.configure({ mode: 'parallel' })
 
+// The invitation fades in. A person who asks for less movement sees it at once, and so do these tests.
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 let venue: TestVenue
 let made: Awaited<ReturnType<typeof makeWedding>>
 let partner: string

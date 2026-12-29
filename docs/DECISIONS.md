@@ -207,3 +207,14 @@ The owner has no iPhone to test with, so the alpha starts on Android and the web
 - What is free on a date is worked out from the weddings on it: the rooms they have, and the tables their couples have placed. Nothing extra is stored.
 - This isn't a booking calendar: it shows one date, and holds or blocks nothing. Two weddings may share a room or plan too many tables together, and the dashboard then says so in red.
 - Couples who haven't placed tables are named, because the free tables would otherwise look like more than they are.
+
+## 2026-12-29: The invitation
+- The owner approved storing more for each wedding: a message, the start time, the address, what to wear, a programme and a note. The couple writes them in the app, and all are optional.
+- The design is one for all venues, and takes every colour and the font from the venue. The venue's cover photo fills the arch at the top.
+- Movement is only CSS. People who ask their device for less movement see everything at once.
+- The couple previews through a signed link that works for an hour and shows no guest, so they can't reply for a guest by accident.
+- Once the final numbers are in, the invitation can't change either, as rule 10 says. The venue can reopen the wedding.
+- The address opens in Google Maps only when a guest taps it. No map is loaded into the page.
+
+## 2026-12-29: Supplies come next
+The owner chose a supply list for each wedding as the next phase. Suppliers' contact details, purchase orders and a marketplace stay out.

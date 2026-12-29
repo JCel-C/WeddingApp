@@ -287,6 +287,7 @@ const screens = [
   { name: 'room plan', what: 'your room plan', table: /^weddings$/, taps: [/^Room plan\. /] },
   { name: 'arrange tables', what: 'your room plan', table: /^weddings$/, taps: [/^Room plan\. /, 'Arrange tables'] },
   { name: 'table', what: 'this table', table: /^weddings$/, taps: [/^Room plan\. /, 'List', /^Table 1:/] },
+  { name: 'invitation', what: 'your invitation', table: /^invitation_cards$/, taps: [/^Invitation\. /] },
   { name: 'costs', what: 'your costs', table: /^wedding_costs$/, taps: [/^Costs\. /] },
   { name: 'final numbers', what: 'your final numbers', table: /^final$/, taps: [/^Final numbers\. /] },
 ]

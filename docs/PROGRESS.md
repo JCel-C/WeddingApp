@@ -107,8 +107,16 @@ Built: in the console, a costs page for each wedding, with due dates, recorded p
 - The dashboard shows which rooms and tables are free on any date, and admins set up rooms, tables, menus, brand and team in one admin area. Tested in the same two files, and in `apps/web/e2e/setup.spec.ts`.
 - The couple's home shows a countdown, and a tile for each part of the wedding. Tested in `apps/web/e2e/couple-app.spec.ts`.
 
+## The invitation (done 2026-12-29, asked for by the owner)
+
+- Guests open a designed invitation with the couple's message, the time, the address with a map link, what to wear, the programme, a note and a calendar file. The reply is below it.
+- The couple writes it under **Invitation** in the app, and can see it as a guest.
+- Tested in `apps/web/e2e/invitation.spec.ts`, `apps/web/e2e/guest.spec.ts` and `packages/core/src/invitation.test.ts`.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).
 
 Phase 8, step 2: paying in the app. It needs the owner's approval, and a Paystack account in test mode.
+
+A supply list for each wedding, as a new phase. To be planned with the owner first.
