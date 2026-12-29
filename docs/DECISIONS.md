@@ -218,3 +218,11 @@ The owner has no iPhone to test with, so the alpha starts on Android and the web
 
 ## 2026-12-29: Supplies come next
 The owner chose a supply list for each wedding as the next phase. Suppliers' contact details, purchase orders and a marketplace stay out.
+
+## 2026-12-29: Supplies
+- Each new wedding gets a copy of the usual list. Changing the usual list later never alters a wedding, because something may already be ordered.
+- A quantity counts only guests who said yes. The page says how many still have to reply.
+- Spares are added before rounding up, and rounding happens once, so the number is always enough and never more than one too many.
+- The list warns when too few were ordered, but not when there are too many, because suppliers often sell in boxes.
+- Supplies can change after the final numbers are in, unlike the couple's own choices, because that is when most are ordered.
+- Something already ordered can't be removed until it is changed back to "To order".

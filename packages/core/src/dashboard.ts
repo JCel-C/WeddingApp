@@ -1,5 +1,6 @@
 import { costsOverview } from './costs'
 import { daysUntil } from './dates'
+import { suppliesOverview, type SupplyCounts } from './supplies'
 
 /** From this many days before a wedding, missing final numbers need attention. */
 export const finalNumbersDays = 14
@@ -14,23 +15,38 @@ interface WeddingRow {
   /** Someone has joined, or has an open invitation. */
   coupleInvited: boolean
   costs: Parameters<typeof costsOverview>[0]
+  supplies: Parameters<typeof suppliesOverview>[0]
+  counts: SupplyCounts
 }
 
 export type Attention =
   | { kind: 'late-costs'; amount: number }
+  | { kind: 'late-supplies'; count: number }
+  | { kind: 'short-supplies'; count: number }
+  | { kind: 'no-supplies' }
   | { kind: 'final-numbers'; days: number }
   | { kind: 'no-couple' }
   | { kind: 'no-room' }
   | { kind: 'no-menu' }
 
-/** What a venue needs to know first. `today` is the plain date at the venue. */
-export function venueDashboard(rows: WeddingRow[], today: string) {
+/**
+ * What a venue needs to know first. `today` is the plain date at the venue.
+ * `usualSupplies` says whether the venue has a usual list that a wedding could start from.
+ */
+export function venueDashboard(rows: WeddingRow[], today: string, usualSupplies: boolean) {
   const weddings = rows
     .map((row) => {
       const { owed, late } = costsOverview(row.costs, today)
       const days = daysUntil(row.date, today)
       const attention: Attention[] = []
       if (late > 0) attention.push({ kind: 'late-costs', amount: late })
+      // Most supplies are ordered after the final numbers are in, so those don't end this.
+      if (days >= 0) {
+        const supplies = suppliesOverview(row.supplies, row.counts, row.date, today)
+        if (supplies.late > 0) attention.push({ kind: 'late-supplies', count: supplies.late })
+        if (supplies.short > 0) attention.push({ kind: 'short-supplies', count: supplies.short })
+        if (usualSupplies && row.supplies.length === 0) attention.push({ kind: 'no-supplies' })
+      }
       // Once the numbers are in, or the day has passed, there is nothing left to set up.
       if (days >= 0 && !row.finalised) {
         if (days <= finalNumbersDays) attention.push({ kind: 'final-numbers', days })

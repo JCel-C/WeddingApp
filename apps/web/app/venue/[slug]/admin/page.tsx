@@ -7,10 +7,11 @@ import { Card } from '../../../ui'
 export default async function AdminPage({ params }: PageProps<'/venue/[slug]/admin'>) {
   const { slug } = await params
   const { client, venue } = await venuePage(slug, 'setup')
-  const [rooms, tables, menus, members] = await Promise.all([
+  const [rooms, tables, menus, supplies, members] = await Promise.all([
     client.from('rooms').select('id, name, max_seated_guests').eq('venue_id', venue.id).order('name').throwOnError(),
     client.from('table_types').select('id, name, seats, quantity_owned').eq('venue_id', venue.id).order('name').throwOnError(),
     client.from('menus').select('id, name').eq('venue_id', venue.id).order('name').throwOnError(),
+    client.from('supply_items').select('id', { count: 'exact', head: true }).eq('venue_id', venue.id).throwOnError(),
     client.from('venue_members').select('role').eq('venue_id', venue.id).throwOnError(),
   ])
   const base = `/venue/${slug}`
@@ -50,6 +51,12 @@ export default async function AdminPage({ params }: PageProps<'/venue/[slug]/adm
         </Section>
         <Section title="Menus" add={{ href: `${base}/menus/new`, label: 'Add menu' }}>
           <Records empty="No menus yet." rows={menus.data.map((menu) => ({ href: `${base}/menus/${menu.id}`, name: menu.name }))} />
+        </Section>
+        <Section title="Supplies" add={{ href: `${base}/supplies`, label: 'Usual supplies' }}>
+          <p>
+            {supplies.count ? `${supplies.count} on your usual list.` : 'No supplies yet.'} Every new wedding starts with a
+            copy of this list. Couples don’t see it.
+          </p>
         </Section>
         <Section title="Brand" add={{ href: `${base}/brand`, label: 'Change logo and colours' }}>
           <p>What couples and guests see.</p>

@@ -82,6 +82,16 @@ begin
       values (v_venue, 'venue', 'staff', 'newstaff@' || v.slug || '.example',
               encode(extensions.gen_random_bytes(32), 'hex'), now() + interval '7 days', v_admin);
 
+    -- Each wedding below starts with a copy of these.
+    insert into public.supply_items
+      (venue_id, name, category, basis, amount, per, spare_percent, supplier, order_days_before)
+      values (v_venue, 'White chairs', 'furniture', 'guest', 1, 1, 2, 'Example Party Hire', 30),
+             (v_venue, 'Napkins', 'linen', 'guest', 1, 1, 5, 'Example Linen', 14),
+             (v_venue, 'Tablecloths', 'linen', 'table', 1, 1, 10, 'Example Linen', 14),
+             (v_venue, 'Centrepieces', 'flowers', 'table', 1, 1, 0, 'Example Flowers', 7),
+             (v_venue, 'Sparkling wine for the toast', 'drinks', 'guest', 1, 6, 10, 'Example Cellar', 21),
+             (v_venue, 'Generator', 'equipment', 'fixed', 1, 1, 0, '', 45);
+
     for w in 1..2 loop
       insert into public.weddings (venue_id, couple_names, wedding_date, room_id, menu_id, rsvp_deadline)
         values (v_venue, v.couples[w], current_date + 90 * w, v_room, v_menu, now() + interval '60 days' * w)
@@ -131,6 +141,9 @@ begin
         values (gen_random_uuid(), v_venue, v_wedding, v_cost, 1000000, 'bank_transfer', current_date - 7, 'Deposit', v_staff);
       insert into public.wedding_costs (venue_id, wedding_id, description, quantity, unit_price_cents, due_date)
         values (v_venue, v_wedding, 'Three-course dinner', 40, 65000, current_date + 60);
+
+      update public.wedding_supplies set status = 'ordered', ordered_quantity = 1
+        where wedding_id = v_wedding and name = 'Generator';
 
       insert into public.final_versions (venue_id, wedding_id, version_number, snapshot, submitted_by)
         values (v_venue, v_wedding, 1, public.wedding_snapshot(v_wedding), v_partner);

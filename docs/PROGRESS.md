@@ -113,10 +113,19 @@ Built: in the console, a costs page for each wedding, with due dates, recorded p
 - The couple writes it under **Invitation** in the app, and can see it as a guest.
 - Tested in `apps/web/e2e/invitation.spec.ts`, `apps/web/e2e/guest.spec.ts` and `packages/core/src/invitation.test.ts`.
 
+## Phase 9: Supplies (done 2026-12-29)
+
+Built: usual supplies in the admin area, a supply list for each wedding with orders and arrivals, a supply sheet to print, and alerts on the dashboard.
+
+**Done when**, in `apps/web/e2e/supplies.spec.ts` unless noted:
+- [x] Tests prove quantities, spares, order-by dates, and the warning when too few were ordered. Also in `packages/core/src/supplies.test.ts`.
+- [x] No other venue, and no couple or guest, can see or change a wedding's supplies. Reading is also covered by `supabase/tests/isolation.test.ts`.
+- [x] The dashboard shows late orders, and orders that became too small. Also in `packages/core/src/dashboard.test.ts`.
+- [x] The supply sheet prints on A4. Checked in a browser and as a PDF, not yet on paper.
+- [x] Exporting a wedding includes its supplies, and deleting it removes them. Also in `supabase/tests/delete-wedding.test.ts`.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).
 
 Phase 8, step 2: paying in the app. It needs the owner's approval, and a Paystack account in test mode.
-
-A supply list for each wedding, as a new phase. To be planned with the owner first.

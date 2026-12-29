@@ -2,11 +2,13 @@ import { canManage, dateInZone } from '@repo/core'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { readCosts } from '../../../../../lib/costs'
+import { readSupplies } from '../../../../../lib/supplies'
 import { emailsOf, venuePage } from '../../../../../lib/venue-page'
 import { Card } from '../../../../ui'
 import { InviteForm } from '../../invite-form'
 import { PendingInvitations } from '../../pending-invitations'
 import { Totals } from './costs/totals'
+import { SupplySummary } from './supplies/summary'
 import { FinalVersions } from './final-versions'
 import { LiveNumbers } from './live-numbers'
 import { WeddingData } from './wedding-data'
@@ -40,9 +42,10 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
     .is('invitations.revoked_at', null)
     .maybeSingle()
   if (!wedding) notFound()
-  const [emails, costs] = await Promise.all([
+  const [emails, costs, supplies] = await Promise.all([
     emailsOf(wedding.wedding_members.map((member) => member.user_id)),
     readCosts(client, venue, wedding.id),
+    readSupplies(client, venue, { id: wedding.id, date: wedding.wedding_date }),
   ])
 
   return (
@@ -66,6 +69,13 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
         {costs.costs.length > 0 ? <Totals overview={costs} /> : <p>No costs yet.</p>}
         <Link href={`/venue/${slug}/weddings/${wedding.id}/costs`} className="self-start py-2 underline">
           {costs.costs.length > 0 ? 'Costs and payments' : 'Add costs'}
+        </Link>
+      </Card>
+      <Card>
+        <h2 className="text-lg font-semibold">Supplies</h2>
+        {supplies.supplies.length > 0 ? <SupplySummary overview={supplies} /> : <p>No supplies yet.</p>}
+        <Link href={`/venue/${slug}/weddings/${wedding.id}/supplies`} className="self-start py-2 underline">
+          {supplies.supplies.length > 0 ? 'Supplies and orders' : 'Add supplies'}
         </Link>
       </Card>
       <Card>

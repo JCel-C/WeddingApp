@@ -138,6 +138,8 @@ Refine names if needed, but keep the relationships.
 | `invitation_cards` | per wedding: message, start time, address, dress code, programme, note |
 | `wedding_costs` | wedding, description, quantity, price in cents, due date |
 | `wedding_payments` | cost, amount in cents, how and when it was paid, reference; cancelled with a reason, never erased |
+| `supply_items` | venue's usual supplies: name, category, quantity rule, spares, supplier name, days to order before |
+| `wedding_supplies` | a wedding's own copy of those, or something only it needs; to order, ordered or arrived, and how many were ordered |
 | `audit_events` | who changed what and when, without dietary details |
 
 **Wedding status:** `planning` -> `finalised`. The venue can reopen it, returning it to `planning`. Submitting again creates the next version.
@@ -272,6 +274,18 @@ Added on 2026-12-29 at the owner's request. Build one step at a time, and stop a
 - [ ] Tests cover payments that succeed, fail, are abandoned, are repeated or are faked
 - [ ] A test payment works on a real phone
 - [ ] A venue's payment key is stored encrypted, and is in no export, backup or log
+
+### Phase 9: Supplies
+Added on 2026-12-29 at the owner's request.
+
+An admin lists what the venue's weddings usually need. Each new wedding starts with its own copy. Quantities follow the guests who are coming and the tables in the room plan, and staff keep track of what is ordered and what has arrived. Only the venue's team sees it. Suppliers' contact details, purchase orders, emails to suppliers, stock counts and what supplies cost stay out.
+
+**Done when**
+- [ ] Tests prove quantities, spares, order-by dates, and the warning when too few were ordered
+- [ ] No other venue, and no couple or guest, can see or change a wedding's supplies
+- [ ] The dashboard shows late orders, and orders that became too small
+- [ ] The supply sheet prints on A4
+- [ ] Exporting a wedding includes its supplies, and deleting it removes them
 
 ---
 

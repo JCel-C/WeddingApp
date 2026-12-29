@@ -10,35 +10,15 @@ import {
   type CostItem,
   type PaymentMethod,
 } from '@repo/core'
-import { useState, type ReactNode } from 'react'
-import { Field, PlainButton, Select } from '../../../../../ui'
+import { useState } from 'react'
+import { Field, Select } from '../../../../../ui'
+import { Opens } from '../../../opens'
 import { SaveForm, send } from '../../../save'
 
 /** Shows the amount as it was understood, so a slip with a comma is seen before it is saved. */
 const understood = (text: string, times = 1) => {
   const cents = parseRand(text)
   return cents === null || times < 1 || !Number.isInteger(times) ? undefined : formatRand(cents * times)
-}
-
-/** A button that opens a form, and closes it again once it has saved. */
-function Opens({ label, name, children }: { label: string; name: string; children: (close: () => void) => ReactNode }) {
-  const [open, setOpen] = useState(false)
-  if (!open) {
-    return (
-      <PlainButton aria-label={`${label}: ${name}`} onClick={() => setOpen(true)}>
-        {label}
-      </PlainButton>
-    )
-  }
-  return (
-    <section aria-label={`${label}: ${name}`} className="flex w-full flex-col items-stretch gap-3 rounded-lg border border-line p-4">
-      <h3 className="font-semibold">{label}</h3>
-      {children(() => setOpen(false))}
-      <div>
-        <PlainButton onClick={() => setOpen(false)}>Close</PlainButton>
-      </div>
-    </section>
-  )
 }
 
 function CostForm({ url, cost, onSaved }: { url: string; cost?: CostItem; onSaved: () => void }) {

@@ -315,6 +315,26 @@ isOneToOne: false
       referencedColumns: ["venue_id","wedding_id","id"]
     }
                   ]
+                },"supply_items": {
+                  Row: {
+                    "amount": number,"basis": string,"category": string,"id": string,"name": string,"order_days_before": number,"per": number,"spare_percent": number,"supplier": string,"venue_id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"basis": string,"category": string,"id"?: string,"name": string,"order_days_before": number,"per"?: number,"spare_percent"?: number,"supplier"?: string,"venue_id": string,"version"?: number
+                  }
+                  Update: {
+                    "amount"?: number,"basis"?: string,"category"?: string,"id"?: string,"name"?: string,"order_days_before"?: number,"per"?: number,"spare_percent"?: number,"supplier"?: string,"venue_id"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supply_items_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"table_types": {
                   Row: {
                     "id": string,"length_mm": number,"name": string,"quantity_owned": number,"seats": number,"shape": string,"venue_id": string,"width_mm": number
@@ -475,6 +495,32 @@ isOneToOne: false
       referencedColumns: ["venue_id","wedding_id","id"]
     }
                   ]
+                },"wedding_supplies": {
+                  Row: {
+                    "amount": number,"basis": string,"category": string,"id": string,"name": string,"order_days_before": number,"ordered_quantity": number | null,"per": number,"spare_percent": number,"status": string,"supplier": string,"supply_item_id": string | null,"venue_id": string,"version": number,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"basis": string,"category": string,"id"?: string,"name": string,"order_days_before": number,"ordered_quantity"?: number | null,"per"?: number,"spare_percent"?: number,"status"?: string,"supplier"?: string,"supply_item_id"?: string | null,"venue_id": string,"version"?: number,"wedding_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"basis"?: string,"category"?: string,"id"?: string,"name"?: string,"order_days_before"?: number,"ordered_quantity"?: number | null,"per"?: number,"spare_percent"?: number,"status"?: string,"supplier"?: string,"supply_item_id"?: string | null,"venue_id"?: string,"version"?: number,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wedding_supplies_venue_id_supply_item_id_fkey"
+      columns: ["venue_id","supply_item_id"]
+isOneToOne: false
+      referencedRelation: "supply_items"
+      referencedColumns: ["venue_id","id"]
+    },{
+      foreignKeyName: "wedding_supplies_venue_id_wedding_id_fkey"
+      columns: ["venue_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["venue_id","id"]
+    }
+                  ]
                 },"weddings": {
                   Row: {
                     "couple_names": string,"created_at": string,"id": string,"layout_version": number,"menu_id": string | null,"room_id": string | null,"rsvp_deadline": string | null,"status": string,"venue_id": string,"wedding_date": string
@@ -516,6 +562,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token_hash": string,"p_user_id": string }; Returns: boolean
                            },
+"add_usual_supplies":
+{ Args: { "p_actor_id": string,"p_venue_id": string,"p_wedding_id": string }; Returns: number
+                           },
 "allow_request":
 { Args: { "p_key": string,"p_limit": number,"p_seconds": number }; Returns: boolean
                            },
@@ -545,6 +594,9 @@ isOneToOne: false
                            },
 "delete_wedding":
 { Args: { "p_actor_id": string,"p_couple_names": string,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
+"delete_wedding_supply":
+{ Args: { "p_actor_id": string,"p_id": string,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
                            },
 "export_wedding":
 { Args: { "p_actor_id": string,"p_venue_id": string,"p_wedding_id": string }; Returns: Json
@@ -591,17 +643,26 @@ isOneToOne: false
 "save_room":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: string
                            },
+"save_supply_item":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number }; Returns: string
+                           },
 "save_table_type":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string }; Returns: string
                            },
 "save_wedding":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string }; Returns: Json
                            },
+"save_wedding_supply":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number,"p_wedding_id": string }; Returns: string
+                           },
 "set_branding_image":
 { Args: { "p_actor_id": string,"p_kind": string,"p_path": string,"p_venue_id": string }; Returns: string
                            },
 "set_dish_offered":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_item_id": string,"p_offered": boolean,"p_wedding_id": string }; Returns: Json
+                           },
+"set_supply_order":
+{ Args: { "p_actor_id": string,"p_id": string,"p_ordered_quantity": number,"p_status": string,"p_venue_id": string,"p_version": number,"p_wedding_id": string }; Returns: undefined
                            },
 "submit_final":
 { Args: { "p_actor_id": string,"p_snapshot": Json,"p_wedding_id": string }; Returns: number

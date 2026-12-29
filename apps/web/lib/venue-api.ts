@@ -95,7 +95,7 @@ export function recordRoutes<T extends z.ZodType>(
   }
 }
 
-export function deleteRoute(kind: 'room' | 'table_type' | 'menu') {
+export function deleteRoute(kind: 'room' | 'table_type' | 'menu' | 'supply') {
   return (request: Request, { params }: ItemContext) =>
     respond(async () => {
       const { venueId, id } = await params

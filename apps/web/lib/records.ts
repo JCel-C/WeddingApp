@@ -1,5 +1,5 @@
 import 'server-only'
-import { menuSchema, roomSchema, tableTypeSchema, weddingSchema } from '@repo/core'
+import { menuSchema, roomSchema, supplySchema, tableTypeSchema, weddingSchema } from '@repo/core'
 import { adminClient } from './supabase'
 import { check, recordRoutes, savedOrConfirm } from './venue-api'
 
@@ -24,6 +24,19 @@ export const tableTypes = recordRoutes('setup', tableTypeSchema, async ({ venueI
     p_venue_id: venueId,
     p_actor_id: actorId,
     p_id: optional(id),
+    p_data: data,
+  })
+  check(result.error)
+  return { id: result.data! }
+})
+
+/** What the venue usually needs for a wedding. */
+export const supplies = recordRoutes('setup', supplySchema, async ({ venueId, actorId, id, version, data }) => {
+  const result = await adminClient().rpc('save_supply_item', {
+    p_venue_id: venueId,
+    p_actor_id: actorId,
+    p_id: optional(id),
+    p_version: optional(version),
     p_data: data,
   })
   check(result.error)

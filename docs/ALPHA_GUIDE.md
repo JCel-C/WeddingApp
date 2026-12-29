@@ -16,9 +16,10 @@ You need a laptop or tablet, and a printer for the last step.
 6. **Weddings:** create a wedding, and choose its room, menu and last day to reply. Then invite each partner by email.
 7. Open the wedding at any time to see the live numbers and the room plan.
 8. **Costs:** open a wedding and choose **Add costs** to list what the couple owes. When money reaches you, choose **Record a payment**. The couple sees both in their app.
-9. When the couple has submitted, print the **kitchen sheet** and **setup sheet**, on A4 at 100% scale.
-10. If something must change, choose **Reopen the wedding**. The couple then submits a new version, and **What changed** shows the difference.
-11. When you're done, an admin can download the wedding's data or delete it, at the bottom of its page.
+9. **Supplies:** under **Admin**, list what your weddings usually need, such as linen, chairs and drinks. Each new wedding gets a copy. Open a wedding and choose **Supplies and orders** to mark what is ordered and what has arrived. Nothing is sent to suppliers. The dashboard warns you when an order is late, or too small because more guests are coming.
+10. When the couple has submitted, print the **kitchen sheet** and **setup sheet**, on A4 at 100% scale.
+11. If something must change, choose **Reopen the wedding**. The couple then submits a new version, and **What changed** shows the difference.
+12. When you're done, an admin can download the wedding's data or delete it, at the bottom of its page.
 
 ## If you're the couple
 

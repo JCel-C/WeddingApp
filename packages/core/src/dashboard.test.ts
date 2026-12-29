@@ -3,17 +3,20 @@ import { venueAvailability, venueDashboard } from './dashboard'
 import { countdown, daysUntil } from './dates'
 
 const today = '2027-03-10'
-const ready = { coupleNames: 'A & B', finalised: false, hasRoom: true, hasMenu: true, coupleInvited: true, costs: [] }
+const ready = { coupleNames: 'A & B', finalised: false, hasRoom: true, hasMenu: true, coupleInvited: true, costs: [], supplies: [], counts: { guests: 10, tables: 1 } }
 const cost = (cents: number, due_date: string | null) => ({
   id: 'c', description: 'X', quantity: 1, unit_price_cents: cents, due_date, version: 1, created_at: '', wedding_payments: [],
 })
 
+/** For a venue without a usual supply list. */
+const quick = (rows: Parameters<typeof venueDashboard>[0], day: string) => venueDashboard(rows, day, false)
+
 describe('venueDashboard', () => {
   test('an empty venue has nothing to show', () => {
-    expect(venueDashboard([], today)).toEqual({ upcoming: [], finalised: 0, owed: 0, late: 0, attention: [] })
+    expect(quick([], today)).toEqual({ upcoming: [], finalised: 0, owed: 0, late: 0, attention: [] })
   })
   test('lists upcoming weddings by date, with today and without yesterday', () => {
-    const { upcoming, finalised } = venueDashboard(
+    const { upcoming, finalised } = quick(
       [
         { ...ready, id: 'later', date: '2027-09-01' },
         { ...ready, id: 'today', date: today, finalised: true },
@@ -26,7 +29,7 @@ describe('venueDashboard', () => {
   })
   test('asks for final numbers from 14 days before, until they are in', () => {
     const kinds = (date: string, finalised = false) =>
-      venueDashboard([{ ...ready, id: 'x', date, finalised }], today).attention.flatMap((wedding) => wedding.attention)
+      quick([{ ...ready, id: 'x', date, finalised }], today).attention.flatMap((wedding) => wedding.attention)
     expect(kinds('2027-03-25')).toEqual([])
     expect(kinds('2027-03-24')).toEqual([{ kind: 'final-numbers', days: 14 }])
     expect(kinds(today)).toEqual([{ kind: 'final-numbers', days: 0 }])
@@ -35,7 +38,7 @@ describe('venueDashboard', () => {
   })
   test('says what is missing, but not for a wedding that has passed', () => {
     const bare = { ...ready, hasRoom: false, hasMenu: false, coupleInvited: false }
-    const { attention } = venueDashboard(
+    const { attention } = quick(
       [
         { ...bare, id: 'new', date: '2027-09-01' },
         { ...bare, id: 'past', date: '2027-01-01' },
@@ -47,7 +50,7 @@ describe('venueDashboard', () => {
     ])
   })
   test('adds up money over all weddings, and keeps late money of a past wedding in sight', () => {
-    const board = venueDashboard(
+    const board = quick(
       [
         { ...ready, id: 'past', date: '2027-01-01', finalised: true, costs: [cost(500, '2027-02-01')] },
         { ...ready, id: 'next', date: '2027-09-01', costs: [cost(300, today), cost(200, null)] },
@@ -105,4 +108,19 @@ describe('venueAvailability', () => {
       freeRooms: 2, freeTables: 5, withoutPlan: ['A & B'],
     })
   })
+})
+
+test('supplies need attention until the day itself, also after the final numbers are in', () => {
+  const supply = (change = {}) => ({
+    id: 's', version: 1, name: 'Napkins', category: 'linen', basis: 'guest', amount: 1, per: 1, spare_percent: 0, supplier: '',
+    order_days_before: 14, supply_item_id: null, status: 'to_order', ordered_quantity: null, ...change,
+  })
+  const items = (date: string, supplies: ReturnType<typeof supply>[], usual = true) =>
+    venueDashboard([{ ...ready, id: 'x', date, finalised: true, supplies }], today, usual).attention.flatMap(({ attention }) => attention)
+  expect(items('2027-03-24', [supply()])).toEqual([])
+  expect(items('2027-03-23', [supply()])).toEqual([{ kind: 'late-supplies', count: 1 }])
+  expect(items(today, [supply({ status: 'arrived', ordered_quantity: 9 })])).toEqual([{ kind: 'short-supplies', count: 1 }])
+  expect(items('2027-03-09', [supply()])).toEqual([])
+  expect(items('2027-09-01', [])).toEqual([{ kind: 'no-supplies' }])
+  expect(items('2027-09-01', [], false)).toEqual([])
 })

@@ -32,6 +32,11 @@ export function daysUntil(date: string, today: string): number {
   return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000)
 }
 
+/** The plain date some days later, or earlier when below 0. */
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10)
+}
+
 /** How far away a plain date is, such as "In 12 days". */
 export function countdown(date: string, today: string): string {
   const days = daysUntil(date, today)

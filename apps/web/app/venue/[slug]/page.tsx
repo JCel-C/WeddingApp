@@ -6,6 +6,7 @@ import {
   formatPlainDate,
   formatRand,
   venueDashboard,
+  weddingSupplyColumns,
   type Attention,
 } from '@repo/core'
 import Link from 'next/link'
@@ -21,16 +22,21 @@ const most = 5
 export default async function DashboardPage({ params, searchParams }: PageProps<'/venue/[slug]'>) {
   const { slug } = await params
   const { client, venue, role } = await venuePage(slug)
-  const { data } = await client
-    .from('weddings')
-    .select(
-      `id, couple_names, wedding_date, status, room_id, menu_id, wedding_members (user_id), invitations (id),
-      wedding_costs (${costColumns})`,
-    )
-    .eq('venue_id', venue.id)
-    .is('invitations.accepted_at', null)
-    .is('invitations.revoked_at', null)
-    .throwOnError()
+  const [{ data }, usual] = await Promise.all([
+    client
+      .from('weddings')
+      .select(
+        `id, couple_names, wedding_date, status, room_id, menu_id, wedding_members (user_id), invitations (id),
+        wedding_costs (${costColumns}), wedding_supplies (${weddingSupplyColumns}),
+        households (guests (count)), layout_tables (count)`,
+      )
+      .eq('venue_id', venue.id)
+      .is('invitations.accepted_at', null)
+      .is('invitations.revoked_at', null)
+      .eq('households.guests.rsvp', 'attending')
+      .throwOnError(),
+    client.from('supply_items').select('id', { count: 'exact', head: true }).eq('venue_id', venue.id).throwOnError(),
+  ])
   const today = dateInZone(new Date(), venue.time_zone)
   const board = venueDashboard(
     data.map((wedding) => ({
@@ -42,8 +48,14 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
       hasMenu: wedding.menu_id !== null,
       coupleInvited: wedding.wedding_members.length > 0 || wedding.invitations.length > 0,
       costs: wedding.wedding_costs,
+      supplies: wedding.wedding_supplies,
+      counts: {
+        guests: wedding.households.reduce((sum, { guests }) => sum + (guests[0]?.count ?? 0), 0),
+        tables: wedding.layout_tables[0]?.count ?? 0,
+      },
     })),
     today,
+    (usual.count ?? 0) > 0,
   )
   const asked = z.iso.date().safeParse((await searchParams).date)
   const next = board.upcoming.slice(0, most)
@@ -174,6 +186,12 @@ function describe(item: Attention): { text: string; path: string } {
   switch (item.kind) {
     case 'late-costs':
       return { text: `${formatRand(item.amount)} late`, path: '/costs' }
+    case 'late-supplies':
+      return { text: `${item.count} ${item.count === 1 ? 'supply' : 'supplies'} late to order`, path: '/supplies' }
+    case 'short-supplies':
+      return { text: `Too few ordered of ${item.count} ${item.count === 1 ? 'supply' : 'supplies'}`, path: '/supplies' }
+    case 'no-supplies':
+      return { text: 'No supply list yet', path: '/supplies' }
     case 'final-numbers':
       return {
         text: `Final numbers not in, ${item.days === 0 ? 'and it’s today' : item.days === 1 ? '1 day left' : `${item.days} days left`}`,

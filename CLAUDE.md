@@ -66,6 +66,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - Venues land on the dashboard at `/venue/[slug]`, and its rules are in `packages/core/src/dashboard.ts`. The couple's home is made of `Tile`s, whose accessible name also says how things stand.
 - Rooms, tables, menus, brand and team form the admin area (`setup`, `branding` and `team` in `canManage`), for admins only. A new page there also needs a link in the `admin` list in `apps/web/app/venue/[slug]/layout.tsx`.
 - Money is whole cents. Read costs with `costColumns` and `costsOverview`, show amounts with `formatRand` and read typed ones with `parseRand`, all from `packages/core/src/costs.ts`. Payments are never changed or erased, only cancelled.
+- Supplies: read with `weddingSupplyColumns` and `suppliesOverview` from `packages/core/src/supplies.ts`. A trigger gives each new wedding a copy of the venue's usual list, so a test that needs an empty list must not add usual supplies first. Couples and guests never see them.
+- Every printed page is a `Paper`, in `apps/web/app/venue/[slug]/paper.tsx`. `Sheet` is one for a submitted version.
 - Hosted settings live in `.env.staging` and `.env.alpha`, which only the owner fills in. Don't open or print them. `docs/RELEASE.md` has the steps.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
 - If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.

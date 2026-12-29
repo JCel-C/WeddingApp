@@ -13,6 +13,7 @@ const table = { name: 'X', shape: 'round', widthMm: 900, lengthMm: 900, seats: 4
 const menu = { name: 'X', courses: [{ name: 'Main', items: [{ name: 'Y', description: '', dietaryTags: [] }] }] }
 const wedding = { coupleNames: 'X', weddingDate: '2030-01-01', roomId: null, menuId: null, rsvpDeadline: null }
 const cost = { description: 'X', quantity: 1, unitPriceCents: 100, dueDate: null }
+const supply = { name: 'X', category: 'linen', basis: 'guest', amount: 1, per: 1, sparePercent: 0, supplier: '', orderDaysBefore: 1 }
 const payment = { id: randomUUID(), amountCents: 1, method: 'cash', paidOn: '2026-01-01', reference: '' }
 const branding = { name: 'X', primaryColour: '#000000', accentColour: '#000000', font: 'lora', welcomeText: '' }
 
@@ -37,6 +38,14 @@ function routes(existing: Awaited<ReturnType<typeof makeWedding>>, roomId: strin
     ['DELETE', `/weddings/${existing.wedding}/costs/${randomUUID()}`, {}, true],
     ['POST', `/weddings/${existing.wedding}/costs/${randomUUID()}/payments`, payment, true],
     ['POST', `/weddings/${existing.wedding}/payments/${randomUUID()}/cancel`, { reason: 'X' }, false],
+    ['POST', '/supplies', { data: supply }, false],
+    ['PUT', `/supplies/${randomUUID()}`, { data: supply, version: 1 }, false],
+    ['DELETE', `/supplies/${randomUUID()}`, {}, false],
+    ['POST', `/weddings/${existing.wedding}/supplies`, { data: supply }, true],
+    ['POST', `/weddings/${existing.wedding}/supplies/usual`, {}, true],
+    ['PUT', `/weddings/${existing.wedding}/supplies/${randomUUID()}`, { data: supply, version: 1 }, true],
+    ['PUT', `/weddings/${existing.wedding}/supplies/${randomUUID()}/order`, { version: 1, status: 'to_order', orderedQuantity: null }, true],
+    ['DELETE', `/weddings/${existing.wedding}/supplies/${randomUUID()}`, {}, true],
     ['DELETE', `/weddings/${existing.wedding}`, { coupleNames: 'Zola & Kim' }, false],
     ['DELETE', `/invitations/${randomUUID()}`, {}, true],
     ['PUT', '/branding', branding, false],
