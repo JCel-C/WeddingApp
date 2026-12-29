@@ -11,6 +11,7 @@ const guest = (id: number, name: string, more: Partial<Snapshot['guests'][number
   id: uuid(100 + id),
   name,
   household: 'The Moyos',
+  invitedTo: 'both',
   ageGroup: 'adult',
   rsvp: 'attending',
   dietaryTags: [],
@@ -193,5 +194,45 @@ describe('what changed between versions', () => {
       'Table 10 | Middle | 8 m from the left, 3 m from the top | 9 m from the left, 3 m from the top',
       'Round | Seats | 10 | 12',
     ])
+  })
+})
+
+describe('guests invited to one part of the day', () => {
+  const withParts = () => {
+    const snapshot = ready()
+    // Ben comes to the ceremony only. Cleo comes to the reception only.
+    snapshot.guests[1] = { ...snapshot.guests[1]!, invitedTo: 'ceremony', meals: {}, seat: null, dietaryTags: [] }
+    snapshot.guests[2]!.invitedTo = 'reception'
+    return snapshot
+  }
+
+  test('a version from before this existed still reads, with everyone invited to both', () => {
+    const old = { ...ready(), guests: ready().guests.map((each) => ({ ...each, invitedTo: undefined })) }
+    expect(snapshotSchema.parse(old)).toEqual(ready())
+  })
+  test('ceremony guests need no meal or seat, but must reply', () => {
+    const snapshot = withParts()
+    expect(finalProblems(snapshot)).toEqual([])
+    snapshot.guests[1]!.rsvp = 'pending'
+    expect(finalProblems(snapshot).map(({ kind }) => kind)).toEqual(['replies'])
+  })
+  test('the kitchen counts reception guests, and the ceremony has its own count', () => {
+    const numbers = finalNumbers(withParts())
+    expect(numbers).toMatchObject({ hasParts: true, coming: { adults: 2, children: 0 }, ceremony: { adults: 1, children: 1 } })
+    expect(numbers.courses.map(({ missing }) => missing)).toEqual([0, 0])
+    expect(finalNumbers(ready())).toMatchObject({ hasParts: false, coming: { total: 3 }, ceremony: { total: 3 } })
+  })
+  test('a leftover allergy, meal or seat of a ceremony guest never reaches the kitchen or the tables', () => {
+    const snapshot = ready()
+    snapshot.guests[0]!.invitedTo = 'ceremony'
+    expect(finalNumbers(snapshot).allergies.total).toBe(0)
+    expect(guestsWithNeeds(snapshot).map(({ name }) => name)).toEqual(['Ben'])
+    expect(tablesToSet(snapshot).tables.map(({ seated }) => seated.total)).toEqual([2, 0])
+  })
+  test('a change of part is listed', () => {
+    const { guests, numbers } = versionChanges(ready(), withParts())
+    expect(guests).toContainEqual({ about: 'Ben', what: 'Invited to', before: 'Ceremony and reception', after: 'Ceremony only' })
+    expect(guests).toContainEqual({ about: 'Cleo', what: 'Invited to', before: 'Ceremony and reception', after: 'Reception only' })
+    expect(numbers).toContainEqual({ about: 'Numbers', what: 'At the ceremony', before: '3', after: '2' })
   })
 })

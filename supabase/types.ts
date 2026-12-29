@@ -99,14 +99,14 @@ isOneToOne: false
                   ]
                 },"households": {
                   Row: {
-                    "display_name": string,"id": string,"last_replied_at": string | null,"link_version": number,"venue_id": string,"version": number,"wedding_id": string
+                    "display_name": string,"id": string,"invited_to": string,"last_replied_at": string | null,"link_version": number,"venue_id": string,"version": number,"wedding_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "display_name": string,"id"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id": string,"version"?: number,"wedding_id": string
+                    "display_name": string,"id"?: string,"invited_to"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id": string,"version"?: number,"wedding_id": string
                   }
                   Update: {
-                    "display_name"?: string,"id"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id"?: string,"version"?: number,"wedding_id"?: string
+                    "display_name"?: string,"id"?: string,"invited_to"?: string,"last_replied_at"?: string | null,"link_version"?: number,"venue_id"?: string,"version"?: number,"wedding_id"?: string
                   }
                   Relationships: [
                     {
@@ -119,14 +119,14 @@ isOneToOne: false
                   ]
                 },"invitation_cards": {
                   Row: {
-                    "address": string,"dress_code": string,"message": string,"note": string,"programme": NonNullable<Json>,"start_time": string | null,"venue_id": string,"version": number,"wedding_id": string
+                    "address": string,"dress_code": string,"message": string,"note": string,"programme": NonNullable<Json>,"reception_address": string,"reception_time": string | null,"start_time": string | null,"venue_id": string,"version": number,"wedding_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string,"dress_code"?: string,"message"?: string,"note"?: string,"programme"?: NonNullable<Json>,"start_time"?: string | null,"venue_id": string,"version"?: number,"wedding_id": string
+                    "address"?: string,"dress_code"?: string,"message"?: string,"note"?: string,"programme"?: NonNullable<Json>,"reception_address"?: string,"reception_time"?: string | null,"start_time"?: string | null,"venue_id": string,"version"?: number,"wedding_id": string
                   }
                   Update: {
-                    "address"?: string,"dress_code"?: string,"message"?: string,"note"?: string,"programme"?: NonNullable<Json>,"start_time"?: string | null,"venue_id"?: string,"version"?: number,"wedding_id"?: string
+                    "address"?: string,"dress_code"?: string,"message"?: string,"note"?: string,"programme"?: NonNullable<Json>,"reception_address"?: string,"reception_time"?: string | null,"start_time"?: string | null,"venue_id"?: string,"version"?: number,"wedding_id"?: string
                   }
                   Relationships: [
                     {

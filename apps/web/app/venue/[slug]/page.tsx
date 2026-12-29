@@ -34,6 +34,8 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
       .is('invitations.accepted_at', null)
       .is('invitations.revoked_at', null)
       .eq('households.guests.rsvp', 'attending')
+      // Supplies follow reception guests.
+      .neq('households.invited_to', 'ceremony')
       .throwOnError(),
     client.from('supply_items').select('id', { count: 'exact', head: true }).eq('venue_id', venue.id).throwOnError(),
   ])

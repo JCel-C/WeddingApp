@@ -10,6 +10,10 @@ const publicReports = (prefix: string) =>
 
 export default defineConfig({
   testDir: './e2e',
+  // For a whole test, because the longest ones take 30 seconds on a busy computer. Each step still has its own, shorter limit.
+  timeout: 60_000,
+  // The same as for a click. The first sign-ins reach a server that has only just started.
+  expect: { timeout: 10_000 },
   globalTeardown: './e2e/clean-up.ts',
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',

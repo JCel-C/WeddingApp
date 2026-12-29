@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Rsvp } from './guests'
+import { isFed, type InvitedTo } from './replies'
 import type { Obstacle, TableType } from './setup'
 
 /** What a plan has to fit: the wedding's room, and the tables that the venue owns. */
@@ -191,8 +192,9 @@ export const assignSeatSchema = z
   .refine(({ from, to }) => from || to, { message: 'Choose a seat.' })
 
 /** Why a guest can't have a seat (rule 4), or null if they can. */
-export function seatRefusal(guest: { rsvp: Rsvp }, seat: { number: number; ofSeats: number; taken: boolean }) {
+export function seatRefusal(guest: { rsvp: Rsvp; invitedTo: InvitedTo }, seat: { number: number; ofSeats: number; taken: boolean }) {
   if (guest.rsvp !== 'attending') return 'Only guests who are coming can have a seat.'
+  if (!isFed(guest)) return 'This guest is invited to the ceremony only, so they don’t need a seat.'
   if (!Number.isInteger(seat.number) || seat.number < 1 || seat.number > seat.ofSeats) return 'This table doesn’t have that seat.'
   if (seat.taken) return 'Someone already has that seat.'
   return null

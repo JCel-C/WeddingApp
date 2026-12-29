@@ -83,8 +83,15 @@ export default function FinalScreen() {
       {(finalised || problems.length === 0) && (
         <>
           <Card>
-            <Heading>{numbers.coming.total === 1 ? '1 guest coming' : `${numbers.coming.total} guests coming`}</Heading>
+            <Heading>
+              {numbers.coming.total === 1 ? '1 guest' : `${numbers.coming.total} guests`} {numbers.hasParts ? 'at the reception' : 'coming'}
+            </Heading>
             <Txt>{split(numbers.coming)}</Txt>
+            {numbers.hasParts && (
+              <Txt>
+                At the ceremony: {numbers.ceremony.total} ({split(numbers.ceremony)})
+              </Txt>
+            )}
           </Card>
           {numbers.courses.map((course) => (
             <Card key={course.id}>

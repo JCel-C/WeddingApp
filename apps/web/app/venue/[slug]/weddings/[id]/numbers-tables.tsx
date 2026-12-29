@@ -36,11 +36,12 @@ function CountTable({ title, children }: { title: string; children: ReactNode })
 
 /** Totals per dish and course, and dietary counts. */
 export function NumbersTables({ numbers }: { numbers: FinalNumbers }) {
-  const { coming, courses, needs, allergies } = numbers
+  const { coming, ceremony, hasParts, courses, needs, allergies } = numbers
   return (
     <div className="flex flex-col gap-4 print:block">
       <CountTable title="Guests">
-        <Row name="Coming" count={coming} strong />
+        {hasParts && <Row name="At the ceremony" count={ceremony} />}
+        <Row name={hasParts ? 'At the reception' : 'Coming'} count={coming} strong />
       </CountTable>
       {courses.map((course) => (
         <CountTable key={course.id} title={course.name}>

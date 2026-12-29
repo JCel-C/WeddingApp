@@ -33,13 +33,15 @@ export async function readSupplies(
   venue: { id: string; time_zone: string },
   wedding: { id: string; date: string },
 ) {
+  // Reception guests, because they are the ones at the tables.
   const replies = (rsvp: string) =>
     client
       .from('guests')
-      .select('id', { count: 'exact', head: true })
+      .select('id, households!inner (id)', { count: 'exact', head: true })
       .eq('venue_id', venue.id)
       .eq('wedding_id', wedding.id)
       .eq('rsvp', rsvp)
+      .neq('households.invited_to', 'ceremony')
       .throwOnError()
   const [rows, coming, waiting, tables] = await Promise.all([
     client.from('wedding_supplies').select(weddingSupplyColumns).eq('venue_id', venue.id).eq('wedding_id', wedding.id).throwOnError(),

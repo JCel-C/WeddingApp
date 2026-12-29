@@ -20,7 +20,7 @@ export const privacyNotice: { title: string; draft: string; sections: { heading:
       text: [
         'Guests: the name the couple entered, adult or child, whether you’re coming, your dishes, your dietary needs and allergies if you give them, and your seat.',
         'Couples and venue teams: your email address, a scrambled form of your password, and a record of the kinds of changes you make.',
-        'What the couple writes on the invitation, such as their message, the address and the programme.',
+        'What the couple writes on the invitation, such as their message, the addresses and the programme, and whether each household is invited to the ceremony, the reception or both.',
         'What the venue publishes about itself, such as its address, phone number and email. Its couples and their guests see this.',
         'What the venue charges the couple, and the payments it recorded: the amount, the date, how it was paid and a reference. We don’t hold card or bank details.',
         'What the venue orders for a wedding, how many, and the supplier’s name. This names no guest.',

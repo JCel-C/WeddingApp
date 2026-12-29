@@ -1,7 +1,7 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cache } from 'react'
-import { answersSchema, dateInZone, guestLinkWorks, invitationColumns, replyState, toInvitationCard, toVenueDetails } from '@repo/core'
+import { answersSchema, dayParts, invitedToSchema, isFed, dateInZone, guestLinkWorks, invitationColumns, replyState, toInvitationCard, toVenueDetails, type InvitedTo } from '@repo/core'
 import type { Database } from '@repo/database/types'
 import { setting } from './settings'
 import { adminClient } from './supabase'
@@ -62,20 +62,25 @@ interface Presented {
 type Branding = Database['public']['Tables']['venue_branding']['Row']
 
 /** What the invitation shows, whoever opens it. */
-function present({ id, couple_names, wedding_date, venues: venue, invitation_cards }: Presented, now: Date) {
+function present({ id, couple_names, wedding_date, venues: venue, invitation_cards }: Presented, now: Date, invitedTo: InvitedTo) {
   const brand = venue.venue_branding
   if (!brand) throw new Error('The venue has no branding')
   // One or none for each wedding, which the database's API may give with or without a list.
   const [card] = [invitation_cards].flat() as (Parameters<typeof toInvitationCard>[0] | undefined)[]
+  const words = toInvitationCard(card ?? null)
+  const details = toVenueDetails(venue.venue_details?.details)
   return {
     weddingId: id,
+    invitedTo,
+    /** When and where this guest should be. */
+    parts: dayParts(words, details, invitedTo),
     coupleNames: couple_names,
     date: wedding_date,
     today: dateInZone(now, venue.time_zone),
     timeZone: venue.time_zone,
-    card: toInvitationCard(card ?? null),
+    card: words,
     /** Only what the venue published. */
-    venue: toVenueDetails(venue.venue_details?.details),
+    venue: details,
     brand: {
       name: venue.name,
       primaryColour: brand.primary_colour,
@@ -89,13 +94,13 @@ function present({ id, couple_names, wedding_date, venues: venue, invitation_car
 }
 
 /** The invitation without a guest, or null if the preview link is altered or too old. */
-export async function findPreview(token: string) {
+export async function findPreview(token: string, invitedTo: InvitedTo) {
   const found = open(token, 'preview')
   const now = new Date()
   if (!found || found.number * 60_000 < now.getTime()) return null
   const { data, error } = await adminClient().from('weddings').select(presentedColumns).eq('id', found.id).maybeSingle()
   if (error) throw new Error(`Could not read an invitation: ${error.code}`)
-  return data && present(data, now)
+  return data && present(data, now, invitedTo)
 }
 
 /** Everything a guest link opens, or null if it doesn't work. Never changes anything. */
@@ -106,7 +111,7 @@ export const findGuestInvitation = cache(async (token: string) => {
   const { data: household, error } = await adminClient()
     .from('households')
     .select(
-      `id, version, link_version, last_replied_at,
+      `id, version, link_version, invited_to, last_replied_at,
        guests (id, name, rsvp, dietary_tags, allergy_text, guest_meal_choices (course_id, item_id)),
        weddings (${presentedColumns}, status, rsvp_deadline, menu_id, wedding_menu_items (item_id))`,
     )
@@ -126,6 +131,7 @@ export const findGuestInvitation = cache(async (token: string) => {
     timeZone: venue.time_zone,
     rsvpDeadline: wedding.rsvp_deadline,
   }
+  const invitedTo = invitedToSchema.parse(household.invited_to)
   const now = new Date()
   if (!guestLinkWorks(timing, now)) return null
 
@@ -133,7 +139,7 @@ export const findGuestInvitation = cache(async (token: string) => {
     ...link,
     version: household.version,
     hasReplied: household.last_replied_at !== null,
-    ...present(wedding, now),
+    ...present(wedding, now, invitedTo),
     replyBy: wedding.rsvp_deadline && dateInZone(wedding.rsvp_deadline, venue.time_zone),
     state: replyState(timing, now),
     guests: guests.map((guest) => ({
@@ -146,7 +152,10 @@ export const findGuestInvitation = cache(async (token: string) => {
         allergyText: guest.allergy_text,
       }),
     })),
-    courses: await offeredCourses(wedding.menu_id, new Set(wedding.wedding_menu_items.map((row) => row.item_id))),
+    /** None for guests who aren't fed. */
+    courses: isFed({ invitedTo })
+      ? await offeredCourses(wedding.menu_id, new Set(wedding.wedding_menu_items.map((row) => row.item_id)))
+      : [],
   }
 })
 export type GuestInvitation = NonNullable<Awaited<ReturnType<typeof findGuestInvitation>>>

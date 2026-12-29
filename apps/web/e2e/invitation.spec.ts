@@ -39,7 +39,7 @@ test('the couple writes their invitation, previews it, and a guest reads every w
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('Enter each time like 15:00.')).toBeVisible()
   await page.getByLabel('Start time').fill('3pm')
-  await page.getByLabel('Address').fill('1 Oak Road, Paarl & Valley')
+  await page.getByLabel('Address', { exact: true }).fill('1 Oak Road, Paarl & Valley')
   await page.getByLabel('What to wear').fill('Garden formal')
   await page.getByRole('button', { name: 'Add to the programme' }).click()
   await page.getByLabel('Time 1').fill('15h00')
@@ -125,7 +125,7 @@ test('a preview link is only a preview, and stops working when altered', async (
 
 test('one partner can’t overwrite the other’s newer words', async ({ request }) => {
   const headers = { Authorization: `Bearer ${await tokenFor(partner)}` }
-  const data = { message: 'First', startTime: null, address: '', dressCode: '', programme: [], note: '' }
+  const data = { message: 'First', startTime: null, address: '', receptionTime: null, receptionAddress: '', dressCode: '', programme: [], note: '' }
   const save = (version: number, change = {}) =>
     request.put(`/api/weddings/${made.wedding}/invitation`, { headers, data: { version, data: { ...data, ...change } } })
   const both = await Promise.all([save(0), save(0, { message: 'Second' })])

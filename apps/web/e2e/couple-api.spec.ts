@@ -12,7 +12,7 @@ const noAnswers = { rsvp: 'pending', meals: {}, dietaryTags: [], allergyText: ''
 const guest = { name: 'X', ageGroup: 'adult', ...noAnswers }
 const household = { name: 'X', guests: [guest] }
 
-const card = { message: 'X', startTime: null, address: '', dressCode: '', programme: [], note: '' }
+const card = { message: 'X', startTime: null, address: '', receptionTime: null, receptionAddress: '', dressCode: '', programme: [], note: '' }
 
 async function householdOf(weddingId: string) {
   const { data } = await admin.from('households').select('id, version').eq('wedding_id', weddingId).single().throwOnError()

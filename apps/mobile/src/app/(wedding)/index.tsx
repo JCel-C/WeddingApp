@@ -74,7 +74,8 @@ export default function HomeScreen() {
 
   if (!loaded.data) return <Waiting loaded={loaded} what="your wedding" />
   const { progress, costs, invitation, venue } = loaded.data
-  const { replies, total, mealsMissing, toDo } = weddingProgress(progress)
+  const { replies, dining, total, mealsMissing, toDo } = weddingProgress(progress)
+  const receptionOnly = progress.guests.some(({ invitedTo }) => invitedTo === 'reception')
   const nextCost = costs.next
 
   async function pull() {
@@ -112,11 +113,11 @@ export default function HomeScreen() {
           part={total === 0 ? undefined : (total - replies.pending) / total}
           onPress={() => router.push('/guests')}
         />
-        <Tile title="Invitation" {...written(invitation)} onPress={() => router.push('/invitation')} />
-        <Tile title="Room plan" {...seating(progress.plan, replies.attending)} onPress={() => router.push('/plan')} />
+        <Tile title="Invitation" {...written(invitation, receptionOnly)} onPress={() => router.push('/invitation')} />
+        <Tile title="Room plan" {...seating(progress.plan, dining)} onPress={() => router.push('/plan')} />
         <Tile
           title="Dishes"
-          {...meals(progress.courses.length > 0, replies.attending, mealsMissing)}
+          {...meals(progress.courses.length > 0, dining, mealsMissing)}
           onPress={() => router.push('/dishes')}
         />
         <Tile title="Costs" {...money(costs)} onPress={() => router.push('/costs')} />
@@ -179,9 +180,14 @@ interface Standing {
   alarm?: boolean
 }
 
-function written({ version, card, hasAddress }: Awaited<ReturnType<typeof readInvitation>>): Standing {
+function written({ version, card, hasAddress }: Awaited<ReturnType<typeof readInvitation>>, receptionOnly: boolean): Standing {
   if (version === 0) return { value: 'Not written yet' }
-  const missing = [...(card.startTime ? [] : ['time']), ...(hasAddress ? [] : ['address'])]
+  const missing = [
+    ...(card.startTime ? [] : ['time']),
+    // Someone invited only to the reception would not know when to come.
+    ...(receptionOnly && !card.receptionTime ? ['reception time'] : []),
+    ...(hasAddress ? [] : ['address']),
+  ]
   return { value: 'Written', detail: missing.length > 0 ? `no ${missing.join(' or ')} yet` : undefined }
 }
 

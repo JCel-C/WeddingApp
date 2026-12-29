@@ -1,4 +1,4 @@
-import { importSchema, joinNames, parseGuestList, repeatedNames } from '@repo/core'
+import { importSchema, invitedToLabels, joinNames, parseGuestList, repeatedNames, type InvitedTo } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { StyleSheet } from 'react-native'
@@ -7,7 +7,7 @@ import { callApi } from '../../lib/requests'
 import { ageLabels } from '../../rsvp'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
-import { Button, Card, ErrorText, Field, Heading, Page, StaleNotice, Txt, Waiting } from '../../ui'
+import { Button, Card, Choice, ErrorText, Field, Heading, Page, StaleNotice, Txt, Waiting } from '../../ui'
 
 /** Nothing is saved until the couple has seen how their list was read. */
 export default function ImportScreen() {
@@ -16,13 +16,14 @@ export default function ImportScreen() {
   // The guests already added, to point out names that would appear twice.
   const loaded = useLoad(useCallback(() => readHouseholds(id), [id]))
   const [text, setText] = useState('')
+  const [invitedTo, setInvitedTo] = useState<InvitedTo>('both')
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
   if (!loaded.data) return <Waiting loaded={loaded} what="your guests" />
 
-  const households = parseGuestList(text)
+  const households = parseGuestList(text).map((household) => ({ ...household, invitedTo }))
   const total = households.reduce((sum, household) => sum + household.guests.length, 0)
   const existing = loaded.data.flatMap((household) => household.guests.map((guest) => guest.name))
   const repeated = repeatedNames(households, existing)
@@ -81,6 +82,7 @@ export default function ImportScreen() {
           <Txt accessibilityRole="alert">These names would be on your list more than once: {joinNames(repeated)}.</Txt>
         </Card>
       )}
+      <Choice title="Invite them all to" label="Invite them all to" options={invitedToLabels} value={invitedTo} onChange={setInvitedTo} />
       {error && <ErrorText>{error}</ErrorText>}
       <Button label={addLabel} onPress={add} busy={busy} />
       <Button label="Change the list" onPress={() => setChecking(false)} quiet />

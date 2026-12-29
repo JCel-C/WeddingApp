@@ -88,10 +88,10 @@ describe('weddingProgress', () => {
       offeredItemIds: ['beef'],
       plan,
       guests: [
-        { rsvp: 'attending', chosenCourseIds: ['m'] },
-        { rsvp: 'attending', chosenCourseIds: [] },
-        { rsvp: 'declined', chosenCourseIds: [] },
-        { rsvp: 'pending', chosenCourseIds: [] },
+        { rsvp: 'attending', invitedTo: 'both', chosenCourseIds: ['m'] },
+        { rsvp: 'attending', invitedTo: 'both', chosenCourseIds: [] },
+        { rsvp: 'declined', invitedTo: 'both', chosenCourseIds: [] },
+        { rsvp: 'pending', invitedTo: 'both', chosenCourseIds: [] },
       ],
     })
     expect(progress.replies).toEqual({ attending: 2, declined: 1, pending: 1 })
@@ -103,14 +103,21 @@ describe('weddingProgress', () => {
     ])
   })
   test('tables come before seats, and a plan that no longer fits is pointed out', () => {
-    const guests = [{ rsvp: 'attending' as const, chosenCourseIds: ['s', 'm'] }]
+    const guests = [{ rsvp: 'attending' as const, invitedTo: 'both' as const, chosenCourseIds: ['s', 'm'] }]
     const toDo = (change: Partial<typeof plan>) =>
       weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests, plan: { ...plan, seated: 0, ...change } }).toDo
     expect(toDo({ tables: 0 })).toEqual([{ kind: 'place-tables' }])
     expect(toDo({ problems: 2 })).toEqual([{ kind: 'fix-plan' }, { kind: 'seats-missing', guests: 1 }])
   })
+  test('ceremony guests who are coming need no meal or seat', () => {
+    const guests = [
+      { rsvp: 'attending' as const, invitedTo: 'reception' as const, chosenCourseIds: ['s', 'm'] },
+      { rsvp: 'attending' as const, invitedTo: 'ceremony' as const, chosenCourseIds: [] },
+    ]
+    expect(weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests, plan })).toMatchObject({ toDo: [], dining: 1, replies: { attending: 2 } })
+  })
   test('nothing is left once everyone has replied, chosen and has a seat', () => {
-    const guests = [{ rsvp: 'attending' as const, chosenCourseIds: ['s', 'm'] }]
+    const guests = [{ rsvp: 'attending' as const, invitedTo: 'both' as const, chosenCourseIds: ['s', 'm'] }]
     expect(weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests, plan }).toDo).toEqual([])
   })
 })

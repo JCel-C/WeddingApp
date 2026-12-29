@@ -28,6 +28,8 @@ interface Props {
   coupleNames: string
   guests: Guest[]
   courses: Course[]
+  /** Whether these guests get a meal. */
+  fed: boolean
   hasReplied: boolean
 }
 
@@ -134,6 +136,7 @@ export function ReplyForm(props: Props) {
           key={guest.id}
           guest={guest}
           courses={courses}
+          fed={props.fed}
           problems={problems.filter(({ guestId }) => guestId === guest.id).map(({ message }) => message)}
           onChange={(values) => change(guest.id, values)}
         />
@@ -172,11 +175,13 @@ const mark = 'size-5 shrink-0 accent-(--brand-primary-text) outline-none'
 function GuestFields({
   guest,
   courses,
+  fed,
   problems,
   onChange,
 }: {
   guest: Guest
   courses: Course[]
+  fed: boolean
   problems: string[]
   onChange: (values: Partial<Answers>) => void
 }) {
@@ -205,7 +210,7 @@ function GuestFields({
         ))}
       </fieldset>
 
-      {rsvp === 'attending' && (
+      {rsvp === 'attending' && fed && (
         <>
           {courses.map((course) => (
             <fieldset key={course.id} className="flex flex-col gap-2">

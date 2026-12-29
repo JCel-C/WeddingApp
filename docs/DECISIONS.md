@@ -235,6 +235,13 @@ The owner chose a supply list for each wedding as the next phase. Suppliers' con
 - To take everything down, an admin empties the fields and publishes again.
 - The name, logo, colours, cover photo and welcome text stay under Brand, and still change as soon as they are saved.
 
+## 2026-12-29: Ceremony, reception or both
+- The owner approved one choice for each household, because a household shares one link and one reply. Everyone starts on both.
+- Ceremony-only guests reply yes or no. They get no meal, dietary questions or seat, and the venue sees a separate ceremony count.
+- The invitation splits into a ceremony and a reception only once the couple fills in a time or an address for the reception. Until then it stays as it was.
+- A guest's page never mentions the part they aren't invited to. The couple's message and note go to everyone, and the app says so.
+- `households.invited_to` is optional when saving, so an older copy of the app doesn't change it. Versions submitted before this count everyone as invited to both.
+
 ## 2026-12-29: A copy for feedback from elsewhere
 - Before there is a name, a domain or accounts, people elsewhere try a separate copy on the owner's computer, through a free Cloudflare quick tunnel. `docs/FEEDBACK.md` has the steps.
 - It never shares the development database, because that one has a public password, the usual local keys and the owner's own data.

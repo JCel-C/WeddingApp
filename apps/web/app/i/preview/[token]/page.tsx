@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { invitedToSchema } from '@repo/core'
 import { findPreview } from '../../../../lib/guest-links'
 import { Invitation } from '../../invitation'
 
@@ -11,8 +12,9 @@ export const metadata: Metadata = {
 }
 
 /** What the couple's guests see, without any guest in it. The link works for an hour. */
-export default async function PreviewPage({ params }: PageProps<'/i/preview/[token]'>) {
-  const wedding = await findPreview((await params).token)
+export default async function PreviewPage({ params, searchParams }: PageProps<'/i/preview/[token]'>) {
+  const asked = invitedToSchema.safeParse((await searchParams).for)
+  const wedding = await findPreview((await params).token, asked.success ? asked.data : 'both')
   if (!wedding) notFound()
   return (
     <main>

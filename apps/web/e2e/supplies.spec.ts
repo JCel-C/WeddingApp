@@ -213,7 +213,7 @@ test('the supply sheet prints in black and white on A4, with nothing cut off', a
   await scan(page)
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('button', { name: 'Print' })).toBeHidden()
-  for (const text of ['Zola & Kim', '4 May 2030', 'As it stood on', '1 guest coming and 1 table', '2 too few']) {
+  for (const text of ['Zola & Kim', '4 May 2030', 'As it stood on', '1 guest coming to the reception and 1 table', '2 too few']) {
     await expect(page.locator('main')).toContainText(text)
   }
   const found = await page.evaluate((paper) => {

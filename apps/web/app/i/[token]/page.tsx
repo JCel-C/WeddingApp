@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { formatPlainDate } from '@repo/core'
+import { formatPlainDate, isFed } from '@repo/core'
 import { findGuestInvitation } from '../../../lib/guest-links'
 import { AboutLinks } from '../../about-links'
 import { Invitation } from '../invitation'
@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: PageProps<'/i/[token]'>): Pro
   const privacy: Metadata = { icons: [], robots: { index: false, follow: false }, referrer: 'no-referrer' }
   if (!invitation) return { ...privacy, title: 'This link doesn’t work' }
   const title = invitation.coupleNames
-  const description = `${formatPlainDate(invitation.date)} at ${invitation.brand.name}`
+  const place = invitation.parts.some((part) => part.atVenue) ? ` at ${invitation.brand.name}` : ''
+  const description = `${formatPlainDate(invitation.date)}${place}`
   return { ...privacy, title, description, openGraph: { title, description, type: 'website' } }
 }
 
@@ -35,6 +36,7 @@ export default async function GuestPage({ params }: PageProps<'/i/[token]'>) {
           coupleNames={coupleNames}
           guests={guests}
           courses={courses}
+          fed={isFed(invitation)}
           hasReplied={hasReplied}
         />
         <AboutLinks from="guest" privacy={`/i/${token}/privacy`} />

@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { invitedToSchema, type InvitedTo } from './replies'
+import { weddingAddress } from './venue-details'
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter each time like 15:00.')
 const text = (most: number, message: string) => z.string().trim().max(most, message)
@@ -6,12 +8,21 @@ const text = (most: number, message: string) => z.string().trim().max(most, mess
 /** What a couple tells their guests, beside the names, the date and the venue. All of it is optional. */
 export const invitationCardSchema = z.object({
   message: text(600, 'Keep your message under 600 characters.'),
-  /** At the venue, such as "15:00". */
+  /** When the ceremony starts, such as "15:00", and where. */
   startTime: time.nullable(),
   address: text(300, 'Use a shorter address.'),
+  receptionTime: time.nullable(),
+  receptionAddress: text(300, 'Use a shorter address.'),
   dressCode: text(100, 'Use a shorter dress code.'),
   programme: z
-    .array(z.object({ time, title: z.string().trim().min(1, 'Say what happens at each time.').max(100, 'Use shorter names in the programme.') }))
+    .array(
+      z.object({
+        time,
+        title: z.string().trim().min(1, 'Say what happens at each time.').max(100, 'Use shorter names in the programme.'),
+        /** Only guests invited to this part see the line. Older lines have none. */
+        part: invitedToSchema.default('both'),
+      }),
+    )
     .max(12, 'Keep the programme to 12 lines.'),
   note: text(600, 'Keep the note under 600 characters.'),
 })
@@ -23,12 +34,14 @@ export const saveInvitationSchema = z.object({
   data: invitationCardSchema,
 })
 
-export const invitationColumns = 'message, start_time, address, dress_code, programme, note, version' as const
+export const invitationColumns = 'message, start_time, address, reception_time, reception_address, dress_code, programme, note, version' as const
 
 interface CardRow {
   message: string
   start_time: string | null
   address: string
+  reception_time: string | null
+  reception_address: string
   dress_code: string
   programme: unknown
   note: string
@@ -40,10 +53,46 @@ export function toInvitationCard(row: CardRow | null): InvitationCard {
     message: row?.message ?? '',
     startTime: row?.start_time ?? null,
     address: row?.address ?? '',
+    receptionTime: row?.reception_time ?? null,
+    receptionAddress: row?.reception_address ?? '',
     dressCode: row?.dress_code ?? '',
     programme: row?.programme ?? [],
     note: row?.note ?? '',
   })
+}
+
+export interface DayPart {
+  /** "wedding" is the whole day in one place, when the couple said nothing about the reception. */
+  kind: 'wedding' | 'ceremony' | 'reception'
+  time: string | null
+  address: string
+  /** Somewhere else, such as a church, the venue's name would be wrong. */
+  atVenue: boolean
+}
+
+/** When and where a guest should be. It never mentions a part they aren't invited to. */
+export function dayParts(card: InvitationCard, venue: { address: string }, invitedTo: InvitedTo): DayPart[] {
+  if (card.receptionTime === null && card.receptionAddress === '') {
+    const place = { address: weddingAddress(card, venue), atVenue: true }
+    // Someone invited only to the reception shouldn't learn when the ceremony is.
+    if (invitedTo === 'reception') return [{ kind: 'reception', time: null, ...place }]
+    return [{ kind: invitedTo === 'both' ? 'wedding' : 'ceremony', time: card.startTime, ...place }]
+  }
+  const place = (typed: string) => ({ address: typed || venue.address, atVenue: typed === '' || typed === venue.address })
+  const ceremony: DayPart = { kind: 'ceremony', time: card.startTime, ...place(card.address) }
+  const reception: DayPart = { kind: 'reception', time: card.receptionTime, ...place(card.receptionAddress) }
+  return invitedTo === 'both' ? [ceremony, reception] : [invitedTo === 'ceremony' ? ceremony : reception]
+}
+
+/** The lines of the programme for a guest's part of the day. */
+export const programmeFor = ({ programme }: InvitationCard, invitedTo: InvitedTo) =>
+  programme.filter(({ part }) => invitedTo === 'both' || part === 'both' || part === invitedTo)
+
+/** What someone is invited to, as in "The wedding of Zola & Kim". */
+export const occasion: Record<InvitedTo, string> = {
+  both: 'wedding',
+  ceremony: 'wedding ceremony',
+  reception: 'wedding reception',
 }
 
 /** Reads a time as people type it: "15:00", "15h00", "3pm" or "3.30 pm". null if it isn't clear. */

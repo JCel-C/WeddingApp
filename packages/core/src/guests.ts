@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { answersSchema } from './replies'
+import { answersSchema, invitedToSchema, isFed, type InvitedTo } from './replies'
 
 export const rsvpSchema = answersSchema.shape.rsvp
 export type Rsvp = z.infer<typeof rsvpSchema>
@@ -18,6 +18,8 @@ const householdName = z
 /** Guests keep their ID, so their replies and choices stay linked. */
 export const householdSchema = z.object({
   name: householdName,
+  /** Left out, it stays as it was, or both for a new household. */
+  invitedTo: invitedToSchema.optional(),
   guests: z
     .array(answersSchema.extend({ id: z.uuid().optional(), name: personName, ageGroup: ageGroupSchema }))
     .min(1, 'Add at least one guest.')
@@ -32,6 +34,7 @@ export const importSchema = z.object({
     .array(
       z.object({
         name: householdName,
+        invitedTo: invitedToSchema.optional(),
         guests: z.array(z.object({ name: personName, ageGroup: ageGroupSchema })).min(1).max(30),
       }),
     )
@@ -93,7 +96,7 @@ export function repeatedNames(imported: ImportedHousehold[], existing: string[])
 export interface ProgressInput {
   courses: { id: string; name: string; itemIds: string[] }[]
   offeredItemIds: string[]
-  guests: { rsvp: Rsvp; chosenCourseIds: string[] }[]
+  guests: { rsvp: Rsvp; invitedTo: InvitedTo; chosenCourseIds: string[] }[]
   plan: { hasRoom: boolean; tables: number; seated: number; problems: number }
 }
 
@@ -113,14 +116,15 @@ export function weddingProgress({ courses, offeredItemIds, guests, plan }: Progr
   const count = (rsvp: Rsvp) => guests.filter((guest) => guest.rsvp === rsvp).length
   const replies = { attending: count('attending'), declined: count('declined'), pending: count('pending') }
 
+  /** Who needs a meal and a seat. */
+  const dining = guests.filter((guest) => guest.rsvp === 'attending' && isFed(guest))
+
   const offered = new Set(offeredItemIds)
   const [withDishes, without] = [true, false].map((wanted) =>
     courses.filter((course) => course.itemIds.some((id) => offered.has(id)) === wanted),
   ) as [typeof courses, typeof courses]
   // Guests can't be missing a choice for a course that has nothing to choose.
-  const mealsMissing = guests.filter(
-    (guest) => guest.rsvp === 'attending' && withDishes.some((course) => !guest.chosenCourseIds.includes(course.id)),
-  ).length
+  const mealsMissing = dining.filter((guest) => withDishes.some((course) => !guest.chosenCourseIds.includes(course.id))).length
 
   const toDo: ToDo[] = []
   if (courses.length === 0) toDo.push({ kind: 'no-menu' })
@@ -131,8 +135,7 @@ export function weddingProgress({ courses, offeredItemIds, guests, plan }: Progr
   if (!plan.hasRoom) toDo.push({ kind: 'no-room' })
   else if (plan.tables === 0) toDo.push({ kind: 'place-tables' })
   if (plan.problems > 0) toDo.push({ kind: 'fix-plan' })
-  // Only guests who are coming can have a seat.
-  const unseated = replies.attending - plan.seated
+  const unseated = dining.length - plan.seated
   if (plan.tables > 0 && unseated > 0) toDo.push({ kind: 'seats-missing', guests: unseated })
-  return { replies, total: guests.length, mealsMissing, toDo }
+  return { replies, dining: dining.length, total: guests.length, mealsMissing, toDo }
 }

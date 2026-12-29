@@ -3,10 +3,13 @@ import {
   formatMoment,
   formatPlainDate,
   householdSchema,
+  invitedToLabels,
   joinNames,
   noAnswers,
+  occasion,
   type AgeGroup,
   type Answers,
+  type InvitedTo,
 } from '@repo/core'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
@@ -59,6 +62,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
   const courses = menu.data && offeredCourses(menu.data)
   const [start] = useState(existing)
   const [name, setName] = useState(start?.name ?? '')
+  const [invitedTo, setInvitedTo] = useState<InvitedTo>(start?.invitedTo ?? 'both')
   const [guests, setGuests] = useState<GuestDraft[]>(
     () => start?.guests.map((guest, key) => ({ ...guest, key })) ?? [newGuest(0)],
   )
@@ -80,7 +84,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
         ),
       ),
     }))
-    const parsed = householdSchema.safeParse({ name: name.trim() || suggestedName, guests: answered })
+    const parsed = householdSchema.safeParse({ name: name.trim() || suggestedName, invitedTo, guests: answered })
     if (!parsed.success) {
       // Point at the missing guest name, rather than the household name made from it.
       const issue = parsed.error.issues.find(({ path }) => path[0] === 'guests') ?? parsed.error.issues[0]
@@ -111,6 +115,16 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
   return (
     <Page>
       {start && <Invitation household={start} weddingId={weddingId} />}
+      <Card>
+        <Choice title="Invited to" label="Invited to" options={invitedToLabels} value={invitedTo} onChange={setInvitedTo} />
+        {invitedTo === 'ceremony' && <Txt size={14}>They reply yes or no, and don’t need a meal or a seat.</Txt>}
+        {invitedTo === 'reception' && (
+          <Txt size={14}>Their invitation leaves out the ceremony. Add the reception’s time under Invitation.</Txt>
+        )}
+        {invitedTo === 'ceremony' && start?.invitedTo !== 'ceremony' && start?.guests.some(({ rsvp }) => rsvp === 'attending') && (
+          <Txt size={14}>Saving this clears their meal choices, dietary details and seats.</Txt>
+        )}
+      </Card>
       {guests.map((guest, index) => (
         <Card key={guest.key}>
           <Field
@@ -133,10 +147,10 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
             value={guest.rsvp}
             onChange={(rsvp) => change(guest.key, { rsvp })}
           />
-          {start?.guests.find(({ id }) => id === guest.id)?.rsvp === 'attending' && guest.rsvp !== 'attending' && (
+          {start?.guests.find(({ id }) => id === guest.id)?.rsvp === 'attending' && guest.rsvp !== 'attending' && start.invitedTo !== 'ceremony' && (
             <Txt size={14}>Saving this clears their meal choices, dietary details and seat.</Txt>
           )}
-          {guest.rsvp === 'attending' && (
+          {guest.rsvp === 'attending' && invitedTo !== 'ceremony' && (
             <>
               {!courses && menu.problem && <ErrorText>The dishes couldn’t be loaded. You can still save the rest.</ErrorText>}
               {courses?.map((course) => (
@@ -221,11 +235,12 @@ function Invitation({ household, weddingId }: { household: Existing; weddingId: 
     setError(undefined)
     const result = await callApi('GET', path)
     if (result.ok) {
-      const where = `${formatPlainDate(wedding.date)} at ${wedding.venueName}`
+      // The ceremony can be somewhere else, and the invitation says where.
+      const where = `${formatPlainDate(wedding.date)}${household.invitedTo === 'ceremony' ? '' : ` at ${wedding.venueName}`}`
       const link = `${apiUrl}${String(result.data.path)}`
       // Closing the share sheet without sending is not a problem.
       await Share.share({
-        message: `You’re invited to the wedding of ${wedding.coupleNames}, ${where}. Please reply here: ${link}`,
+        message: `You’re invited to the ${occasion[household.invitedTo]} of ${wedding.coupleNames}, ${where}. Please reply here: ${link}`,
       }).catch(() => {})
       setCancelled(false)
     } else {

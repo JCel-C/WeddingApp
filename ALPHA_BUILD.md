@@ -129,13 +129,13 @@ Refine names if needed, but keep the relationships.
 | `wedding_members` | user, wedding (the couple) |
 | `invitations` | pending email invites for venue staff and couples, with expiry |
 | `wedding_menu_items` | the items the couple offers their guests, per course |
-| `households` | wedding, display name, link version, last replied time |
+| `households` | wedding, display name, what they are invited to (ceremony, reception or both), link version, last replied time |
 | `guests` | household, name, adult or child, RSVP: `pending`, `attending` or `declined`, dietary tags, allergy text |
 | `guest_meal_choices` | guest, course, chosen item |
 | `layout_tables` | wedding, table type, label, position, rotation |
 | `seat_assignments` | guest, layout table, seat number |
 | `final_versions` | wedding, version number, full snapshot, who submitted, when. Never edited |
-| `invitation_cards` | per wedding: message, start time, address, dress code, programme, note |
+| `invitation_cards` | per wedding: message, time and address of the ceremony and of the reception, dress code, programme (each line for the ceremony, the reception or both), note |
 | `wedding_costs` | wedding, description, quantity, price in cents, due date |
 | `wedding_payments` | cost, amount in cents, how and when it was paid, reference; cancelled with a reason, never erased |
 | `venue_details` | what the venue publishes to couples and guests: description, address, contact details, parking, accessibility, places to stay, house rules |
@@ -151,12 +151,12 @@ Refine names if needed, but keep the relationships.
 1. A layout may use no more of a table type than the venue owns.
 2. Tables must sit fully inside the room, and not overlap each other or an obstacle. Rotation counts.
 3. Total seats placed can't exceed the room's maximum.
-4. A guest has at most one seat, and a seat at most one guest. Only `attending` guests can be seated.
-5. When a guest declines, their seat and meal choices are cleared.
+4. A guest has at most one seat, and a seat at most one guest. Only `attending` guests can be seated, and not those invited to the ceremony only.
+5. When a guest declines, or is now invited to the ceremony only, their seat, meal choices and dietary details are cleared.
 6. Guests can choose only from the items the couple offers.
 7. If the couple or venue removes an item guests have chosen, warn first and show how many are affected. Then mark those guests as needing a new choice.
 8. After the RSVP deadline, guests see their reply read-only, with a message to contact the couple. The couple can still edit.
-9. Submitting final numbers is blocked while any guest is `pending`, or any attending guest has no seat or is missing a meal choice. List exactly who and what.
+9. Submitting final numbers is blocked while any guest is `pending`, or any attending reception guest has no seat or is missing a meal choice. List exactly who and what.
 10. While `finalised`, neither the couple nor guests can make changes until the venue reopens the wedding.
 11. Money is stored as whole cents, in rand. A cost is late from the day after its due date, in the venue's time zone.
 12. The payments towards a cost can't add up to more than the cost, and a cost can't drop below what was paid.

@@ -13,6 +13,17 @@ export const dietaryNeedLabels: Record<DietaryTag, string> = {
   no_dairy: 'No dairy',
 }
 
+/** What a household is invited to. Everyone in it shares one invitation. */
+export const invitedToSchema = z.enum(['both', 'ceremony', 'reception'])
+export type InvitedTo = z.infer<typeof invitedToSchema>
+export const invitedToLabels: Record<InvitedTo, string> = {
+  both: 'Ceremony and reception',
+  ceremony: 'Ceremony only',
+  reception: 'Reception only',
+}
+/** Only reception guests are fed and seated. */
+export const isFed = ({ invitedTo }: { invitedTo: InvitedTo }) => invitedTo !== 'ceremony'
+
 /** One guest's answers. Only someone who is coming keeps anything but the reply. */
 export const answersSchema = z.object({
   rsvp: z.enum(['pending', 'attending', 'declined']),

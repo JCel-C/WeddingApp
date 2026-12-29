@@ -1,5 +1,5 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, invitationColumns, layoutProblems, planColumns, tableTypeColumns, toInvitationCard, toPlan, toVenueDetails, weddingAddress, type Readiness } from '@repo/core'
+import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, invitationColumns, invitedToSchema, layoutProblems, planColumns, tableTypeColumns, toInvitationCard, toPlan, toVenueDetails, weddingAddress, type Readiness } from '@repo/core'
 import { callApi, OfflineError, read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
@@ -88,14 +88,17 @@ export async function readHouseholds(weddingId: string) {
   const rows = await read(
     supabase
       .from('households')
-      .select(`id, display_name, guests (${guestFields})`)
+      .select(`id, display_name, invited_to, guests (${guestFields})`)
       .eq('wedding_id', weddingId)
       .order('display_name')
       .order('id')
       .order('position', { referencedTable: 'guests' })
       .order('id', { referencedTable: 'guests' }),
   )
-  return rows.map((row) => ({ id: row.id, name: row.display_name, guests: row.guests.map(toGuest) }))
+  return rows.map((row) => {
+    const invitedTo = invitedToSchema.parse(row.invited_to)
+    return { id: row.id, name: row.display_name, invitedTo, guests: row.guests.map((guest) => ({ ...toGuest(guest), invitedTo })) }
+  })
 }
 
 /** null if it was removed, perhaps by the other partner. */
@@ -103,7 +106,7 @@ export async function readHousehold(weddingId: string, id: string) {
   const [row] = await read(
     supabase
       .from('households')
-      .select(`id, display_name, version, last_replied_at, guests (${guestFields})`)
+      .select(`id, display_name, invited_to, version, last_replied_at, guests (${guestFields})`)
       .eq('wedding_id', weddingId)
       .eq('id', id)
       .order('position', { referencedTable: 'guests' })
@@ -113,6 +116,7 @@ export async function readHousehold(weddingId: string, id: string) {
   return {
     id: row.id,
     name: row.display_name,
+    invitedTo: invitedToSchema.parse(row.invited_to),
     version: row.version,
     repliedAt: row.last_replied_at,
     guests: row.guests.map(toGuest),
@@ -128,7 +132,7 @@ export async function readProgress(wedding: Pick<Wedding, 'id' | 'menuId' | 'ven
     read(
       supabase
         .from('households')
-        .select('guests (rsvp, guest_meal_choices (course_id))')
+        .select('invited_to, guests (rsvp, guest_meal_choices (course_id))')
         .eq('wedding_id', wedding.id),
     ),
   ])
@@ -148,6 +152,7 @@ export async function readProgress(wedding: Pick<Wedding, 'id' | 'menuId' | 'ven
     guests: households.flatMap((household) =>
       household.guests.map((guest) => ({
         rsvp: answersSchema.shape.rsvp.parse(guest.rsvp),
+        invitedTo: invitedToSchema.parse(household.invited_to),
         chosenCourseIds: guest.guest_meal_choices.map((choice) => choice.course_id),
       })),
     ),

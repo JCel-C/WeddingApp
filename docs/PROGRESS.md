@@ -130,6 +130,12 @@ Built: usual supplies in the admin area, a supply list for each wedding with ord
 - Couples see them in their app under **Your venue**, and guests on the invitation.
 - Tested in `apps/web/e2e/venue-details.spec.ts`, `packages/core/src/venue-details.test.ts` and `supabase/tests/isolation.test.ts`.
 
+## Ceremony and reception (done 2026-12-29, asked for by the owner)
+
+- The couple invites each household to the ceremony, the reception or both. Each part has its own time and address, and each line of the programme is for one part or both.
+- Guests see only their part. Ceremony-only guests need no meal or seat, and the venue sees the two counts apart.
+- Tested in `apps/web/e2e/parts.spec.ts` and in the tests of `packages/core`.
+
 ## Feedback copy (built 2026-12-29, not yet used online)
 
 - `pnpm feedback:build` and `pnpm feedback:start` open a separate copy to named people. See `docs/FEEDBACK.md`.

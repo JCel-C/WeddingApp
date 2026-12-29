@@ -1,3 +1,4 @@
+import { invitedToLabels } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
@@ -90,14 +91,20 @@ const HouseholdCard = memo(function HouseholdCard({
   onOpen: (id: string) => void
 }) {
   const theme = useTheme()
+  const only = household.invitedTo === 'both' ? '' : invitedToLabels[household.invitedTo]
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${household.name}. ${household.guests.map((guest) => describeGuest(guest)).join('. ')}`}
+      accessibilityLabel={`${household.name}. ${only ? `${only}. ` : ''}${household.guests.map((guest) => describeGuest(guest)).join('. ')}`}
       onPress={() => onOpen(household.id)}
       style={({ pressed }) => [styles.household, { backgroundColor: theme.surface }, pressed && styles.pressed]}
     >
       <Txt bold>{household.name}</Txt>
+      {only !== '' && (
+        <Txt tone="primaryText" size={14}>
+          {only}
+        </Txt>
+      )}
       {household.guests.map((guest) => (
         <View key={guest.id}>
           <View style={styles.guest}>

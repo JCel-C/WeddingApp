@@ -12,7 +12,9 @@ export async function LiveNumbers({ weddingId }: { weddingId: string }) {
       <p className="text-sm text-muted">Updates by itself every 10 seconds. These can change until the couple submits.</p>
       <dl className="flex flex-wrap gap-6">
         {[
-          ['Coming', numbers.coming.total],
+          ...(numbers.hasParts
+            ? ([['At the reception', numbers.coming.total], ['At the ceremony', numbers.ceremony.total]] as const)
+            : ([['Coming', numbers.coming.total]] as const)),
           ['Not coming', numbers.declined],
           ['No reply', numbers.pending],
         ].map(([label, value]) => (
@@ -22,7 +24,7 @@ export async function LiveNumbers({ weddingId }: { weddingId: string }) {
           </div>
         ))}
       </dl>
-      {numbers.coming.total > 0 && <NumbersTables numbers={numbers} />}
+      {numbers.coming.total + numbers.ceremony.total > 0 && <NumbersTables numbers={numbers} />}
     </>
   )
 }

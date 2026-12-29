@@ -1,4 +1,4 @@
-import type { Seat } from '@repo/core'
+import { isFed, type Seat } from '@repo/core'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -23,7 +23,8 @@ export default function TableScreen() {
   const loaded = useLoad(
     useCallback(async () => {
       const [plan, households] = await Promise.all([readPlan({ id, venueId }), readGuests({ id, menuId })])
-      const guests = households.flatMap(({ name, guests }): Guest[] => guests.map((guest) => ({ ...guest, household: name })))
+      // Guests invited to the ceremony only don't need a seat.
+      const guests = households.flatMap(({ name, guests }): Guest[] => guests.filter(isFed).map((guest) => ({ ...guest, household: name })))
       return { plan, guests }
     }, [id, venueId, menuId]),
     { live: true },

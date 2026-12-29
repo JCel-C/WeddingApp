@@ -1,4 +1,4 @@
-import { answersSchema, assignSeatSchema, seatRefusal } from '@repo/core'
+import { answersSchema, assignSeatSchema, invitedToSchema, seatRefusal } from '@repo/core'
 import { ApiError, readBody, requireUser, respond } from '../../../../../lib/api'
 import { requireCouple } from '../../../../../lib/couple-api'
 import { adminClient } from '../../../../../lib/supabase'
@@ -14,7 +14,7 @@ export async function PUT(request: Request, { params }: RouteContext<'/api/weddi
     if (to) {
       const { client } = await requireUser(request)
       const [guest, table] = await Promise.all([
-        client.from('guests').select('rsvp').eq('wedding_id', weddingId).eq('id', guestId).maybeSingle(),
+        client.from('guests').select('rsvp, households (invited_to)').eq('wedding_id', weddingId).eq('id', guestId).maybeSingle(),
         client
           .from('layout_tables')
           .select('table_types (seats), seat_assignments (guest_id, seat_number)')
@@ -26,7 +26,10 @@ export async function PUT(request: Request, { params }: RouteContext<'/api/weddi
       if (!guest.data) throw new ApiError(404, 'That guest is no longer on your list.')
       if (!table.data) throw new ApiError(404, 'That table is no longer in your room plan.')
       const refusal = seatRefusal(
-        { rsvp: answersSchema.shape.rsvp.parse(guest.data.rsvp) },
+        {
+          rsvp: answersSchema.shape.rsvp.parse(guest.data.rsvp),
+          invitedTo: invitedToSchema.parse(guest.data.households.invited_to),
+        },
         {
           number: to.seatNumber,
           ofSeats: table.data.table_types.seats,

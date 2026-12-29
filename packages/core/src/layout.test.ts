@@ -161,15 +161,19 @@ test('only sensible positions can be sent', () => {
 describe('rule 4: seats', () => {
   const seat = { number: 8, ofSeats: 8, taken: false }
   test('a guest who is coming can have a free seat', () => {
-    expect(seatRefusal({ rsvp: 'attending' }, seat)).toBeNull()
+    expect(seatRefusal({ rsvp: 'attending', invitedTo: 'both' }, seat)).toBeNull()
+  })
+  test('a guest invited to the ceremony only can’t', () => {
+    expect(seatRefusal({ rsvp: 'attending', invitedTo: 'ceremony' }, seat)).toMatch(/ceremony only/)
+    expect(seatRefusal({ rsvp: 'attending', invitedTo: 'reception' }, seat)).toBeNull()
   })
   test.each(['pending', 'declined'] as const)('a guest who is %s can’t', (rsvp) => {
-    expect(seatRefusal({ rsvp }, seat)).toBe('Only guests who are coming can have a seat.')
+    expect(seatRefusal({ rsvp, invitedTo: 'both' }, seat)).toBe('Only guests who are coming can have a seat.')
   })
   test('one guest to a seat, and only seats that exist', () => {
-    expect(seatRefusal({ rsvp: 'attending' }, { ...seat, taken: true })).toBe('Someone already has that seat.')
+    expect(seatRefusal({ rsvp: 'attending', invitedTo: 'both' }, { ...seat, taken: true })).toBe('Someone already has that seat.')
     for (const number of [0, 9, 1.5]) {
-      expect(seatRefusal({ rsvp: 'attending' }, { ...seat, number })).toBe('This table doesn’t have that seat.')
+      expect(seatRefusal({ rsvp: 'attending', invitedTo: 'both' }, { ...seat, number })).toBe('This table doesn’t have that seat.')
     }
   })
   test('a change needs somewhere to come from or go to', () => {

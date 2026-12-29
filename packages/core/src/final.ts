@@ -3,7 +3,7 @@ import { formatPlainDate } from './dates'
 import { ageGroupSchema } from './guests'
 import { layoutProblems, layoutTableSchema } from './layout'
 import { mmToMetres } from './measure'
-import { answersSchema, dietaryNeedLabels } from './replies'
+import { answersSchema, dietaryNeedLabels, invitedToLabels, invitedToSchema, isFed } from './replies'
 import { dietaryTags } from './setup'
 
 /**
@@ -47,6 +47,8 @@ export const snapshotSchema = z.object({
       id: z.string(),
       name: z.string(),
       household: z.string(),
+      // Versions from before this existed don't have it.
+      invitedTo: invitedToSchema.default('both'),
       ageGroup: ageGroupSchema,
       allergyText: z.string(),
       seat: z.object({ tableId: z.string(), seatNumber: z.number() }).nullable(),
@@ -63,7 +65,11 @@ export interface FinalProblem {
   items: string[]
 }
 
-const coming = (snapshot: Snapshot) => snapshot.guests.filter((guest) => guest.rsvp === 'attending')
+const attends = (guest: SnapshotGuest) => guest.rsvp === 'attending'
+/** Reception guests who are coming: the ones who are fed and seated. */
+const coming = (snapshot: Snapshot) => snapshot.guests.filter((guest) => attends(guest) && isFed(guest))
+/** Whether anyone is invited to only one part of the day. */
+const hasParts = (snapshot: Snapshot) => snapshot.guests.some((guest) => guest.invitedTo !== 'both')
 const missingCourses = (snapshot: Snapshot, guest: SnapshotGuest) =>
   snapshot.courses.filter(({ id, dishes }) => dishes.length > 0 && !dishes.some((dish) => dish.id === guest.meals[id]))
 
@@ -81,7 +87,7 @@ export function finalProblems(snapshot: Snapshot): FinalProblem[] {
   if (courses.length === 0) add('no-menu', 'Your venue hasn’t set your menu yet')
   addAny('no-dishes', 'Choose dishes to offer', courses.filter(({ dishes }) => dishes.length === 0).map(({ name }) => name))
   addAny('replies', 'Still to reply', guests.filter((guest) => guest.rsvp === 'pending').map(who))
-  if (attending.length === 0) add('nobody-coming', 'Nobody is coming yet')
+  if (!guests.some(attends)) add('nobody-coming', 'Nobody is coming yet')
   addAny(
     'meals',
     'Missing a meal choice',
@@ -102,12 +108,15 @@ const countPeople = (guests: SnapshotGuest[]) => {
 }
 export type PeopleCount = ReturnType<typeof countPeople>
 
-/** What the kitchen counts. Only guests who are coming are fed. */
+/** What the kitchen counts, and who comes to each part of the day. */
 export function finalNumbers(snapshot: Snapshot) {
   const attending = coming(snapshot)
   const reply = (rsvp: string) => snapshot.guests.filter((guest) => guest.rsvp === rsvp).length
   return {
+    /** To the reception. */
     coming: countPeople(attending),
+    ceremony: countPeople(snapshot.guests.filter((guest) => attends(guest) && guest.invitedTo !== 'reception')),
+    hasParts: hasParts(snapshot),
     declined: reply('declined'),
     pending: reply('pending'),
     courses: snapshot.courses.map(({ id, name, dishes }) => {
@@ -214,6 +223,7 @@ function guestDetails(snapshot: Snapshot, guest: SnapshotGuest | undefined): Det
   const table = snapshot.tables.find(({ id }) => id === guest.seat?.tableId)
   return [
     text('Name', guest.name),
+    text('Invited to', invitedToLabels[guest.invitedTo]),
     text('Age', guest.ageGroup === 'child' ? 'Child' : 'Adult'),
     ...snapshot.courses.map(({ id, name, dishes }): Detail => {
       const dish = dishes.find((each) => each.id === guest.meals[id])
@@ -255,12 +265,13 @@ function roomDetails({ coupleNames, weddingDate, roomName, rules: { room } }: Sn
   ]
 }
 
-function countDetails(snapshot: Snapshot): Detail[] {
-  const { coming: people, courses, needs, allergies } = finalNumbers(snapshot)
+function countDetails(snapshot: Snapshot, withCeremony: boolean): Detail[] {
+  const { coming: people, ceremony, courses, needs, allergies } = finalNumbers(snapshot)
   const count = (what: string, value: number): Detail => text(what, String(value))
   return [
     count('Adults', people.adults),
     count('Children', people.children),
+    ...(withCeremony ? [count('At the ceremony', ceremony.total)] : []),
     ...courses.flatMap((course) => course.dishes.map((dish) => count(`${course.name}: ${dish.name}`, dish.total))),
     ...needs.map((need) => count(need.label, need.total)),
     count('Guests with allergies', allergies.total),
@@ -270,7 +281,8 @@ function countDetails(snapshot: Snapshot): Detail[] {
 /** What the venue has to do differently, from one submitted version to a later one. */
 export function versionChanges(before: Snapshot, after: Snapshot): { numbers: Change[]; guests: Change[]; setup: Change[] } {
   // A dish nobody chose is the same to the kitchen as one that isn't there.
-  const numbers = changedDetails('Numbers', countDetails(before), countDetails(after))
+  const withCeremony = hasParts(before) || hasParts(after)
+  const numbers = changedDetails('Numbers', countDetails(before, withCeremony), countDetails(after, withCeremony))
     .map((change) => ({ ...change, before: change.before || '0', after: change.after || '0' }))
     .filter((change) => change.before !== change.after)
 
@@ -289,7 +301,9 @@ export function versionChanges(before: Snapshot, after: Snapshot): { numbers: Ch
     const replied = wasComing === isComing ? [] : [{ about: name, what: 'Reply', before: reply(was), after: reply(is) }]
     // Someone who isn't coming any more needs nothing else.
     const details = isComing ? changedDetails(name, guestDetails(before, was), guestDetails(after, is)) : []
-    return [...replied, ...details.filter((change) => wasComing || change.what !== 'Name')]
+    // Someone new is invited to both, unless it says otherwise.
+    const expected = (change: Change) => change.what === 'Name' || (change.what === 'Invited to' && is?.invitedTo === 'both')
+    return [...replied, ...details.filter((change) => wasComing || !expected(change))]
   })
 
   const label = (id: string) => [after, before].flatMap(({ tables }) => tables.filter((table) => table.id === id))[0]!.label
