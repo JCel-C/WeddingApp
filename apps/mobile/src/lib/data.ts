@@ -1,5 +1,5 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, answersSchema, layoutProblems, planColumns, tableTypeColumns, toPlan, type Readiness } from '@repo/core'
+import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, layoutProblems, planColumns, tableTypeColumns, toPlan, type Readiness } from '@repo/core'
 import { callApi, OfflineError, read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
@@ -187,6 +187,12 @@ export async function readGuests(wedding: Pick<Wedding, 'id' | 'menuId'>) {
   }))
 }
 export type HouseholdWithDishes = Awaited<ReturnType<typeof readGuests>>[number]
+
+/** What the couple owes, with every payment the venue recorded. */
+export async function readCosts({ id, timeZone }: Pick<Wedding, 'id' | 'timeZone'>) {
+  const rows = await read(supabase.from('wedding_costs').select(costColumns).eq('wedding_id', id))
+  return costsOverview(rows, dateInZone(new Date(), timeZone))
+}
 
 /** Whether the final numbers can go to the venue. The server decides, with the same check it uses on submitting. */
 export async function readReadiness(weddingId: string) {

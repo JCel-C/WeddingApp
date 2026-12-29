@@ -41,7 +41,7 @@ export function WeddingData({ url, coupleNames, home }: { url: string; coupleNam
   return (
     <div className="flex flex-col items-start gap-3">
       <p>
-        The download holds guests’ names, dietary needs and allergies, so keep it somewhere private and delete it when
+        The download holds guests’ names, dietary needs and allergies, and what the couple owes and paid, so keep it somewhere private and delete it when
         you’re done.
       </p>
       <PlainButton disabled={busy} onClick={() => void download()}>
@@ -56,7 +56,7 @@ export function WeddingData({ url, coupleNames, home }: { url: string; coupleNam
           }}
         >
           <p>
-            This deletes the guests, their answers, the room plan and every submitted version, and the couple can no
+            This deletes the guests, their answers, the room plan, costs, payments and every submitted version, and the couple can no
             longer sign in. Guest links stop working. <strong>It can’t be undone.</strong>
           </p>
           <Field

@@ -369,6 +369,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"wedding_costs": {
+                  Row: {
+                    "created_at": string,"description": string,"due_date": string | null,"id": string,"quantity": number,"unit_price_cents": number,"venue_id": string,"version": number,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"due_date"?: string | null,"id"?: string,"quantity": number,"unit_price_cents": number,"venue_id": string,"version"?: number,"wedding_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"due_date"?: string | null,"id"?: string,"quantity"?: number,"unit_price_cents"?: number,"venue_id"?: string,"version"?: number,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wedding_costs_venue_id_wedding_id_fkey"
+      columns: ["venue_id","wedding_id"]
+isOneToOne: false
+      referencedRelation: "weddings"
+      referencedColumns: ["venue_id","id"]
+    }
+                  ]
                 },"wedding_members": {
                   Row: {
                     "created_at": string,"user_id": string,"venue_id": string,"wedding_id": string
@@ -413,6 +433,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "weddings"
       referencedColumns: ["venue_id","id"]
+    }
+                  ]
+                },"wedding_payments": {
+                  Row: {
+                    "amount_cents": number,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cost_id": string,"created_at": string,"id": string,"method": string,"paid_on": string,"recorded_by": string | null,"reference": string,"venue_id": string,"wedding_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cost_id": string,"created_at"?: string,"id": string,"method": string,"paid_on": string,"recorded_by"?: string | null,"reference"?: string,"venue_id": string,"wedding_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cost_id"?: string,"created_at"?: string,"id"?: string,"method"?: string,"paid_on"?: string,"recorded_by"?: string | null,"reference"?: string,"venue_id"?: string,"wedding_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wedding_payments_venue_id_wedding_id_cost_id_fkey"
+      columns: ["venue_id","wedding_id","cost_id"]
+isOneToOne: false
+      referencedRelation: "wedding_costs"
+      referencedColumns: ["venue_id","wedding_id","id"]
     }
                   ]
                 },"weddings": {
@@ -465,11 +505,17 @@ isOneToOne: false
 "cancel_guest_link":
 { Args: { "p_actor_id": string,"p_id": string,"p_wedding_id": string }; Returns: undefined
                            },
+"cancel_payment":
+{ Args: { "p_actor_id": string,"p_id": string,"p_reason": string,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
 "create_invitation":
 { Args: { "p_actor_id": string,"p_email": string,"p_expires_at": string,"p_role": string,"p_token_hash": string,"p_venue_id": string,"p_wedding_id": string }; Returns: string
                            },
 "create_venue":
 { Args: { "p_name": string,"p_slug": string,"p_time_zone": string }; Returns: string
+                           },
+"delete_cost":
+{ Args: { "p_actor_id": string,"p_id": string,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
                            },
 "delete_household":
 { Args: { "p_actor_id": string,"p_id": string,"p_wedding_id": string }; Returns: undefined
@@ -489,6 +535,9 @@ isOneToOne: false
 "layout_rules":
 { Args: { "p_wedding_id": string }; Returns: Json
                            },
+"record_payment":
+{ Args: { "p_actor_id": string,"p_cost_id": string,"p_data": Json,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
+                           },
 "remove_venue_member":
 { Args: { "p_actor_id": string,"p_user_id": string,"p_venue_id": string }; Returns: undefined
                            },
@@ -500,6 +549,9 @@ isOneToOne: false
                            },
 "save_branding":
 { Args: { "p_actor_id": string,"p_data": Json,"p_venue_id": string }; Returns: undefined
+                           },
+"save_cost":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string,"p_version": number,"p_wedding_id": string }; Returns: string
                            },
 "save_household":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_version": number,"p_wedding_id": string }; Returns: string

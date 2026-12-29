@@ -12,6 +12,8 @@ const room = { name: 'X', widthMm: 9000, lengthMm: 9000, maxSeatedGuests: 10, ob
 const table = { name: 'X', shape: 'round', widthMm: 900, lengthMm: 900, seats: 4, quantityOwned: 1 }
 const menu = { name: 'X', courses: [{ name: 'Main', items: [{ name: 'Y', description: '', dietaryTags: [] }] }] }
 const wedding = { coupleNames: 'X', weddingDate: '2030-01-01', roomId: null, menuId: null, rsvpDeadline: null }
+const cost = { description: 'X', quantity: 1, unitPriceCents: 100, dueDate: null }
+const payment = { id: randomUUID(), amountCents: 1, method: 'cash', paidOn: '2026-01-01', reference: '' }
 const branding = { name: 'X', primaryColour: '#000000', accentColour: '#000000', font: 'lora', welcomeText: '' }
 
 /** Every route that changes a venue, and whether staff may use it. */
@@ -30,6 +32,11 @@ function routes(existing: Awaited<ReturnType<typeof makeWedding>>, roomId: strin
     ['PUT', `/weddings/${existing.wedding}`, { data: wedding, confirmedGuests: 99 }, true],
     ['POST', `/weddings/${existing.wedding}/reopen`, {}, true],
     ['POST', `/weddings/${existing.wedding}/export`, {}, false],
+    ['POST', `/weddings/${existing.wedding}/costs`, { data: cost }, true],
+    ['PUT', `/weddings/${existing.wedding}/costs/${randomUUID()}`, { data: cost, version: 1 }, true],
+    ['DELETE', `/weddings/${existing.wedding}/costs/${randomUUID()}`, {}, true],
+    ['POST', `/weddings/${existing.wedding}/costs/${randomUUID()}/payments`, payment, true],
+    ['POST', `/weddings/${existing.wedding}/payments/${randomUUID()}/cancel`, { reason: 'X' }, false],
     ['DELETE', `/weddings/${existing.wedding}`, { coupleNames: 'Zola & Kim' }, false],
     ['DELETE', `/invitations/${randomUUID()}`, {}, true],
     ['PUT', '/branding', branding, false],

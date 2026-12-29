@@ -91,6 +91,18 @@ Stage 1 built, on this computer only: exporting and deleting a wedding, error re
 
 Also done on 2026-12-29, at the owner's request: the app's own pages, icon and sign-in screens have the look of Nodes & Notions. Venues' brands still replace it for couples and guests, tested in `setup.spec.ts` and `couple-app.spec.ts`.
 
+## Phase 8: Costs and payments (step 1 of 2 done 2026-12-29)
+
+Built: in the console, a costs page for each wedding, with due dates, recorded payments and cancelling. In the couple's app, a Costs screen, and the next amount due on Home. Nothing is paid through the app yet.
+
+**Done when**, in `apps/web/e2e/costs.spec.ts` unless noted:
+- [x] Tests prove that totals, part payments, cancelled payments and late costs add up. `packages/core/src/costs.test.ts` checks this on 2,000 made-up weddings.
+- [x] No other venue, couple or guest can see or change a wedding's costs. Reading is also covered by `supabase/tests/isolation.test.ts`.
+- [x] Exporting a wedding includes its costs and payments, and deleting it removes them. Also in `supabase/tests/delete-wedding.test.ts`.
+- [x] A wedding with recorded payments can't be deleted until its data has been downloaded.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).
+
+Phase 8, step 2: paying in the app. It needs the owner's approval, and a Paystack account in test mode.

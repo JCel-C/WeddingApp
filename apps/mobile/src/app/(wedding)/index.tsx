@@ -1,9 +1,9 @@
-import { formatPlainDate, joinNames, weddingProgress, type ToDo } from '@repo/core'
+import { formatPlainDate, formatRand, joinNames, weddingProgress, type ToDo } from '@repo/core'
 import { useRouter, type Href } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { AboutButtons } from '../../about-buttons'
-import { readProgress } from '../../lib/data'
+import { readCosts, readProgress } from '../../lib/data'
 import { supabase } from '../../lib/supabase'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
@@ -43,21 +43,26 @@ function describe(toDo: ToDo): { text: string; action?: { label: string; href: H
 
 export default function HomeScreen() {
   const { wedding, refresh: refreshWedding } = useWedding()
-  const { id, menuId, venueId } = wedding
+  const { id, menuId, venueId, timeZone } = wedding
   const router = useRouter()
   const loaded = useLoad(
     useCallback(async () => {
       // The wedding too, because the venue can reopen it at any time.
-      const [progress] = await Promise.all([readProgress({ id, menuId, venueId }), refreshWedding()])
-      return progress
-    }, [id, menuId, venueId, refreshWedding]),
+      const [progress, costs] = await Promise.all([
+        readProgress({ id, menuId, venueId }),
+        readCosts({ id, timeZone }),
+        refreshWedding(),
+      ])
+      return { progress, nextCost: costs.next }
+    }, [id, menuId, venueId, timeZone, refreshWedding]),
     { live: true },
   )
   // Only a pull shows the spinner, not each quiet refresh.
   const [pulling, setPulling] = useState(false)
 
   if (!loaded.data) return <Waiting loaded={loaded} what="your wedding" />
-  const { replies, total, toDo } = weddingProgress(loaded.data)
+  const { replies, total, toDo } = weddingProgress(loaded.data.progress)
+  const { nextCost } = loaded.data
 
   async function pull() {
     setPulling(true)
@@ -118,9 +123,22 @@ export default function HomeScreen() {
         </Card>
       )}
 
+      {nextCost && (
+        <Card>
+          <Heading>Next to pay</Heading>
+          <Txt>{nextCost.description}</Txt>
+          <Txt bold tone={nextCost.state === 'late' ? 'error' : 'text'}>
+            {formatRand(nextCost.owed)}
+            {nextCost.dueDate !== null &&
+              `${nextCost.state === 'late' ? ', was due ' : ', due '}${formatPlainDate(nextCost.dueDate)}`}
+          </Txt>
+        </Card>
+      )}
+
       <Button label={`Guests (${total})`} onPress={() => router.push('/guests')} quiet />
       <Button label="Room plan" onPress={() => router.push('/plan')} quiet />
       <Button label="Dishes" onPress={() => router.push('/dishes')} quiet />
+      <Button label="Costs" onPress={() => router.push('/costs')} quiet />
       <Button label="Final numbers" onPress={() => router.push('/final')} quiet />
       <AboutButtons privacy="/privacy" />
       <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />

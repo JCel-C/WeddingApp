@@ -185,3 +185,13 @@ The owner has no iPhone to test with, so the alpha starts on Android and the web
 - The guide's font, Avenir, needs a paid licence to use in an app. Nunito Sans is free and stands in for it.
 - The logo was traced from the picture in the guide. Replace `apps/web/public/brand` and `apps/mobile/assets` if an original vector file turns up.
 - New venues start with navy and charcoal until they set their own colours. Existing venues keep theirs.
+
+## 2026-12-29: Costs and payments
+- The owner added payments to the brief as Phase 8. Step 1 only records money received outside the app.
+- Every payment belongs to one cost, so it is always clear what was paid for. A transfer that covers two costs is recorded as two payments.
+- Payments are cancelled with a reason instead of changed. Staff may record them, and only admins cancel them.
+- The form makes each payment's ID, so sending it twice records it once.
+- Costs aren't part of the final numbers, and can change after those are in.
+- Deleting a wedding with recorded payments needs a download taken after the last change to them, because a venue may have to keep records of money.
+- Amounts that could mean two things, such as "1.500", are refused instead of guessed.
+- The app shows costs, not tax invoices, and has no VAT.

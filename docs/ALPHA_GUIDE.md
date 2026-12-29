@@ -15,9 +15,10 @@ You need a laptop or tablet, and a printer for the last step.
 5. **Brand:** add your logo, colours and font. Couples and guests see these.
 6. **Weddings:** create a wedding, and choose its room, menu and last day to reply. Then invite each partner by email.
 7. Open the wedding at any time to see the live numbers and the room plan.
-8. When the couple has submitted, print the **kitchen sheet** and **setup sheet**, on A4 at 100% scale.
-9. If something must change, choose **Reopen the wedding**. The couple then submits a new version, and **What changed** shows the difference.
-10. When you're done, an admin can download the wedding's data or delete it, at the bottom of its page.
+8. **Costs:** open a wedding and choose **Add costs** to list what the couple owes. When money reaches you, choose **Record a payment**. The couple sees both in their app.
+9. When the couple has submitted, print the **kitchen sheet** and **setup sheet**, on A4 at 100% scale.
+10. If something must change, choose **Reopen the wedding**. The couple then submits a new version, and **What changed** shows the difference.
+11. When you're done, an admin can download the wedding's data or delete it, at the bottom of its page.
 
 ## If you're the couple
 
@@ -32,6 +33,7 @@ You need an iPhone or an Android phone.
 5. Open a household and tap **Share invitation** to send its link, for example on WhatsApp. Everyone in that household uses the same link.
 6. **Room plan:** place your tables, then give each guest who is coming a seat.
 7. **Final numbers:** see exactly what is missing. When nothing is, submit to your venue. Changes after that go through the venue.
+8. **Costs:** see what you owe your venue and what is paid. You can't pay in the app yet, so ask your venue how to pay.
 
 ## If you're a guest
 

@@ -47,7 +47,7 @@ One real venue, one couple and a small group of guests can complete this chain w
 
 ### Not in the alpha
 
-Do not build these, or placeholder screens for them: payments, quotes and deposits, budgets, checklists, supplier marketplace, booking calendar, stock control, photo sharing or albums, 3D views, chat, AI features, custom web addresses per venue, separately branded store apps, WhatsApp Business API, offline editing, languages other than English.
+Do not build these, or placeholder screens for them: payments other than Phase 8 describes, quotes, budgets, checklists, supplier marketplace, booking calendar, stock control, photo sharing or albums, 3D views, chat, AI features, custom web addresses per venue, separately branded store apps, WhatsApp Business API, offline editing, languages other than English.
 
 If something seems to need one of these, stop and ask.
 
@@ -135,6 +135,8 @@ Refine names if needed, but keep the relationships.
 | `layout_tables` | wedding, table type, label, position, rotation |
 | `seat_assignments` | guest, layout table, seat number |
 | `final_versions` | wedding, version number, full snapshot, who submitted, when. Never edited |
+| `wedding_costs` | wedding, description, quantity, price in cents, due date |
+| `wedding_payments` | cost, amount in cents, how and when it was paid, reference; cancelled with a reason, never erased |
 | `audit_events` | who changed what and when, without dietary details |
 
 **Wedding status:** `planning` -> `finalised`. The venue can reopen it, returning it to `planning`. Submitting again creates the next version.
@@ -151,6 +153,10 @@ Refine names if needed, but keep the relationships.
 8. After the RSVP deadline, guests see their reply read-only, with a message to contact the couple. The couple can still edit.
 9. Submitting final numbers is blocked while any guest is `pending`, or any attending guest has no seat or is missing a meal choice. List exactly who and what.
 10. While `finalised`, neither the couple nor guests can make changes until the venue reopens the wedding.
+11. Money is stored as whole cents, in rand. A cost is late from the day after its due date, in the venue's time zone.
+12. The payments towards a cost can't add up to more than the cost, and a cost can't drop below what was paid.
+13. A payment is never changed or erased. Only a venue admin can cancel one, with a reason, and it stays in the list.
+14. Costs can change while `finalised`. Guests never see them.
 
 ### Guest links
 
@@ -247,6 +253,24 @@ Before deploying, creating accounts, spending money or submitting to a store, li
 - [ ] No secrets or privileged keys are in the repo or client bundles
 - [ ] Deleting a wedding removes its guests, answers and files
 - [ ] `docs/ALPHA_GUIDE.md` tells a venue, a couple and a guest how to take part
+
+### Phase 8: Costs and payments
+Added on 2026-12-29 at the owner's request. Build one step at a time, and stop after each.
+
+**Step 1: costs.** The venue lists what the couple owes and records payments it received outside the app. The couple sees the costs, what is paid and what is still owed.
+
+**Done when**
+- [ ] Tests prove that totals, part payments, cancelled payments and late costs add up
+- [ ] No other venue, couple or guest can see or change a wedding's costs
+- [ ] Exporting a wedding includes its costs and payments, and deleting it removes them
+- [ ] A wedding with recorded payments can't be deleted until its data has been downloaded
+
+**Step 2: pay in the app.** The couple pays a cost on the payment company's own page. Card details never reach the app, and a payment counts only after our server has checked it with the company. Money goes straight to the venue's own account. Paystack is suggested. Opening accounts and taking real money each need the owner's approval.
+
+**Done when**
+- [ ] Tests cover payments that succeed, fail, are abandoned, are repeated or are faked
+- [ ] A test payment works on a real phone
+- [ ] A venue's payment key is stored encrypted, and is in no export, backup or log
 
 ---
 

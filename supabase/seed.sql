@@ -36,7 +36,7 @@ declare
   w integer;
   v_venue uuid; v_admin uuid; v_staff uuid; v_room uuid; v_round uuid; v_long uuid;
   v_menu uuid; v_starter uuid; v_main uuid; v_soup uuid; v_beef uuid; v_risotto uuid;
-  v_wedding uuid; v_partner uuid; v_household uuid; v_guest uuid; v_table uuid;
+  v_wedding uuid; v_partner uuid; v_household uuid; v_guest uuid; v_table uuid; v_cost uuid;
 begin
   for v in
     select * from (values
@@ -116,6 +116,13 @@ begin
         values (v_venue, v_wedding, v_round, 'Table 1', 3000, 5000) returning id into v_table;
       insert into public.seat_assignments (venue_id, wedding_id, guest_id, layout_table_id, seat_number)
         values (v_venue, v_wedding, v_guest, v_table, 1);
+
+      insert into public.wedding_costs (venue_id, wedding_id, description, quantity, unit_price_cents, due_date)
+        values (v_venue, v_wedding, 'Venue hire', 1, 2500000, current_date + 14) returning id into v_cost;
+      insert into public.wedding_payments (id, venue_id, wedding_id, cost_id, amount_cents, method, paid_on, reference, recorded_by)
+        values (gen_random_uuid(), v_venue, v_wedding, v_cost, 1000000, 'bank_transfer', current_date - 7, 'Deposit', v_staff);
+      insert into public.wedding_costs (venue_id, wedding_id, description, quantity, unit_price_cents, due_date)
+        values (v_venue, v_wedding, 'Three-course dinner', 40, 65000, current_date + 60);
 
       insert into public.final_versions (venue_id, wedding_id, version_number, snapshot, submitted_by)
         values (v_venue, v_wedding, 1, public.wedding_snapshot(v_wedding), v_partner);
