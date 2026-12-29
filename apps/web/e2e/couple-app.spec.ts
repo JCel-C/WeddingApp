@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import {
   admin,
@@ -45,6 +46,50 @@ async function openApp(page: Page, email: string) {
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true })
 const background = (page: Page, name: string) =>
   button(page, name).evaluate((node) => getComputedStyle(node).backgroundColor)
+
+test('the guest list shows who replied and who still has to', async ({ page }) => {
+  const { data: family } = await admin.from('households').select('id').eq('wedding_id', made.wedding).single().throwOnError()
+  const inWedding = { venue_id: venue.id, wedding_id: made.wedding }
+  const { data: other } = await admin.from('households').insert({ ...inWedding, display_name: 'The Dlaminis' }).select('id').single().throwOnError()
+  await admin
+    .from('guests')
+    .insert([
+      { ...inWedding, household_id: family.id, name: 'Mia', rsvp: 'pending' },
+      { ...inWedding, household_id: other.id, name: 'Sam', rsvp: 'declined' },
+    ])
+    .throwOnError()
+  await page.setViewportSize({ width: 360, height: 640 })
+  await openApp(page, partner)
+  await button(page, /^Guests \(3\)\./).click()
+  const filter = (name: string) => page.getByRole('radiogroup', { name: 'Show guests by reply' }).getByRole('radio', { name, exact: true })
+  const rows = button(page, /^(Test family|The Dlaminis)\./)
+  await expect(rows).toHaveCount(2)
+
+  await filter('No reply (1)').click()
+  await expect(page.getByText('1 guest still to reply in 1 household')).toBeVisible()
+  await expect(rows).toHaveCount(1)
+  await expect(button(page, 'Test family. Mia, No reply')).toBeVisible()
+  await filter('Replied (2)').click()
+  await expect(page.getByText('2 guests who replied in 2 households')).toBeVisible()
+  await expect(page.getByText('Mia')).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    // An experimental rule. It joins a row's lines without spaces, so it can't match them to the label that is read aloud.
+    .disableRules('label-content-name-mismatch')
+    .analyze()
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([])
+  await filter('Not coming (1)').click()
+  await expect(rows).toHaveCount(1)
+  await page.getByLabel('Search').fill('mia')
+  await expect(page.getByText('No guest with that name and reply.')).toBeVisible()
+  await page.getByLabel('Search').fill('')
+
+  // A reply that arrives moves the guest by itself.
+  await filter('No reply (1)').click()
+  await admin.from('guests').update({ rsvp: 'declined' }).eq('wedding_id', made.wedding).eq('name', 'Mia').throwOnError()
+  await expect(filter('No reply (0)')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('No guests here at the moment.')).toBeVisible()
+})
 
 test('couples from two venues see two brands in the same app', async ({ browser }) => {
   const other = await makeVenue()

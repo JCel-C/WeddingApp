@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { importSchema, parseGuestList, repeatedNames, weddingProgress } from './guests'
+import { countReplies, filterHouseholds, importSchema, parseGuestList, repeatedNames, weddingProgress } from './guests'
 
 const names = (text: string) => parseGuestList(text).map((household) => household.guests.map((guest) => guest.name))
 
@@ -119,5 +119,29 @@ describe('weddingProgress', () => {
   test('nothing is left once everyone has replied, chosen and has a seat', () => {
     const guests = [{ rsvp: 'attending' as const, invitedTo: 'both' as const, chosenCourseIds: ['s', 'm'] }]
     expect(weddingProgress({ courses, offeredItemIds: ['soup', 'beef'], guests, plan }).toDo).toEqual([])
+  })
+})
+
+describe('the guest list by reply', () => {
+  const guest = (name: string, rsvp: 'pending' | 'attending' | 'declined') => ({ name, rsvp })
+  const mixed = { name: 'The Moyos', guests: [guest('Ada', 'attending'), guest('Ben', 'pending'), guest('Cleo', 'declined')] }
+  const waiting = { name: 'Dan', guests: [guest('Dan', 'pending')] }
+  const list = [mixed, waiting]
+  const names = (filter: Parameters<typeof filterHouseholds>[1], search = '') =>
+    filterHouseholds(list, filter, search).map(({ name, guests }) => [name, ...guests.map((each) => each.name)])
+
+  test('shows only the guests with that reply, and leaves out households without any', () => {
+    expect(names('all')).toEqual([['The Moyos', 'Ada', 'Ben', 'Cleo'], ['Dan', 'Dan']])
+    expect(names('pending')).toEqual([['The Moyos', 'Ben'], ['Dan', 'Dan']])
+    expect(names('replied')).toEqual([['The Moyos', 'Ada', 'Cleo']])
+    expect(names('attending')).toEqual([['The Moyos', 'Ada']])
+    expect(names('declined')).toEqual([['The Moyos', 'Cleo']])
+  })
+  test('works together with the search', () => {
+    expect(names('pending', ' moyo ')).toEqual([['The Moyos', 'Ben']])
+    expect(names('replied', 'dan')).toEqual([])
+  })
+  test('counts every filter', () => {
+    expect(countReplies([...mixed.guests, ...waiting.guests])).toEqual({ all: 4, pending: 2, replied: 2, attending: 1, declined: 1 })
   })
 })

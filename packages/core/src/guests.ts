@@ -93,6 +93,37 @@ export function repeatedNames(imported: ImportedHousehold[], existing: string[])
   return [...repeated]
 }
 
+/** Ways to narrow the guest list by reply. */
+export const replyFilters = ['all', 'pending', 'replied', 'attending', 'declined'] as const
+export type ReplyFilter = (typeof replyFilters)[number]
+
+const hasReply = (rsvp: Rsvp, filter: ReplyFilter) =>
+  filter === 'all' || (filter === 'replied' ? rsvp !== 'pending' : rsvp === filter)
+
+/** How many guests each filter shows. */
+export function countReplies(guests: { rsvp: Rsvp }[]): Record<ReplyFilter, number> {
+  const count = (filter: ReplyFilter) => guests.filter((guest) => hasReply(guest.rsvp, filter)).length
+  return Object.fromEntries(replyFilters.map((filter) => [filter, count(filter)])) as Record<ReplyFilter, number>
+}
+
+/** Households that match the search, each with only the guests who gave that reply. */
+export function filterHouseholds<T extends { name: string; guests: { name: string; rsvp: Rsvp }[] }>(
+  households: T[],
+  filter: ReplyFilter,
+  search: string,
+): T[] {
+  const words = search.trim().toLowerCase()
+  return households
+    .filter(({ name, guests }) => [name, ...guests.map((guest) => guest.name)].some((text) => text.toLowerCase().includes(words)))
+    .map((household) =>
+      // The same object when nobody is left out, so the list doesn't redraw it.
+      household.guests.every(({ rsvp }) => hasReply(rsvp, filter))
+        ? household
+        : { ...household, guests: household.guests.filter(({ rsvp }) => hasReply(rsvp, filter)) },
+    )
+    .filter(({ guests }) => guests.length > 0)
+}
+
 export interface ProgressInput {
   courses: { id: string; name: string; itemIds: string[] }[]
   offeredItemIds: string[]

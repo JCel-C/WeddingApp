@@ -1,4 +1,4 @@
-import { invitedToLabels } from '@repo/core'
+import { countReplies, filterHouseholds, invitedToLabels, replyFilters, type ReplyFilter } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
@@ -9,7 +9,17 @@ import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
 import { needs } from '../../needs'
 import { rsvpLabels } from '../../rsvp'
-import { Button, Field, StaleNotice, Txt, Waiting } from '../../ui'
+import { Button, Choice, Field, StaleNotice, Txt, Waiting } from '../../ui'
+
+const filterNames: Record<ReplyFilter, string> = { all: 'All', pending: 'No reply', replied: 'Replied', attending: 'Coming', declined: 'Not coming' }
+/** What the count under the filter says. */
+const described: Record<ReplyFilter, string> = {
+  all: '',
+  pending: ' still to reply',
+  replied: ' who replied',
+  attending: ' coming',
+  declined: ' not coming',
+}
 
 export default function GuestsScreen() {
   const theme = useTheme()
@@ -17,6 +27,7 @@ export default function GuestsScreen() {
   const { id, menuId } = useWedding().wedding
   const loaded = useLoad(useCallback(() => readGuests({ id, menuId }), [id, menuId]), { live: true })
   const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<ReplyFilter>('all')
   const [pulling, setPulling] = useState(false)
   const bottom = useSafeAreaInsets().bottom
 
@@ -25,15 +36,13 @@ export default function GuestsScreen() {
     [router],
   )
   const households = loaded.data
-  const shown = useMemo(() => {
-    const words = search.trim().toLowerCase()
-    return (households ?? []).filter(({ name, guests }) =>
-      [name, ...guests.map((guest) => guest.name)].some((text) => text.toLowerCase().includes(words)),
-    )
-  }, [households, search])
+  const shown = useMemo(() => filterHouseholds(households ?? [], filter, search), [households, filter, search])
 
   if (!households) return <Waiting loaded={loaded} what="your guests" />
-  const total = households.reduce((sum, household) => sum + household.guests.length, 0)
+  const replies = countReplies(households.flatMap((household) => household.guests))
+  const total = replies.all
+  const listed = shown.reduce((sum, household) => sum + household.guests.length, 0)
+  const options = Object.fromEntries(replyFilters.map((each) => [each, `${filterNames[each]} (${replies[each]})`])) as Record<ReplyFilter, string>
 
   async function pull() {
     setPulling(true)
@@ -64,16 +73,25 @@ export default function GuestsScreen() {
           {total > 0 && (
             <>
               <Field label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />
+              <Choice label="Show guests by reply" options={options} value={filter} onChange={setFilter} />
               <Txt tone="mutedText">
-                {total === 1 ? '1 guest' : `${total} guests`} in{' '}
-                {households.length === 1 ? '1 household' : `${households.length} households`}
+                {listed === 1 ? '1 guest' : `${listed} guests`}
+                {described[filter]} in {shown.length === 1 ? '1 household' : `${shown.length} households`}
               </Txt>
             </>
           )}
         </View>
       }
       ListEmptyComponent={
-        <Txt>{total === 0 ? 'No guests yet. Paste a list, or add one household at a time.' : 'No guest has that name.'}</Txt>
+        <Txt>
+          {total === 0
+            ? 'No guests yet. Paste a list, or add one household at a time.'
+            : search.trim() === ''
+              ? 'No guests here at the moment.'
+              : filter === 'all'
+                ? 'No guest has that name.'
+                : 'No guest with that name and reply.'}
+        </Txt>
       }
     />
   )

@@ -30,7 +30,7 @@ You need an iPhone or an Android phone.
    - **iPhone:** open [iPhone registration link] first and follow the steps. We then send you a link to install the app. Your phone may ask you to turn on Developer Mode.
 2. Copy the link from your venue's email. In the app, tap **I have an invitation**, paste it and choose a password. Each partner has their own invitation.
 3. **Dishes:** choose which dishes your guests can pick from.
-4. **Guests:** add your guests by household, or paste a list.
+4. **Guests:** add your guests by household, or paste a list. Later, tap **No reply** or **Replied** to see who still has to answer and who has.
 5. **Invitation:** write your message, and add the time, the address, what to wear and the programme. If the reception is at another time or place, fill that in too, and mark who each line of the programme is for. Tap **See it as a guest** to check it.
 6. Open a household, choose whether they’re invited to the ceremony, the reception or both, and save. Then open it again and tap **Share invitation** to send its link, for example on WhatsApp. Everyone in that household uses the same link.
 7. **Room plan:** place your tables, then give each guest who is coming a seat.

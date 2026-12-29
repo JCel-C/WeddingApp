@@ -136,6 +136,11 @@ Built: usual supplies in the admin area, a supply list for each wedding with ord
 - Guests see only their part. Ceremony-only guests need no meal or seat, and the venue sees the two counts apart.
 - Tested in `apps/web/e2e/parts.spec.ts` and in the tests of `packages/core`.
 
+## Guest list by reply (done 2026-12-29, asked for by the owner)
+
+- The couple's **Guests** screen can show only guests who haven't replied, who replied, who are coming or who aren't, each with a count. It works together with the search.
+- Tested in `apps/web/e2e/couple-app.spec.ts` and `packages/core/src/guests.test.ts`.
+
 ## Feedback copy (built 2026-12-29, not yet used online)
 
 - `pnpm feedback:build` and `pnpm feedback:start` open a separate copy to named people. See `docs/FEEDBACK.md`.
