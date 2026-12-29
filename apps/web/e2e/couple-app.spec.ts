@@ -65,11 +65,15 @@ test('couples from two venues see two brands in the same app', async ({ browser 
       await admin.from('households').delete().eq('venue_id', look.at.id).throwOnError()
 
       const page = await browser.newPage()
+      await page.goto(app)
+      await expect(page.getByRole('img', { name: 'Nodes & Notions' })).toBeVisible()
       await openApp(page, look.partner)
       await expect(page.getByText(`Welcome to ${look.name}`)).toBeVisible()
       await expect(page.getByRole('heading', { name: 'Zola & Kim' })).toHaveCSS('font-family', look.family)
       expect(await page.evaluate((name) => document.fonts.check(`16px ${name}`), look.family.source + 'SemiBold')).toBe(true)
       expect(await background(page, 'Add guests')).toBe(look.rgb)
+      // Nothing of the makers' look is left.
+      await expect(page.getByRole('img', { name: 'Nodes & Notions' })).toBeHidden()
       await expect(button(page, 'Add guests').getByText('Add guests')).toHaveCSS('color', look.ink)
       await page.close()
     }

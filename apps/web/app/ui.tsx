@@ -1,11 +1,13 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { HouseLogo } from './house-logo'
 
 const control = 'w-full rounded-lg border border-muted bg-surface p-3 text-text'
 
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+export function Screen({ title, logo = true, children }: { title: string; logo?: boolean; children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
-      <h1 className="text-3xl font-semibold">{title}</h1>
+      {logo && <HouseLogo />}
+      <h1 className="text-3xl break-words">{title}</h1>
       {children}
     </main>
   )

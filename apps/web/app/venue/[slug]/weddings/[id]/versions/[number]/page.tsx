@@ -21,7 +21,7 @@ export default async function VersionPage({ params, searchParams }: PageProps<'/
       <Link href={base} className="underline">
         Back to {snapshot.coupleNames}
       </Link>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl break-words">
         What changed from version {earlier} to version {number}
       </h1>
       {others.length > 0 && (

@@ -13,7 +13,7 @@ import {
   type TextProps,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { fontStyle, useTheme } from './lib/theme'
+import { fontStyle, titleStyle, useTheme } from './lib/theme'
 import type { Loaded } from './lib/use-load'
 
 type Tone = 'text' | 'mutedText' | 'primaryText' | 'onPrimary' | 'onAccent' | 'error'
@@ -31,8 +31,9 @@ export function Txt({
 }
 
 export function Heading({ children, large = false }: { children: ReactNode; large?: boolean }) {
+  const { font } = useTheme()
   return (
-    <Txt accessibilityRole="header" tone="primaryText" bold size={large ? 30 : 20}>
+    <Txt accessibilityRole="header" tone="primaryText" bold size={large ? 30 : 20} style={large && titleStyle(font, 30)}>
       {children}
     </Txt>
   )

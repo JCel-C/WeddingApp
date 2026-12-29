@@ -6,7 +6,7 @@ import { findGuestInvitation } from '../../../../lib/guest-links'
 import { Branded } from '../../../branded'
 import { PrivacyNotice } from '../../../privacy-notice'
 
-export const metadata: Metadata = { title: privacyNotice.title, robots: { index: false, follow: false }, referrer: 'no-referrer' }
+export const metadata: Metadata = { title: privacyNotice.title, icons: [], robots: { index: false, follow: false }, referrer: 'no-referrer' }
 
 /** The notice in the venue's look, for a guest who came from their invitation. */
 export default async function GuestPrivacyPage({ params }: PageProps<'/i/[token]/privacy'>) {

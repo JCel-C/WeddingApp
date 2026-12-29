@@ -8,7 +8,7 @@ import { Screen } from '../../ui'
 import { AcceptForm } from './accept-form'
 
 // The address holds a private link, so keep it out of search and other sites.
-export const metadata: Metadata = { robots: { index: false }, referrer: 'no-referrer' }
+export const metadata: Metadata = { icons: [], robots: { index: false }, referrer: 'no-referrer' }
 
 /** Opening this page changes nothing, because email apps open links to check them. */
 export default async function InvitePage({ params }: PageProps<'/invite/[token]'>) {

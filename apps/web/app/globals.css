@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/nunito-sans';
 @import '@fontsource-variable/playfair-display';
 @import '@fontsource-variable/lora';
 @import '@fontsource-variable/montserrat';
@@ -9,12 +10,25 @@
   --color-surface: var(--brand-surface);
   --color-text: var(--brand-text);
   --color-muted: var(--brand-muted);
+  --color-line: var(--brand-line);
+  --color-link: var(--brand-link);
   --color-error: var(--brand-error);
   --color-primary: var(--brand-primary);
   --color-on-primary: var(--brand-on-primary);
   --color-accent: var(--brand-accent);
   --color-on-accent: var(--brand-on-accent);
   --color-primary-text: var(--brand-primary-text);
+}
+
+/* Outside the layers, so that a size or weight class on a title can't undo it. */
+h1 {
+  font-weight: var(--brand-title-weight, 600);
+  letter-spacing: var(--brand-title-spacing, normal);
+  text-transform: var(--brand-title-case, none);
+}
+
+a.underline {
+  color: var(--brand-link, inherit);
 }
 
 @page {
@@ -35,5 +49,10 @@
     --brand-muted: #444 !important;
     --brand-error: #000 !important;
     --brand-primary-text: #000 !important;
+    --brand-line: #444 !important;
+    --brand-link: #000 !important;
+    --brand-title-weight: 700 !important;
+    --brand-title-spacing: normal !important;
+    --brand-title-case: none !important;
   }
 }

@@ -1,14 +1,32 @@
 import { describe, expect, test } from 'vitest'
-import { brandTokens, contrastRatio, defaultTokens, minimumContrast, readableTextOn } from './index'
+import { brandTokens, contrastRatio, houseTokens, minimumContrast, neutralTokens, readableTextOn } from './index'
 
-const { font, ...colours } = defaultTokens
+const looks = { house: houseTokens, neutral: neutralTokens }
 
-test.each(Object.entries(colours))('%s is a six-digit hex colour', (_name, value) => {
-  expect(value).toMatch(/^#[0-9a-f]{6}$/)
+test.each(Object.entries(looks))('the %s look has valid, readable colours', (_name, look) => {
+  const { background, surface, text, mutedText, error, primary, onPrimary, accent, onAccent, primaryText, link } = look
+  const values = Object.entries(look).flatMap(([name, value]) => (name === 'font' ? [] : [value]))
+  expect(values).toHaveLength(12)
+  for (const value of values) expect(value).toMatch(/^#[0-9a-f]{6}$/)
+  for (const on of [background, surface]) {
+    for (const ink of [text, mutedText, error, link, primaryText]) expect(contrastRatio(ink, on)).toBeGreaterThanOrEqual(minimumContrast)
+  }
+  expect(contrastRatio(onPrimary, primary)).toBeGreaterThanOrEqual(minimumContrast)
+  expect(contrastRatio(onAccent, accent)).toBeGreaterThanOrEqual(minimumContrast)
 })
 
-test('the default font is one every device has', () => {
-  expect(font).toBe('system')
+test('the default font for venues is one every device has', () => {
+  expect(neutralTokens.font).toBe('system')
+})
+
+test('a venue’s look takes nothing from the house look', () => {
+  const venue = brandTokens({ primaryColour: '#7a2e3a', accentColour: '#c9a227', font: 'system' })
+  const { background, text, mutedText, line, primary, accent, link, font } = houseTokens
+  for (const value of [background, text, mutedText, line, primary, accent, link, font]) {
+    expect(Object.values(venue)).not.toContain(value)
+  }
+  // Nor can a venue pick the house font.
+  expect(brandTokens({ primaryColour: '#000000', accentColour: '#000000', font: 'house' }).font).toBe('system')
 })
 
 test('contrast matches the WCAG reference values', () => {
@@ -44,7 +62,7 @@ describe('readable text', () => {
 
   test('a pale brand colour is not used for headings', () => {
     expect(brandTokens({ primaryColour: '#ffe066', accentColour: '#000000', font: 'system' }).primaryText).toBe(
-      defaultTokens.text,
+      neutralTokens.text,
     )
   })
 })

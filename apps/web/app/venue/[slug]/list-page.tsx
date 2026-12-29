@@ -11,7 +11,7 @@ export function ListPage(props: { title: string; intro: string; add: string; bas
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{props.title}</h1>
+        <h1 className="text-2xl break-words">{props.title}</h1>
         <Link href={`${props.base}/new`} className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary">
           {props.add}
         </Link>

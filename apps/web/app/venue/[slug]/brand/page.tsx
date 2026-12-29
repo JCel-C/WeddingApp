@@ -8,7 +8,7 @@ export default async function BrandPage({ params }: PageProps<'/venue/[slug]/bra
   const { data } = await client.from('venue_branding').select().eq('venue_id', venue.id).single().throwOnError()
   return (
     <>
-      <h1 className="text-2xl font-semibold">Brand</h1>
+      <h1 className="text-2xl break-words">Brand</h1>
       <p>Couples and guests see this look. Changes show in the preview at once, and to everyone when you save.</p>
       <BrandForm
         venueId={venue.id}

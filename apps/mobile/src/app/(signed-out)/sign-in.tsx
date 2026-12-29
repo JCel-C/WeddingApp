@@ -1,6 +1,8 @@
-import { productName, signInSchema } from '@repo/core'
+import { developerName, productName, signInSchema } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+import { Image, StyleSheet } from 'react-native'
+import logo from '../../../assets/logo.png'
 import { AboutButtons } from '../../about-buttons'
 import { supabase } from '../../lib/supabase'
 import { Button, ErrorText, Field, Heading, Page } from '../../ui'
@@ -32,6 +34,7 @@ export default function SignInScreen() {
 
   return (
     <Page centred top>
+      <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityLabel={developerName} />
       <Heading large>{productName}</Heading>
       <Field
         label="Email"
@@ -57,3 +60,5 @@ export default function SignInScreen() {
     </Page>
   )
 }
+
+const styles = StyleSheet.create({ logo: { width: 200, height: 88, marginBottom: 16 } })

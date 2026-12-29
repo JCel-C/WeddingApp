@@ -10,7 +10,7 @@ export default async function MenuPage({ params }: PageProps<'/venue/[slug]/menu
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Add menu</h1>
+        <h1 className="text-2xl break-words">Add menu</h1>
         <MenuForm venueId={venue.id} slug={slug} />
       </>
     )
@@ -28,7 +28,7 @@ export default async function MenuPage({ params }: PageProps<'/venue/[slug]/menu
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{menu.name}</h1>
+      <h1 className="text-2xl break-words">{menu.name}</h1>
       <MenuForm
         key={menu.version}
         venueId={venue.id}

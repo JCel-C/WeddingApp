@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { admin, emailedLink, makeVenue, makeWedding, newAddress, signIn, type TestVenue } from './helpers'
+import { admin, emailedLink, guestLink, makeVenue, makePartner, makeWedding, newAddress, signIn, type TestVenue } from './helpers'
 import sharp from 'sharp'
 
 let venue: TestVenue
@@ -160,6 +160,38 @@ test('the brand preview changes at once, and saving changes the invitation page'
     'rgb(10, 92, 54)',
   )
   await couple.close()
+})
+
+test('the makers’ look is on the app’s own pages, and never on a venue’s', async ({ page, browser, request }) => {
+  const navy = 'rgb(21, 34, 65)'
+  const { wedding } = await makeWedding(venue.id)
+  await page.goto('/sign-in')
+  const logo = page.getByRole('img', { name: 'Nodes & Notions' })
+  await expect(logo).toBeVisible()
+  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCSS('background-color', navy)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /Nunito Sans/)
+  await signIn(page, venue.admin)
+  await expect(page.getByRole('link', { name: 'Weddings' })).toHaveCSS('background-color', navy)
+  await expect(page.getByText('By Nodes & Notions')).toBeVisible()
+
+  // This venue has only just picked its colours, and has no logo or font.
+  await admin
+    .from('venue_branding')
+    .update({ primary_colour: '#7a2e3a', accent_colour: '#c9a227' })
+    .eq('venue_id', venue.id)
+    .throwOnError()
+  const link = await guestLink(request, wedding, await makePartner(venue.id, wedding))
+  const guest = await browser.newPage()
+  for (const path of [link.path, `${link.path}/privacy`]) {
+    await guest.goto(path)
+    const title = guest.getByRole('heading', { level: 1 })
+    await expect(title).toHaveCSS('color', 'rgb(122, 46, 58)')
+    await expect(title).toHaveCSS('font-family', /^system-ui/)
+    await expect(title).toHaveCSS('text-transform', 'none')
+    expect(await guest.content()).not.toMatch(/Nodes (&|&amp;) Notions|\/brand\/(icon|logo)/)
+  }
+  await guest.close()
 })
 
 test('colours that are hard to read still give readable text', async ({ page }) => {

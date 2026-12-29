@@ -9,7 +9,7 @@ export default async function TablePage({ params }: PageProps<'/venue/[slug]/tab
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Add table</h1>
+        <h1 className="text-2xl break-words">Add table</h1>
         <TableForm venueId={venue.id} slug={slug} />
       </>
     )
@@ -24,7 +24,7 @@ export default async function TablePage({ params }: PageProps<'/venue/[slug]/tab
   if (!table) notFound()
   return (
     <>
-      <h1 className="text-2xl font-semibold">{table.name}</h1>
+      <h1 className="text-2xl break-words">{table.name}</h1>
       <TableForm
         venueId={venue.id}
         slug={slug}

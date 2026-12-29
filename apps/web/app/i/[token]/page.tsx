@@ -9,7 +9,8 @@ import { ReplyForm } from './reply-form'
 /** What a messaging app's preview shows, so never anything about the guests. */
 export async function generateMetadata({ params }: PageProps<'/i/[token]'>): Promise<Metadata> {
   const invitation = await findGuestInvitation((await params).token)
-  const privacy: Metadata = { robots: { index: false, follow: false }, referrer: 'no-referrer' }
+  // Without the maker's icon, because this page is the venue's.
+  const privacy: Metadata = { icons: [], robots: { index: false, follow: false }, referrer: 'no-referrer' }
   if (!invitation) return { ...privacy, title: 'This link doesn’t work' }
   const title = invitation.coupleNames
   const description = `${formatPlainDate(invitation.date)} at ${invitation.brand.name}`

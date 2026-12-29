@@ -23,7 +23,7 @@ export default async function TeamPage({ params }: PageProps<'/venue/[slug]/team
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Team</h1>
+      <h1 className="text-2xl break-words">Team</h1>
       <Card>
         <ul className="flex flex-col gap-2" aria-label="Team members">
           {members.data.map(({ user_id: id, role }) => (

@@ -22,7 +22,7 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Create wedding</h1>
+        <h1 className="text-2xl break-words">Create wedding</h1>
         <WeddingForm {...choices} />
       </>
     )
@@ -41,7 +41,7 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{wedding.couple_names}</h1>
+      <h1 className="text-2xl break-words">{wedding.couple_names}</h1>
       <Card>
         <h2 className="text-lg font-semibold">Final numbers</h2>
         <FinalVersions

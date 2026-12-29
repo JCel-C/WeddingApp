@@ -218,6 +218,9 @@ importers:
       '@expo-google-fonts/montserrat':
         specifier: ^0.4.2
         version: 0.4.2
+      '@expo-google-fonts/nunito-sans':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo-google-fonts/playfair-display':
         specifier: ^0.4.2
         version: 0.4.2
@@ -309,6 +312,9 @@ importers:
       '@fontsource-variable/montserrat':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/nunito-sans':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/playfair-display':
         specifier: ^5.3.1
         version: 5.3.1
@@ -1051,6 +1057,9 @@ packages:
   '@expo-google-fonts/montserrat@0.4.2':
     resolution: {integrity: sha512-Xyq7rKJhhZOE1Xk4wKSSVoUeOkFmQEMhtZ3pdFrgYckGZMs115Apmld1AI8Ju+yrl5GzDdfRCCqRr33dvEDYUA==}
 
+  '@expo-google-fonts/nunito-sans@0.4.2':
+    resolution: {integrity: sha512-e4+jUhgXNC6Zahf3MQwiiUimjWPp/Noe5v7CxBDbvXED+E7p7/egDaXKTbLwSBJku/mP3N+vNdJwk5xKAjkQmg==}
+
   '@expo-google-fonts/playfair-display@0.4.2':
     resolution: {integrity: sha512-mWhBV59RUjSS3aYpytUb7UyHHTnXcHh7epAn7gq+M4XAEh5PuMKUrP8eiUfkJLb6UwHZCi7EhQpUzxHu5OL96w==}
 
@@ -1262,6 +1271,9 @@ packages:
 
   '@fontsource-variable/montserrat@5.3.1':
     resolution: {integrity: sha512-KlgXE1upHkZ4oVuzjI1RgIvHweICnltgti0Z5UA+Yq9bUuHb/1KL9NSeQlqNWLFNmvyfoeffak00DBmW1XfQRg==}
+
+  '@fontsource-variable/nunito-sans@6.0.1':
+    resolution: {integrity: sha512-znB7P3ArJb5l6/SrgANmiKfgpjWi4ky2CC74OztSQitK/FG3HfFbwa3j+JcnbgXniGBsJFgG1y87RZYNwfcPhw==}
 
   '@fontsource-variable/playfair-display@5.3.1':
     resolution: {integrity: sha512-mdMgIReoDsChVlJ+HMEVLtSV0TdeMA0mCQxmMuBZhPQvJ2Cz92swOUx7L+f7tgZBj+iJF51auwTsAoItvL+ehw==}
@@ -6587,6 +6599,8 @@ snapshots:
 
   '@expo-google-fonts/montserrat@0.4.2': {}
 
+  '@expo-google-fonts/nunito-sans@0.4.2': {}
+
   '@expo-google-fonts/playfair-display@0.4.2': {}
 
   '@expo/cli@58.1.27(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(expo-router@58.1.2)(expo@58.1.5)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)':
@@ -6975,6 +6989,8 @@ snapshots:
   '@fontsource-variable/lora@5.3.1': {}
 
   '@fontsource-variable/montserrat@5.3.1': {}
+
+  '@fontsource-variable/nunito-sans@6.0.1': {}
 
   '@fontsource-variable/playfair-display@5.3.1': {}
 

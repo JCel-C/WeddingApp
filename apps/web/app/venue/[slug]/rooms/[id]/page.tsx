@@ -9,7 +9,7 @@ export default async function RoomPage({ params }: PageProps<'/venue/[slug]/room
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Add room</h1>
+        <h1 className="text-2xl break-words">Add room</h1>
         <RoomForm venueId={venue.id} slug={slug} />
       </>
     )
@@ -24,7 +24,7 @@ export default async function RoomPage({ params }: PageProps<'/venue/[slug]/room
   if (!room) notFound()
   return (
     <>
-      <h1 className="text-2xl font-semibold">{room.name}</h1>
+      <h1 className="text-2xl break-words">{room.name}</h1>
       <RoomForm
         key={room.version}
         venueId={venue.id}

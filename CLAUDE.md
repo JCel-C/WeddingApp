@@ -60,6 +60,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - Error reports go only through `cleanReport` in `packages/core/src/reports.ts`, which keeps what is known to be safe and drops messages. Never call Sentry anywhere else. `apps/web/e2e/reports.spec.ts` records what is really sent.
 - Whatever belongs to a wedding must go when it is deleted. `supabase/tests/delete-wedding.test.ts` finds tables by their `wedding_id`. If weddings ever get files, `delete_wedding` must remove those too. `export_wedding` must include anything new.
 - `packages/core/src/privacy.ts` is the privacy notice for the web and the app. Change it with any change to what is collected, shared or kept.
+- The app has two looks in `packages/brand`. `houseTokens` is the brand of Nodes & Notions, who make the app: the console and every page where no venue is known. `neutralTokens` is what a venue's own colours sit on. Nothing of the house look may show on couple or guest screens of a venue.
+- Page titles are plain `h1` elements: `globals.css` gives them the weight, spacing and capitals of the current look.
 - Hosted settings live in `.env.staging` and `.env.alpha`, which only the owner fills in. Don't open or print them. `docs/RELEASE.md` has the steps.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
 - If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.

@@ -89,6 +89,8 @@ Stage 1 built, on this computer only: exporting and deleting a wedding, error re
 - [x] Deleting a wedding removes its guests, answers and files. `supabase/tests/delete-wedding.test.ts` checks every table, and `apps/web/e2e/wedding-data.spec.ts` checks the whole path. Weddings have no files of their own.
 - [x] `docs/ALPHA_GUIDE.md` tells a venue, a couple and a guest how to take part. Its addresses are filled in at stage 2.
 
+Also done on 2026-12-29, at the owner's request: the app's own pages, icon and sign-in screens have the look of Nodes & Notions. Venues' brands still replace it for couples and guests, tested in `setup.spec.ts` and `couple-app.spec.ts`.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).

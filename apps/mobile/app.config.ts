@@ -32,7 +32,7 @@ const config: ExpoConfig = {
   },
   android: {
     ...(appId && { package: appId }),
-    adaptiveIcon: { foregroundImage: './assets/icon-android.png', backgroundColor: '#ffffff' },
+    adaptiveIcon: { foregroundImage: './assets/icon-android.png', backgroundColor: '#fafaf8' },
     // Keeps the saved sign-in out of the phone's cloud backup.
     allowBackup: false,
     // Libraries ask for these, but the app never uses them.

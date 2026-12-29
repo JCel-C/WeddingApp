@@ -173,8 +173,15 @@ The wedding page loads its data again every 10 seconds while it is visible, like
 ## 2026-12-28: Release settings
 - The app ID is empty in `packages/core/product.json` until the owner chooses it, and installable builds refuse to start without it.
 - Staging gets its own app ID and name, so both apps fit on one phone.
-- The icon is a neutral placeholder.
+- The icon was a neutral placeholder, replaced on 2026-12-29.
 - Vercel replaces `X-Forwarded-For` itself, so the guest limits can trust it: <https://vercel.com/docs/headers/request-headers>.
 
 ## 2026-12-28: Android first
 The owner has no iPhone to test with, so the alpha starts on Android and the web, without an Apple Developer account. The iPhone part of Phase 7's "Done when" stays open.
+
+## 2026-12-29: The app's own look
+- The console and all pages without a venue use the brand of Nodes & Notions, who make the app. Venues' brands still decide how their couples and guests see it, and the makers' name and icon stay off those pages.
+- Their guide offers two palettes. Option 1 is used: navy, charcoal, soft grey and cream, with teal only for links. Option 2 has no teal, though its text calls teal the main accent.
+- The guide's font, Avenir, needs a paid licence to use in an app. Nunito Sans is free and stands in for it.
+- The logo was traced from the picture in the guide. Replace `apps/web/public/brand` and `apps/mobile/assets` if an original vector file turns up.
+- New venues start with navy and charcoal until they set their own colours. Existing venues keep theirs.
