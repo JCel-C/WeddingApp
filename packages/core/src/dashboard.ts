@@ -53,3 +53,39 @@ export function venueDashboard(rows: WeddingRow[], today: string) {
     attention: weddings.filter((wedding) => wedding.attention.length > 0),
   }
 }
+
+interface AvailabilityInput {
+  rooms: { id: string; name: string; maxSeatedGuests: number }[]
+  tableTypes: { id: string; name: string; seats: number; quantityOwned: number }[]
+  /** The weddings on one date. `tables` has the kind of each table the couple has placed. */
+  weddings: { coupleNames: string; roomId: string | null; tables: string[] }[]
+}
+
+/** Which rooms and tables no wedding uses on one date. */
+export function venueAvailability({ rooms, tableTypes, weddings }: AvailabilityInput) {
+  const tables = tableTypes.map((type) => {
+    const used = weddings.flatMap((wedding) => wedding.tables).filter((id) => id === type.id).length
+    return {
+      ...type,
+      used,
+      free: Math.max(type.quantityOwned - used, 0),
+      /** Two weddings together can plan more than the venue owns. */
+      short: Math.max(used - type.quantityOwned, 0),
+    }
+  })
+  const add = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0)
+  const roomsUsed = rooms.map((room) => ({
+    ...room,
+    usedBy: weddings.filter((wedding) => wedding.roomId === room.id).map((wedding) => wedding.coupleNames),
+  }))
+  return {
+    rooms: roomsUsed,
+    freeRooms: roomsUsed.filter((room) => room.usedBy.length === 0).length,
+    tables,
+    freeTables: add(tables.map((type) => type.free)),
+    ownedTables: add(tables.map((type) => type.quantityOwned)),
+    freeSeats: add(tables.map((type) => type.free * type.seats)),
+    /** They will still need tables, so fewer are really free. */
+    withoutPlan: weddings.filter((wedding) => wedding.tables.length === 0).map((wedding) => wedding.coupleNames),
+  }
+}

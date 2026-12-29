@@ -60,7 +60,7 @@ Only the server uses it. The mobile app sends its access token to the API instea
 The tests call the built app over HTTP, so cookies, origin checks and redirects are real. Vitest covers the shared rules and the database.
 
 ## 2026-12-28: Staff can edit rooms, tables and menus
-The brief bars staff only from branding and other staff, so everything else in the console is open to them.
+The brief bars staff only from branding and other staff, so everything else in the console is open to them. Changed on 2026-12-29: see “Availability and the admin area”.
 
 ## 2026-12-28: Text colours are worked out, not stored
 `brandTokens` in `packages/brand` picks a readable text colour for each brand colour every time, for web and mobile. A pale main colour is not used for headings.
@@ -201,3 +201,9 @@ The owner has no iPhone to test with, so the alpha starts on Android and the web
 - Missing final numbers need attention from 14 days before the wedding.
 - Money that is owed for past weddings still counts. Missing rooms, menus and invitations don't, once the day has passed or the numbers are in.
 - There are totals and progress bars, but no charts: a venue has too few weddings for a trend to mean much.
+
+## 2026-12-29: Availability and the admin area
+- The owner asked for an admin console, so rooms, tables and menus are now for admins only, together with the brand and the team. `canManage` decides this.
+- What is free on a date is worked out from the weddings on it: the rooms they have, and the tables their couples have placed. Nothing extra is stored.
+- This isn't a booking calendar: it shows one date, and holds or blocks nothing. Two weddings may share a room or plan too many tables together, and the dashboard then says so in red.
+- Couples who haven't placed tables are named, because the free tables would otherwise look like more than they are.

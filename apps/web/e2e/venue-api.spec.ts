@@ -19,15 +19,15 @@ const branding = { name: 'X', primaryColour: '#000000', accentColour: '#000000',
 /** Every route that changes a venue, and whether staff may use it. */
 function routes(existing: Awaited<ReturnType<typeof makeWedding>>, roomId: string, memberId: string) {
   return [
-    ['POST', '/rooms', { data: room }, true],
-    ['PUT', `/rooms/${roomId}`, { data: room, version: 1 }, true],
-    ['DELETE', `/rooms/${roomId}`, {}, true],
-    ['POST', '/table-types', { data: table }, true],
-    ['PUT', `/table-types/${randomUUID()}`, { data: table }, true],
-    ['DELETE', `/table-types/${randomUUID()}`, {}, true],
-    ['POST', '/menus', { data: menu }, true],
-    ['PUT', `/menus/${existing.menu}`, { data: menu, version: 1, confirmedGuests: 99 }, true],
-    ['DELETE', `/menus/${existing.menu}`, {}, true],
+    ['POST', '/rooms', { data: room }, false],
+    ['PUT', `/rooms/${roomId}`, { data: room, version: 1 }, false],
+    ['DELETE', `/rooms/${roomId}`, {}, false],
+    ['POST', '/table-types', { data: table }, false],
+    ['PUT', `/table-types/${randomUUID()}`, { data: table }, false],
+    ['DELETE', `/table-types/${randomUUID()}`, {}, false],
+    ['POST', '/menus', { data: menu }, false],
+    ['PUT', `/menus/${existing.menu}`, { data: menu, version: 1, confirmedGuests: 99 }, false],
+    ['DELETE', `/menus/${existing.menu}`, {}, false],
     ['POST', '/weddings', { data: wedding }, true],
     ['PUT', `/weddings/${existing.wedding}`, { data: wedding, confirmedGuests: 99 }, true],
     ['POST', `/weddings/${existing.wedding}/reopen`, {}, true],
@@ -108,7 +108,7 @@ test('one venue cannot use or change another venue’s records through its own r
 
 test('numbers a wedding relies on are protected', async ({ request }) => {
   const existing = await makeWedding(venue.id)
-  const headers = { Authorization: `Bearer ${await tokenFor(venue.staff)}` }
+  const headers = { Authorization: `Bearer ${await tokenFor(venue.admin)}` }
   const put = (path: string, body: object) =>
     request.put(`/api/venues/${venue.id}${path}`, { data: body, headers }).then((response) => response.status())
   const inWedding = { venue_id: venue.id, wedding_id: existing.wedding }

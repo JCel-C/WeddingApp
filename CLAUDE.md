@@ -63,6 +63,7 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - The app has two looks in `packages/brand`. `houseTokens` is the brand of Nodes & Notions, who make the app: the console and every page where no venue is known. `neutralTokens` is what a venue's own colours sit on. Nothing of the house look may show on couple or guest screens of a venue.
 - Page titles are plain `h1` elements: `globals.css` gives them the weight, spacing and capitals of the current look.
 - Venues land on the dashboard at `/venue/[slug]`, and its rules are in `packages/core/src/dashboard.ts`. The couple's home is made of `Tile`s, whose accessible name also says how things stand.
+- Rooms, tables, menus, brand and team form the admin area (`setup`, `branding` and `team` in `canManage`), for admins only. A new page there also needs a link in the `admin` list in `apps/web/app/venue/[slug]/layout.tsx`.
 - Money is whole cents. Read costs with `costColumns` and `costsOverview`, show amounts with `formatRand` and read typed ones with `parseRand`, all from `packages/core/src/costs.ts`. Payments are never changed or erased, only cancelled.
 - Hosted settings live in `.env.staging` and `.env.alpha`, which only the owner fills in. Don't open or print them. `docs/RELEASE.md` has the steps.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.

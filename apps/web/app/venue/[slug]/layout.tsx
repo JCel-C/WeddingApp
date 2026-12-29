@@ -7,15 +7,19 @@ import { VenueNav } from './venue-nav'
 export default async function VenueLayout({ params, children }: LayoutProps<'/venue/[slug]'>) {
   const { slug } = await params
   const { venue, role, user } = await venuePage(slug)
-  const links = [
-    { href: '', label: 'Dashboard' },
-    { href: '/weddings', label: 'Weddings' },
-    { href: '/rooms', label: 'Rooms' },
-    { href: '/tables', label: 'Tables' },
-    { href: '/menus', label: 'Menus' },
+  const home = `/venue/${slug}`
+  const admin = [
+    ...(canManage(role, 'setup')
+      ? [
+          { href: '/admin', label: 'Overview' },
+          { href: '/rooms', label: 'Rooms' },
+          { href: '/tables', label: 'Tables' },
+          { href: '/menus', label: 'Menus' },
+        ]
+      : []),
     ...(canManage(role, 'branding') ? [{ href: '/brand', label: 'Brand' }] : []),
     ...(canManage(role, 'team') ? [{ href: '/team', label: 'Team' }] : []),
-  ].map(({ href, label }) => ({ label, href: `/venue/${slug}${href}` }))
+  ].map(({ href, label }) => ({ label, href: home + href }))
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6 print:block print:max-w-none print:p-0">
@@ -29,7 +33,7 @@ export default async function VenueLayout({ params, children }: LayoutProps<'/ve
             <SignOutButton />
           </div>
         </div>
-        <VenueNav links={links} home={`/venue/${slug}`} />
+        <VenueNav home={home} admin={admin} />
       </header>
       <main className="flex flex-col gap-4 print:block">{children}</main>
       <AboutLinks from="venue">

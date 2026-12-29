@@ -38,6 +38,7 @@ test('an admin sets up everything a couple needs, using only the console', async
   await expect(page.getByText('No weddings yet.')).toBeVisible()
 
   // A room, typed with a decimal comma.
+  await page.getByRole('link', { name: 'Admin' }).click()
   await page.getByRole('link', { name: 'Rooms' }).click()
   await page.getByRole('link', { name: 'Add room' }).click()
   await page.getByLabel('Room name').fill('Garden hall')
@@ -210,12 +211,12 @@ test('colours that are hard to read still give readable text', async ({ page }) 
   await expect(page.getByText('White text would be hard to read').first()).toBeVisible()
 })
 
-test('staff manage weddings and setup, but not the brand or the team', async ({ page }) => {
+test('staff manage weddings, but have no admin area', async ({ page }) => {
   await signIn(page, venue.staff)
   await expect(page).toHaveURL(venue.home)
-  await expect(page.getByRole('link', { name: 'Rooms' })).toBeVisible()
-  for (const name of ['Brand', 'Team']) await expect(page.getByRole('link', { name })).toHaveCount(0)
-  for (const path of ['/brand', '/team']) {
+  await expect(page.getByRole('link', { name: 'Weddings', exact: true })).toBeVisible()
+  for (const name of ['Admin', 'Rooms', 'Change what you have']) await expect(page.getByRole('link', { name })).toHaveCount(0)
+  for (const path of ['/admin', '/rooms', '/rooms/new', '/tables', '/menus', '/brand', '/team']) {
     await page.goto(venue.home + path)
     await expect(page).toHaveURL(venue.home)
   }
@@ -229,6 +230,7 @@ test('staff manage weddings and setup, but not the brand or the team', async ({ 
 
 test('an admin invites staff, cancels an invitation and removes someone', async ({ page, browser }) => {
   await signIn(page, venue.admin)
+  await page.getByRole('link', { name: 'Admin' }).click()
   await page.getByRole('link', { name: 'Team' }).click()
   const address = newAddress('newstaff')
   await page.getByLabel('Email to invite').fill(address)
@@ -253,7 +255,7 @@ test('an admin invites staff, cancels an invitation and removes someone', async 
 test('removing a dish that guests chose warns first, then clears their choice', async ({ page }) => {
   const { menu, beef, guest, risotto } = await makeWedding(venue.id)
   const choices = () => admin.from('guest_meal_choices').select('item_id').eq('guest_id', guest).throwOnError()
-  await signIn(page, venue.staff)
+  await signIn(page, venue.admin)
   await expect(page).toHaveURL(venue.home)
   await page.goto(`${venue.home}/menus/${menu}`)
 
@@ -279,7 +281,7 @@ test('removing a dish that guests chose warns first, then clears their choice', 
 
 test('changing a wedding’s menu warns first, and a menu in use can’t be deleted', async ({ page }) => {
   const { menu, wedding } = await makeWedding(venue.id)
-  await signIn(page, venue.staff)
+  await signIn(page, venue.admin)
   await expect(page).toHaveURL(venue.home)
   await page.goto(`${venue.home}/weddings/${wedding}`)
   await page.getByLabel('Menu').selectOption('Decide later')
@@ -303,7 +305,7 @@ test('a room that a colleague changed meanwhile is not overwritten', async ({ pa
   await expect(page).toHaveURL(venue.home)
   await page.goto(`${venue.home}/rooms/${room.id}`)
   const colleague = await browser.newPage()
-  await signIn(colleague, venue.staff)
+  await signIn(colleague, venue.admin)
   await expect(colleague).toHaveURL(venue.home)
   await colleague.goto(`${venue.home}/rooms/${room.id}`)
   await colleague.getByLabel('Most guests seated').fill('70')
@@ -350,7 +352,7 @@ test('every console page fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await signIn(page, venue.admin)
   await expect(page).toHaveURL(venue.home)
-  const paths = ['', '/rooms/new', '/tables/new', '/menus', `/menus/${menu}`, `/weddings/${wedding}`, '/brand', '/team']
+  const paths = ['', '/admin', '/rooms/new', '/tables/new', '/menus', `/menus/${menu}`, `/weddings/${wedding}`, '/brand', '/team']
   for (const path of paths) {
     await page.goto(venue.home + path)
     const width = await page.evaluate(() => document.documentElement.scrollWidth)

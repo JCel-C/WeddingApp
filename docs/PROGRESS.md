@@ -104,6 +104,7 @@ Built: in the console, a costs page for each wedding, with due dates, recorded p
 ## Dashboards (done 2026-12-29, asked for by the owner)
 
 - The venue lands on totals, what needs attention and its next weddings. Tested in `packages/core/src/dashboard.test.ts` and `apps/web/e2e/dashboard.spec.ts`.
+- The dashboard shows which rooms and tables are free on any date, and admins set up rooms, tables, menus, brand and team in one admin area. Tested in the same two files, and in `apps/web/e2e/setup.spec.ts`.
 - The couple's home shows a countdown, and a tile for each part of the wedding. Tested in `apps/web/e2e/couple-app.spec.ts`.
 
 ## Next

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { venueDashboard } from './dashboard'
+import { venueAvailability, venueDashboard } from './dashboard'
 import { countdown, daysUntil } from './dates'
 
 const today = '2027-03-10'
@@ -65,4 +65,44 @@ test('days are counted by the calendar', () => {
   expect(['2027-03-12', '2027-03-11', today, '2027-03-09', '2027-03-08'].map((date) => countdown(date, today))).toEqual([
     'In 2 days', 'Tomorrow', 'Today', 'Yesterday', '2 days ago',
   ])
+})
+
+describe('venueAvailability', () => {
+  const setup = {
+    rooms: [
+      { id: 'hall', name: 'Hall', maxSeatedGuests: 160 },
+      { id: 'barn', name: 'Barn', maxSeatedGuests: 80 },
+    ],
+    tableTypes: [
+      { id: 'round', name: 'Round', seats: 10, quantityOwned: 3 },
+      { id: 'long', name: 'Long', seats: 8, quantityOwned: 2 },
+    ],
+  }
+  const wedding = (coupleNames: string, roomId: string | null, tables: string[]) => ({ coupleNames, roomId, tables })
+
+  test('everything is free on a day without weddings', () => {
+    expect(venueAvailability({ ...setup, weddings: [] })).toMatchObject({
+      freeRooms: 2, freeTables: 5, ownedTables: 5, freeSeats: 46, withoutPlan: [],
+    })
+  })
+  test('takes off the room and the tables that a wedding uses', () => {
+    const found = venueAvailability({ ...setup, weddings: [wedding('A & B', 'hall', ['round', 'round', 'long'])] })
+    expect(found).toMatchObject({ freeRooms: 1, freeTables: 2, freeSeats: 18 })
+    expect(found.rooms.map((room) => room.usedBy)).toEqual([['A & B'], []])
+    expect(found.tables.map((type) => [type.used, type.free, type.short])).toEqual([[2, 1, 0], [1, 1, 0]])
+  })
+  test('shows a shortage and a shared room when two weddings clash, without hiding other free tables', () => {
+    const found = venueAvailability({
+      ...setup,
+      weddings: [wedding('A & B', 'hall', ['round', 'round']), wedding('C & D', 'hall', ['round', 'round'])],
+    })
+    expect(found.rooms[0]!.usedBy).toEqual(['A & B', 'C & D'])
+    expect(found.tables[0]).toMatchObject({ free: 0, short: 1 })
+    expect(found.freeTables).toBe(2)
+  })
+  test('names the couples who have not placed tables yet', () => {
+    expect(venueAvailability({ ...setup, weddings: [wedding('A & B', null, [])] })).toMatchObject({
+      freeRooms: 2, freeTables: 5, withoutPlan: ['A & B'],
+    })
+  })
 })

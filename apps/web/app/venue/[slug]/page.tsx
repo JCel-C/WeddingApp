@@ -1,4 +1,5 @@
 import {
+  canManage,
   costColumns,
   countdown,
   dateInZone,
@@ -8,16 +9,18 @@ import {
   type Attention,
 } from '@repo/core'
 import Link from 'next/link'
+import { z } from 'zod'
 import { venuePage } from '../../../lib/venue-page'
 import { Card } from '../../ui'
+import { Availability } from './availability'
 import { RefreshOften } from './weddings/[id]/refresh-often'
 
 /** Longer lists are on the weddings page. */
 const most = 5
 
-export default async function DashboardPage({ params }: PageProps<'/venue/[slug]'>) {
+export default async function DashboardPage({ params, searchParams }: PageProps<'/venue/[slug]'>) {
   const { slug } = await params
-  const { client, venue } = await venuePage(slug)
+  const { client, venue, role } = await venuePage(slug)
   const { data } = await client
     .from('weddings')
     .select(
@@ -42,6 +45,7 @@ export default async function DashboardPage({ params }: PageProps<'/venue/[slug]
     })),
     today,
   )
+  const asked = z.iso.date().safeParse((await searchParams).date)
   const next = board.upcoming.slice(0, most)
   const replies = await readReplies(next.map((wedding) => wedding.id))
   const base = `/venue/${slug}/weddings`
@@ -63,6 +67,15 @@ export default async function DashboardPage({ params }: PageProps<'/venue/[slug]
     )
   }
 
+  const availability = (
+    <Availability
+      client={client}
+      venueId={venue.id}
+      date={asked.success ? asked.data : today}
+      admin={canManage(role, 'setup') ? `/venue/${slug}/admin` : null}
+    />
+  )
+
   return (
     <>
       <RefreshOften />
@@ -73,9 +86,12 @@ export default async function DashboardPage({ params }: PageProps<'/venue/[slug]
         </Link>
       </div>
       {data.length === 0 ? (
-        <Card>
+        <>
+          <Card>
           <p>No weddings yet. Add your rooms, tables and menus first, then create a wedding and invite the couple.</p>
         </Card>
+          {availability}
+        </>
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -84,6 +100,7 @@ export default async function DashboardPage({ params }: PageProps<'/venue/[slug]
             <Figure label="Still owed to you" value={formatRand(board.owed)} />
             <Figure label="Late" value={formatRand(board.late)} alarm={board.late > 0} />
           </dl>
+          {availability}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <Card>
               <h2 className="text-lg font-semibold">Needs attention</h2>
