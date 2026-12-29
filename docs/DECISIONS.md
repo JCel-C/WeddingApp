@@ -234,3 +234,9 @@ The owner chose a supply list for each wedding as the next phase. Suppliers' con
 - Guests see the couple's own address first. The venue's address is used when the couple left theirs empty.
 - To take everything down, an admin empties the fields and publishes again.
 - The name, logo, colours, cover photo and welcome text stay under Brand, and still change as soon as they are saved.
+
+## 2026-12-29: A copy for feedback from elsewhere
+- Before there is a name, a domain or accounts, people elsewhere try a separate copy on the owner's computer, through a free Cloudflare quick tunnel. `docs/FEEDBACK.md` has the steps.
+- It never shares the development database, because that one has a public password, the usual local keys and the owner's own data.
+- Everything is on one address, because Cloudflare's email check works per address and the couple's app can't pass it on a second one.
+- The couple's app runs in a browser there, as in the automated tests. Real testers of the phone app still need an installed build.

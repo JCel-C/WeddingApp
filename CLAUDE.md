@@ -49,7 +49,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - Console routes use `requireVenue` or `recordRoutes` from `apps/web/lib/venue-api.ts`. Add every new one to the list in `apps/web/e2e/venue-api.spec.ts`.
 - Couple routes use `requireCouple` from `apps/web/lib/couple-api.ts`. Add every new one to the list in `apps/web/e2e/couple-api.spec.ts`. Their database functions start with `private.open_wedding`, which refuses changes to a finalised wedding.
 - In the mobile app, all text uses `Txt`, colours come from `useTheme`, reads use `useLoad` with `Waiting`, and API calls use `callApi`. Give every new screen a row in the `screens` list in `apps/web/e2e/couple-app.spec.ts`.
-- The mobile app runs in a browser only for the end-to-end tests, on port 3102.
+- The mobile app runs in a browser only for the end-to-end tests, on port 3102, and in the feedback copy.
+- The feedback copy (`scripts/feedback.mjs`) uses ports 3200, 3201 and 54520 to 54529, and keeps its keys in `.feedback`. Don't print them. If the couple's app needs a new kind of database request, allow it in `isDatabase` in `scripts/feedback-gateway.mjs`.
 - Guests have no session. Guest routes use `findGuestInvitation` and `allowRequest` from `apps/web/lib/guest-links.ts`, and save through `save_reply`. Guests' answers are always written by `private.save_answers`.
 - What guests see is `Invitation` in `apps/web/app/i/invitation.tsx`, for both the real link and the couple's preview. It fades in, so tests that scan it ask for reduced motion.
 - Test the guest page at 320 pixels wide, and scan every new state with axe in `apps/web/e2e/guest.spec.ts`.

@@ -5,6 +5,8 @@ import type { NextConfig } from 'next'
 const thisComputer = Object.values(networkInterfaces()).flatMap((all) => (all ?? []).map(({ address }) => address))
 
 const config: NextConfig = {
+  // The feedback copy is built beside the normal one. See scripts/feedback.mjs.
+  distDir: process.env.WEB_BUILD_DIR || '.next',
   // These workspace packages are plain TypeScript source.
   transpilePackages: ['@repo/brand', '@repo/core'],
   // Project instructions live in CLAUDE.md, so don't generate an AGENTS.md.

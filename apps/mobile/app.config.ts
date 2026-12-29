@@ -22,7 +22,7 @@ const config: ExpoConfig = {
   scheme: 'couple-app',
   userInterfaceStyle: 'light',
   icon: './assets/icon.png',
-  // The browser version exists only for the automated tests.
+  // The browser version exists only for the automated tests and the feedback copy.
   platforms: process.env.BUILD_FOR_TESTS ? ['ios', 'android', 'web'] : ['ios', 'android'],
   web: { bundler: 'metro', output: 'single' },
   ios: {
@@ -43,7 +43,8 @@ const config: ExpoConfig = {
     ],
   },
   plugins: ['expo-router'],
-  experiments: { typedRoutes: true },
+  // Only the feedback copy has the browser version under a path.
+  experiments: { typedRoutes: true, ...(process.env.COUPLE_PATH && { baseUrl: process.env.COUPLE_PATH }) },
 }
 
 export default config

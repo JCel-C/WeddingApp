@@ -130,6 +130,11 @@ Built: usual supplies in the admin area, a supply list for each wedding with ord
 - Couples see them in their app under **Your venue**, and guests on the invitation.
 - Tested in `apps/web/e2e/venue-details.spec.ts`, `packages/core/src/venue-details.test.ts` and `supabase/tests/isolation.test.ts`.
 
+## Feedback copy (built 2026-12-29, not yet used online)
+
+- `pnpm feedback:build` and `pnpm feedback:start` open a separate copy to named people. See `docs/FEEDBACK.md`.
+- Tried on this computer: the venue, couple and guest parts, and ways to get in without permission. The real Cloudflare tunnel hasn't been tried yet.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).

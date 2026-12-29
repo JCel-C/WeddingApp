@@ -1,6 +1,8 @@
 node_modules/
 .turbo/
 .next/
+.next-feedback/
+.feedback/
 .expo/
 dist/
 *.tsbuildinfo
