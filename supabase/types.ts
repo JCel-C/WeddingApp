@@ -375,6 +375,46 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"venue_details": {
+                  Row: {
+                    "details": NonNullable<Json>,"published_at": string,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "details": NonNullable<Json>,"published_at"?: string,"venue_id": string
+                  }
+                  Update: {
+                    "details"?: NonNullable<Json>,"published_at"?: string,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venue_details_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: true
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"venue_drafts": {
+                  Row: {
+                    "details": NonNullable<Json>,"venue_id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "details": NonNullable<Json>,"venue_id": string,"version"?: number
+                  }
+                  Update: {
+                    "details"?: NonNullable<Json>,"venue_id"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venue_drafts_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: true
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"venue_members": {
                   Row: {
                     "created_at": string,"role": string,"user_id": string,"venue_id": string
@@ -607,6 +647,9 @@ isOneToOne: false
 "layout_rules":
 { Args: { "p_wedding_id": string }; Returns: Json
                            },
+"publish_venue_details":
+{ Args: { "p_actor_id": string,"p_venue_id": string,"p_version": number }; Returns: undefined
+                           },
 "record_payment":
 { Args: { "p_actor_id": string,"p_cost_id": string,"p_data": Json,"p_venue_id": string,"p_wedding_id": string }; Returns: undefined
                            },
@@ -648,6 +691,9 @@ isOneToOne: false
                            },
 "save_table_type":
 { Args: { "p_actor_id": string,"p_data": Json,"p_id": string,"p_venue_id": string }; Returns: string
+                           },
+"save_venue_draft":
+{ Args: { "p_actor_id": string,"p_data": Json,"p_venue_id": string,"p_version": number }; Returns: number
                            },
 "save_wedding":
 { Args: { "p_actor_id": string,"p_confirmed_guests": number,"p_data": Json,"p_id": string,"p_venue_id": string }; Returns: Json

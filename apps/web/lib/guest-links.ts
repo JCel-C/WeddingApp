@@ -1,7 +1,7 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cache } from 'react'
-import { answersSchema, dateInZone, guestLinkWorks, invitationColumns, replyState, toInvitationCard } from '@repo/core'
+import { answersSchema, dateInZone, guestLinkWorks, invitationColumns, replyState, toInvitationCard, toVenueDetails } from '@repo/core'
 import type { Database } from '@repo/database/types'
 import { setting } from './settings'
 import { adminClient } from './supabase'
@@ -49,14 +49,14 @@ function open(token: string, purpose: 'guest-link' | 'preview') {
   return { id, number: payload.readUInt32BE(16) }
 }
 
-const presentedColumns = `id, couple_names, wedding_date, venues (name, time_zone, venue_branding (*)),
+const presentedColumns = `id, couple_names, wedding_date, venues (name, time_zone, venue_branding (*), venue_details (details)),
   invitation_cards (${invitationColumns})` as const
 
 interface Presented {
   id: string
   couple_names: string
   wedding_date: string
-  venues: { name: string; time_zone: string; venue_branding: Branding | null }
+  venues: { name: string; time_zone: string; venue_branding: Branding | null; venue_details: { details: unknown } | null }
   invitation_cards: unknown
 }
 type Branding = Database['public']['Tables']['venue_branding']['Row']
@@ -74,6 +74,8 @@ function present({ id, couple_names, wedding_date, venues: venue, invitation_car
     today: dateInZone(now, venue.time_zone),
     timeZone: venue.time_zone,
     card: toInvitationCard(card ?? null),
+    /** Only what the venue published. */
+    venue: toVenueDetails(venue.venue_details?.details),
     brand: {
       name: venue.name,
       primaryColour: brand.primary_colour,

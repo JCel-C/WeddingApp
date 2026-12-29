@@ -62,6 +62,7 @@ export default function WeddingLayout() {
           <Stack.Screen name="tables/[id]" options={{ title: 'Seats' }} />
           <Stack.Screen name="final" options={{ title: 'Final numbers' }} />
           <Stack.Screen name="invitation" options={{ title: 'Invitation' }} />
+          <Stack.Screen name="venue" options={{ title: 'Your venue' }} />
           <Stack.Screen name="costs" options={{ title: 'Costs' }} />
           <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
           <Stack.Screen name="import" options={{ title: 'Paste a list' }} />

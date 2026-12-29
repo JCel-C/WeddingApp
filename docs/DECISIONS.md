@@ -226,3 +226,11 @@ The owner chose a supply list for each wedding as the next phase. Suppliers' con
 - The list warns when too few were ordered, but not when there are too many, because suppliers often sell in boxes.
 - Supplies can change after the final numbers are in, unlike the couple's own choices, because that is when most are ordered.
 - Something already ordered can't be removed until it is changed back to "To order".
+
+## 2026-12-29: Venue details
+- The owner approved storing a description, address, contact details, parking, accessibility, places to stay and house rules for each venue. All are optional.
+- The admin saves a draft, checks it and publishes it. The draft has its own table, because couples can read whole rows of what is published.
+- Publishing names the version that was checked, so a change by someone else in between is never published unseen.
+- Guests see the couple's own address first. The venue's address is used when the couple left theirs empty.
+- To take everything down, an admin empties the fields and publishes again.
+- The name, logo, colours, cover photo and welcome text stay under Brand, and still change as soon as they are saved.

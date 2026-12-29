@@ -12,7 +12,7 @@ You need a laptop or tablet, and a printer for the last step.
 2. **Rooms:** steps 2 to 5 are under **Admin**, which only admins can open. Add a room with its measurements, and anything fixed in it, such as a bar or stage.
 3. **Tables:** add the kinds of tables you own, with their size, seats and how many you have.
 4. **Menus:** add a menu with its courses and dishes.
-5. **Brand:** add your logo, colours and font. Couples and guests see these.
+5. **Brand:** add your logo, colours and font. Couples and guests see these. Then fill in **Venue details**, such as your address, parking and house rules, check the preview and choose **Publish**.
 6. **Weddings:** create a wedding, and choose its room, menu and last day to reply. Then invite each partner by email.
 7. Open the wedding at any time to see the live numbers and the room plan.
 8. **Costs:** open a wedding and choose **Add costs** to list what the couple owes. When money reaches you, choose **Record a payment**. The couple sees both in their app.

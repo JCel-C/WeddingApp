@@ -1,3 +1,4 @@
+import { formatMoment } from '@repo/core'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { venuePage } from '../../../../lib/venue-page'
@@ -7,11 +8,12 @@ import { Card } from '../../../ui'
 export default async function AdminPage({ params }: PageProps<'/venue/[slug]/admin'>) {
   const { slug } = await params
   const { client, venue } = await venuePage(slug, 'setup')
-  const [rooms, tables, menus, supplies, members] = await Promise.all([
+  const [rooms, tables, menus, supplies, live, members] = await Promise.all([
     client.from('rooms').select('id, name, max_seated_guests').eq('venue_id', venue.id).order('name').throwOnError(),
     client.from('table_types').select('id, name, seats, quantity_owned').eq('venue_id', venue.id).order('name').throwOnError(),
     client.from('menus').select('id, name').eq('venue_id', venue.id).order('name').throwOnError(),
     client.from('supply_items').select('id', { count: 'exact', head: true }).eq('venue_id', venue.id).throwOnError(),
+    client.from('venue_details').select('published_at').eq('venue_id', venue.id).maybeSingle().throwOnError(),
     client.from('venue_members').select('role').eq('venue_id', venue.id).throwOnError(),
   ])
   const base = `/venue/${slug}`
@@ -24,6 +26,12 @@ export default async function AdminPage({ params }: PageProps<'/venue/[slug]/adm
       <h1 className="text-2xl break-words">Admin</h1>
       <p>Set up what your venue has. Couples plan with these rooms, tables and menus.</p>
       <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Section title="Venue details" add={{ href: `${base}/details`, label: 'Update venue details' }}>
+          <p>Your address, contact details, parking, house rules and more, for couples and guests.</p>
+          <p className="text-sm">
+            {live.data ? `Published on ${formatMoment(live.data.published_at, venue.time_zone)}.` : 'Not published yet.'}
+          </p>
+        </Section>
         <Section title="Rooms" add={{ href: `${base}/rooms/new`, label: 'Add room' }}>
           <Records
             empty="No rooms yet."

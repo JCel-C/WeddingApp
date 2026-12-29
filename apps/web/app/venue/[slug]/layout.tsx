@@ -12,6 +12,7 @@ export default async function VenueLayout({ params, children }: LayoutProps<'/ve
     ...(canManage(role, 'setup')
       ? [
           { href: '/admin', label: 'Overview' },
+          { href: '/details', label: 'Venue details' },
           { href: '/rooms', label: 'Rooms' },
           { href: '/tables', label: 'Tables' },
           { href: '/menus', label: 'Menus' },

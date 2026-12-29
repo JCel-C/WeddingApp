@@ -124,6 +124,12 @@ Built: usual supplies in the admin area, a supply list for each wedding with ord
 - [x] The supply sheet prints on A4. Checked in a browser and as a PDF, not yet on paper.
 - [x] Exporting a wedding includes its supplies, and deleting it removes them. Also in `supabase/tests/delete-wedding.test.ts`.
 
+## Venue details (done 2026-12-29, asked for by the owner)
+
+- Admins write the venue's description, address, contact details, parking, accessibility, places to stay and house rules, check a preview, and publish.
+- Couples see them in their app under **Your venue**, and guests on the invitation.
+- Tested in `apps/web/e2e/venue-details.spec.ts`, `packages/core/src/venue-details.test.ts` and `supabase/tests/isolation.test.ts`.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).

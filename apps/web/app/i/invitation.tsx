@@ -1,10 +1,22 @@
 import { brandTokens } from '@repo/brand'
-import { countdown, formatPlainDate, joinNames, mapLink, twoNames, weekday, type InvitationCard } from '@repo/core'
+import {
+  countdown,
+  formatPlainDate,
+  hasVenueDetails,
+  joinNames,
+  mapLink,
+  twoNames,
+  weddingAddress,
+  weekday,
+  type InvitationCard,
+  type VenueDetails,
+} from '@repo/core'
 import type { CSSProperties, ReactNode } from 'react'
 import { brandStyle } from '../../lib/brand-style'
 import { assetUrl } from '../../lib/images'
 import type { VenueBrand } from '../branded'
 import { Sprig } from './sprig'
+import { VenueAbout } from './venue-about'
 
 interface Props {
   brand: VenueBrand
@@ -13,6 +25,8 @@ interface Props {
   /** The plain date at the venue. */
   today: string
   card: InvitationCard
+  /** What the venue published about itself. */
+  venue: VenueDetails
   /** The first name on each line of the household. */
   guests: string[]
   /** Where the calendar file is, or null in a preview. */
@@ -26,7 +40,8 @@ const label = 'text-sm tracking-[0.18em] uppercase'
 const after = (step: number) => ({ '--step': step }) as CSSProperties
 
 /** The invitation a guest opens, in the venue's colours and font. */
-export function Invitation({ brand, coupleNames, date, today, card, guests, calendar, children }: Props) {
+export function Invitation({ brand, coupleNames, date, today, card, venue, guests, calendar, children }: Props) {
+  const address = weddingAddress(card, venue)
   const names = twoNames(coupleNames)
   const longest = Math.max(...coupleNames.split(/\s+/).map((word) => word.length))
   const size = { fontSize: `min(4.75rem, ${Math.min(17, 125 / longest)}vw)`, '--brand-title-weight': '400' } as CSSProperties
@@ -107,10 +122,10 @@ export function Invitation({ brand, coupleNames, date, today, card, guests, cale
         <div className="appear mx-auto flex max-w-md flex-col items-center gap-10">
           <Detail name="Where">
             <p className="text-2xl break-words">{brand.name}</p>
-            {card.address && (
+            {address && (
               <>
-                <p className="break-words whitespace-pre-line">{card.address}</p>
-                <a className={outlined} href={mapLink(card.address)} target="_blank" rel="noreferrer">
+                <p className="break-words whitespace-pre-line">{address}</p>
+                <a className={outlined} href={mapLink(address)} target="_blank" rel="noreferrer">
                   Open in Maps
                 </a>
               </>
@@ -146,6 +161,15 @@ export function Invitation({ brand, coupleNames, date, today, card, guests, cale
           )}
         </div>
       </section>
+
+      {/* The address is above already, unless the couple wrote another one. */}
+      {hasVenueDetails({ ...venue, address: card.address && venue.address }) && (
+        <section aria-label="The venue" className="bg-surface px-6 py-16">
+          <div className="appear">
+            <VenueAbout name={brand.name} details={venue} address={card.address === venue.address ? '' : card.address && venue.address} />
+          </div>
+        </section>
+      )}
 
       <section id="reply" aria-label="Reply" className="mx-auto flex max-w-md scroll-mt-4 flex-col gap-5 px-5 py-16">
         {children}

@@ -57,6 +57,19 @@ begin
     insert into public.venue_members (venue_id, user_id, role)
       values (v_venue, v_admin, 'admin'), (v_venue, v_staff, 'staff');
 
+    -- The draft is a step ahead of what couples and guests see.
+    insert into public.venue_details (venue_id, details) values (v_venue, jsonb_build_object(
+      'about', 'A quiet estate between oak trees and water, for one wedding at a time.',
+      'address', '1 Example Avenue, Example Valley', 'phone', '021 555 0100',
+      'email', 'hello@' || v.slug || '.example', 'website', 'https://www.' || v.slug || '.example',
+      'parking', 'Park at the main gate. A shuttle runs to the lawn from 14:00.',
+      'accessibility', 'There are no steps from the shuttle to the hall. An accessible toilet is beside the hall.',
+      'stay', 'The Example Inn is 5 minutes away by car.',
+      'rules', 'Only petals as confetti, please. Music ends at midnight.'));
+    insert into public.venue_drafts (venue_id, details)
+      select venue_id, details || '{"rules": "Only petals as confetti, please. Music ends at 23:30."}'
+      from public.venue_details where venue_id = v_venue;
+
     insert into public.rooms (venue_id, name, width_mm, length_mm, max_seated_guests)
       values (v_venue, 'Main hall', 12000, 20000, 160) returning id into v_room;
     insert into public.room_obstacles (venue_id, room_id, label, x_mm, y_mm, width_mm, length_mm)

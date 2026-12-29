@@ -10,11 +10,11 @@ import { Button, Card, ErrorText, Field, Heading, Page, Txt, Waiting } from '../
 
 /** What the couple tells their guests on the invitation. */
 export default function InvitationScreen() {
-  const weddingId = useWedding().wedding.id
-  const loaded = useLoad(useCallback(() => readInvitation(weddingId), [weddingId]))
+  const { id, venueId } = useWedding().wedding
+  const loaded = useLoad(useCallback(() => readInvitation({ id, venueId }), [id, venueId]))
   if (!loaded.data) return <Waiting loaded={loaded} what="your invitation" />
   // The form keeps what it started with, so a refresh never replaces typing.
-  return <InvitationForm start={loaded.data} weddingId={weddingId} />
+  return <InvitationForm start={loaded.data} weddingId={id} />
 }
 
 function InvitationForm({ start, weddingId }: { start: Awaited<ReturnType<typeof readInvitation>>; weddingId: string }) {
@@ -98,7 +98,11 @@ function InvitationForm({ start, weddingId }: { start: Awaited<ReturnType<typeof
         <Field label="Start time" placeholder="15:00" value={words.startTime} onChangeText={write('startTime')} autoCorrect={false} maxLength={10} />
         <Field
           label="Address"
-          hint="Guests can open this in their maps app."
+          hint={
+            start.venueAddress === ''
+              ? 'Guests can open this in their maps app.'
+              : `Leave this empty to use your venue’s address: ${start.venueAddress}`
+          }
           value={words.address}
           onChangeText={write('address')}
           multiline

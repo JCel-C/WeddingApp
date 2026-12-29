@@ -138,6 +138,8 @@ Refine names if needed, but keep the relationships.
 | `invitation_cards` | per wedding: message, start time, address, dress code, programme, note |
 | `wedding_costs` | wedding, description, quantity, price in cents, due date |
 | `wedding_payments` | cost, amount in cents, how and when it was paid, reference; cancelled with a reason, never erased |
+| `venue_details` | what the venue publishes to couples and guests: description, address, contact details, parking, accessibility, places to stay, house rules |
+| `venue_drafts` | the same, before it is published. Only the venue's team can read it |
 | `supply_items` | venue's usual supplies: name, category, quantity rule, spares, supplier name, days to order before |
 | `wedding_supplies` | a wedding's own copy of those, or something only it needs; to order, ordered or arrived, and how many were ordered |
 | `audit_events` | who changed what and when, without dietary details |

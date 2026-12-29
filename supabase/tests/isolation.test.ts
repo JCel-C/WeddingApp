@@ -21,6 +21,7 @@ const database = new pg.Client({ connectionString: setting('DATABASE_URL') })
 const access: Record<string, 'venue' | 'wedding' | 'staff'> = {
   venues: 'venue',
   venue_branding: 'venue',
+  venue_details: 'venue',
   rooms: 'venue',
   room_obstacles: 'venue',
   table_types: 'venue',
@@ -39,6 +40,7 @@ const access: Record<string, 'venue' | 'wedding' | 'staff'> = {
   invitation_cards: 'wedding',
   wedding_costs: 'wedding',
   wedding_payments: 'wedding',
+  venue_drafts: 'staff',
   supply_items: 'staff',
   wedding_supplies: 'staff',
   venue_members: 'staff',

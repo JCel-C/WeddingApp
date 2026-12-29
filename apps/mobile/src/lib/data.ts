@@ -1,5 +1,5 @@
 import { brandTokens } from '@repo/brand'
-import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, invitationColumns, layoutProblems, planColumns, tableTypeColumns, toInvitationCard, toPlan, type Readiness } from '@repo/core'
+import { ageGroupSchema, answersSchema, costColumns, costsOverview, dateInZone, invitationColumns, layoutProblems, planColumns, tableTypeColumns, toInvitationCard, toPlan, toVenueDetails, weddingAddress, type Readiness } from '@repo/core'
 import { callApi, OfflineError, read } from './requests'
 import { databaseUrl, supabase } from './supabase'
 
@@ -189,9 +189,19 @@ export async function readGuests(wedding: Pick<Wedding, 'id' | 'menuId'>) {
 export type HouseholdWithDishes = Awaited<ReturnType<typeof readGuests>>[number]
 
 /** What the couple wrote for their guests, and its version, which is 0 before the first save. */
-export async function readInvitation(weddingId: string) {
-  const [row] = await read(supabase.from('invitation_cards').select(invitationColumns).eq('wedding_id', weddingId))
-  return { version: row?.version ?? 0, card: toInvitationCard(row ?? null) }
+export async function readInvitation({ id, venueId }: Pick<Wedding, 'id' | 'venueId'>) {
+  const [[row], venue] = await Promise.all([
+    read(supabase.from('invitation_cards').select(invitationColumns).eq('wedding_id', id)),
+    readVenueDetails(venueId),
+  ])
+  const card = toInvitationCard(row ?? null)
+  return { version: row?.version ?? 0, card, venueAddress: venue.address, hasAddress: weddingAddress(card, venue) !== '' }
+}
+
+/** What the venue published about itself. */
+export async function readVenueDetails(venueId: string) {
+  const [row] = await read(supabase.from('venue_details').select('details').eq('venue_id', venueId))
+  return toVenueDetails(row?.details)
 }
 
 /** What the couple owes, with every payment the venue recorded. */
