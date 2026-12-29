@@ -1,0 +1,55 @@
+import { costsOverview } from './costs'
+import { daysUntil } from './dates'
+
+/** From this many days before a wedding, missing final numbers need attention. */
+export const finalNumbersDays = 14
+
+interface WeddingRow {
+  id: string
+  coupleNames: string
+  date: string
+  finalised: boolean
+  hasRoom: boolean
+  hasMenu: boolean
+  /** Someone has joined, or has an open invitation. */
+  coupleInvited: boolean
+  costs: Parameters<typeof costsOverview>[0]
+}
+
+export type Attention =
+  | { kind: 'late-costs'; amount: number }
+  | { kind: 'final-numbers'; days: number }
+  | { kind: 'no-couple' }
+  | { kind: 'no-room' }
+  | { kind: 'no-menu' }
+
+/** What a venue needs to know first. `today` is the plain date at the venue. */
+export function venueDashboard(rows: WeddingRow[], today: string) {
+  const weddings = rows
+    .map((row) => {
+      const { owed, late } = costsOverview(row.costs, today)
+      const days = daysUntil(row.date, today)
+      const attention: Attention[] = []
+      if (late > 0) attention.push({ kind: 'late-costs', amount: late })
+      // Once the numbers are in, or the day has passed, there is nothing left to set up.
+      if (days >= 0 && !row.finalised) {
+        if (days <= finalNumbersDays) attention.push({ kind: 'final-numbers', days })
+        if (!row.coupleInvited) attention.push({ kind: 'no-couple' })
+        if (!row.hasRoom) attention.push({ kind: 'no-room' })
+        if (!row.hasMenu) attention.push({ kind: 'no-menu' })
+      }
+      return { id: row.id, coupleNames: row.coupleNames, date: row.date, finalised: row.finalised, days, owed, late, attention }
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.coupleNames.localeCompare(b.coupleNames))
+  const upcoming = weddings.filter((wedding) => wedding.days >= 0)
+  const add = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0)
+  return {
+    upcoming,
+    finalised: upcoming.filter((wedding) => wedding.finalised).length,
+    /** Past weddings count too, because money can still be owed. */
+    owed: add(weddings.map((wedding) => wedding.owed)),
+    late: add(weddings.map((wedding) => wedding.late)),
+    /** The soonest first. */
+    attention: weddings.filter((wedding) => wedding.attention.length > 0),
+  }
+}

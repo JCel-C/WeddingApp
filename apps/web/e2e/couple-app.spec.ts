@@ -113,11 +113,11 @@ test('both partners sign in and see each other’s changes', async ({ page, brow
   const second = await browser.newPage()
   await openApp(page, partner)
   await openApp(second, await makePartner(venue.id, made.wedding))
-  await button(second, 'Guests (1)').click()
+  await button(second, /^Guests \(1\)\. /).click()
   await expect(button(second, /^Test family/)).toBeVisible()
 
   // The first partner adds a household.
-  await button(page, 'Guests (1)').click()
+  await button(page, /^Guests \(1\)\. /).click()
   await button(page, 'Add a household').click()
   await page.getByLabel('Guest 1', { exact: true }).fill('Ada Moyo')
   await page.getByRole('radiogroup', { name: 'Guest 1 reply' }).getByRole('radio', { name: 'Not coming' }).click()
@@ -131,8 +131,8 @@ test('both partners sign in and see each other’s changes', async ({ page, brow
 
   // The second partner sees it on returning to the list, and changes it.
   await second.goBack()
-  await expect(button(second, 'Guests (3)')).toBeVisible()
-  await button(second, 'Guests (3)').click()
+  await expect(button(second, /^Guests \(3\)\. /)).toBeVisible()
+  await button(second, /^Guests \(3\)\. /).click()
   await button(second, /^Ada Moyo/).click()
   await second.getByRole('radiogroup', { name: 'Guest 2 reply' }).getByRole('radio', { name: 'Coming', exact: true }).click()
 
@@ -163,7 +163,7 @@ test('both partners sign in and see each other’s changes', async ({ page, brow
 
 test('150 guests are added from a pasted list, scrolled and searched', async ({ page }) => {
   await openApp(page, partner)
-  await button(page, 'Guests (1)').click()
+  await button(page, /^Guests \(1\)\. /).click()
   await button(page, 'Paste a list').click()
   await button(page, 'Check the list').click()
   await expect(page.getByText('Add at least one guest.')).toBeVisible()
@@ -200,7 +200,10 @@ test('150 guests are added from a pasted list, scrolled and searched', async ({ 
 
 test('home shows the replies and what still needs doing', async ({ page }) => {
   await openApp(page, partner)
-  await expect(page.getByLabel('Coming: 1', { exact: true })).toBeVisible()
+  await expect(button(page, 'Guests (1). 1 coming. 0 no reply, 0 not coming.')).toBeVisible()
+  await expect(button(page, 'Dishes. 1 of 1. have chosen.')).toBeVisible()
+  await expect(button(page, 'Costs. None yet.')).toBeVisible()
+  await expect(page.getByText(/^4 May 2030 · In \d+ days$/)).toBeVisible()
   await expect(page.getByText('Your venue hasn’t chosen your room yet.')).toBeVisible()
   const { round } = await makeRoom(venue.id, made.wedding)
   await page.reload()
@@ -230,7 +233,7 @@ test('home shows the replies and what still needs doing', async ({ page }) => {
 test('withdrawing a dish that guests chose warns first', async ({ page }) => {
   const choices = () => admin.from('guest_meal_choices').select('item_id').eq('guest_id', made.guest).throwOnError()
   await openApp(page, partner)
-  await button(page, 'Dishes').click()
+  await button(page, /^Dishes\. /).click()
   const beef = page.getByRole('switch', { name: 'Offer Beef' })
   await expect(beef).toBeChecked()
   await beef.click()
@@ -277,15 +280,15 @@ async function controlDatabase(page: Page) {
 /** Each screen, the buttons that lead to it, and the data it needs. */
 const screens = [
   { name: 'home', what: 'your wedding', table: /wedding_members/, taps: [] },
-  { name: 'dishes', what: 'your menu', table: /menu_courses/, taps: ['Dishes'] },
-  { name: 'guests', what: 'your guests', table: /households/, taps: ['Guests (1)'] },
-  { name: 'household', what: 'this household', table: /households/, taps: ['Guests (1)', /^Test family/] },
-  { name: 'import', what: 'your guests', table: /households/, taps: ['Guests (1)', 'Paste a list'] },
-  { name: 'room plan', what: 'your room plan', table: /^weddings$/, taps: ['Room plan'] },
-  { name: 'arrange tables', what: 'your room plan', table: /^weddings$/, taps: ['Room plan', 'Arrange tables'] },
-  { name: 'table', what: 'this table', table: /^weddings$/, taps: ['Room plan', 'List', /^Table 1:/] },
-  { name: 'costs', what: 'your costs', table: /^wedding_costs$/, taps: ['Costs'] },
-  { name: 'final numbers', what: 'your final numbers', table: /^final$/, taps: ['Final numbers'] },
+  { name: 'dishes', what: 'your menu', table: /menu_courses/, taps: [/^Dishes\. /] },
+  { name: 'guests', what: 'your guests', table: /households/, taps: [/^Guests \(1\)\. /] },
+  { name: 'household', what: 'this household', table: /households/, taps: [/^Guests \(1\)\. /, /^Test family/] },
+  { name: 'import', what: 'your guests', table: /households/, taps: [/^Guests \(1\)\. /, 'Paste a list'] },
+  { name: 'room plan', what: 'your room plan', table: /^weddings$/, taps: [/^Room plan\. /] },
+  { name: 'arrange tables', what: 'your room plan', table: /^weddings$/, taps: [/^Room plan\. /, 'Arrange tables'] },
+  { name: 'table', what: 'this table', table: /^weddings$/, taps: [/^Room plan\. /, 'List', /^Table 1:/] },
+  { name: 'costs', what: 'your costs', table: /^wedding_costs$/, taps: [/^Costs\. /] },
+  { name: 'final numbers', what: 'your final numbers', table: /^final$/, taps: [/^Final numbers\. /] },
 ]
 for (const { name, what, table, taps } of screens) {
   test(`the ${name} screen shows loading, error and no-connection states`, async ({ page }) => {
@@ -336,7 +339,7 @@ test('a failed refresh keeps what was loaded, and empty screens say what to do',
   const database = await controlDatabase(page)
   await openApp(page, partner)
   // A refresh that fails keeps what was loaded, and says so.
-  await button(page, 'Guests (1)').click()
+  await button(page, /^Guests \(1\)\. /).click()
   await expect(button(page, /^Test family/)).toBeVisible()
   database.mode = 'offline'
   await button(page, 'Add a household').click()
@@ -353,19 +356,19 @@ test('a failed refresh keeps what was loaded, and empty screens say what to do',
   await page.goto(app)
   await expect(page.getByText('No guests yet.')).toBeVisible()
   await expect(page.getByText('Your venue hasn’t set your menu yet.')).toBeVisible()
-  await button(page, 'Room plan').click()
+  await button(page, /^Room plan\. /).click()
   await expect(page.getByRole('heading', { name: 'No room yet' })).toBeVisible()
   await page.goBack()
-  await button(page, 'Dishes').click()
+  await button(page, /^Dishes\. /).click()
   await expect(page.getByRole('heading', { name: 'No menu yet' })).toBeVisible()
   await page.goBack()
-  await button(page, 'Guests (0)').click()
+  await button(page, /^Guests \(0\)\. /).click()
   await expect(page.getByText('No guests yet. Paste a list')).toBeVisible()
 })
 
 test('saving without a connection keeps what was typed', async ({ page }) => {
   await openApp(page, partner)
-  await button(page, 'Guests (1)').click()
+  await button(page, /^Guests \(1\)\. /).click()
   await button(page, 'Add a household').click()
   await page.getByLabel('Guest 1', { exact: true }).fill('Ada Moyo')
   await page.route(/:3101\/api\//, (route) => route.abort('internetdisconnected'))
@@ -401,7 +404,7 @@ test('a couple shares a link, sees the reply arrive, and cancels the link', asyn
   }
 
   await openApp(page, partner)
-  await button(page, 'Guests (1)').click()
+  await button(page, /^Guests \(1\)\. /).click()
   await button(page, /^Test family/).click()
   await expect(page.getByText('No reply through the link yet.')).toBeVisible()
   const message = await share(1)
@@ -436,7 +439,7 @@ test('a couple shares a link, sees the reply arrive, and cancels the link', asyn
 test('the couple can still edit answers after the last day to reply', async ({ page }) => {
   await admin.from('weddings').update({ rsvp_deadline: '2026-01-01T00:00:00Z' }).eq('id', made.wedding).throwOnError()
   await openApp(page, partner)
-  await button(page, 'Guests (1)').click()
+  await button(page, /^Guests \(1\)\. /).click()
   await button(page, /^Test family/).click()
   await expect(page.getByRole('radio', { name: 'Beef' })).toBeChecked()
   await page.getByRole('radio', { name: 'Risotto' }).click()

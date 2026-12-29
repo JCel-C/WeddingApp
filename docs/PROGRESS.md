@@ -101,6 +101,11 @@ Built: in the console, a costs page for each wedding, with due dates, recorded p
 - [x] Exporting a wedding includes its costs and payments, and deleting it removes them. Also in `supabase/tests/delete-wedding.test.ts`.
 - [x] A wedding with recorded payments can't be deleted until its data has been downloaded.
 
+## Dashboards (done 2026-12-29, asked for by the owner)
+
+- The venue lands on totals, what needs attention and its next weddings. Tested in `packages/core/src/dashboard.test.ts` and `apps/web/e2e/dashboard.spec.ts`.
+- The couple's home shows a countdown, and a tile for each part of the wedding. Tested in `apps/web/e2e/couple-app.spec.ts`.
+
 ## Next
 
 Phase 7, stage 2: go online with invented data. It needs the owner's approval, accounts and decisions listed in [RELEASE.md](RELEASE.md).

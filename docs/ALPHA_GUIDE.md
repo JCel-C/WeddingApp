@@ -8,7 +8,7 @@ Addresses in [square brackets] are filled in when the test starts.
 
 You need a laptop or tablet, and a printer for the last step.
 
-1. Open the invitation in your email and choose a password. After that, sign in at [web address].
+1. Open the invitation in your email and choose a password. After that, sign in at [web address]. You land on the dashboard, which shows what needs attention, your next weddings and what is owed to you.
 2. **Rooms:** add a room with its measurements, and anything fixed in it, such as a bar or stage.
 3. **Tables:** add the kinds of tables you own, with their size, seats and how many you have.
 4. **Menus:** add a menu with its courses and dishes.

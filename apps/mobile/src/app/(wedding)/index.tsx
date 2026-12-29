@@ -1,4 +1,13 @@
-import { formatPlainDate, formatRand, joinNames, weddingProgress, type ToDo } from '@repo/core'
+import {
+  countdown,
+  dateInZone,
+  formatPlainDate,
+  formatRand,
+  joinNames,
+  weddingProgress,
+  type CostsOverview,
+  type ToDo,
+} from '@repo/core'
 import { useRouter, type Href } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
@@ -7,7 +16,7 @@ import { readCosts, readProgress } from '../../lib/data'
 import { supabase } from '../../lib/supabase'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
-import { Button, Card, Heading, Page, StaleNotice, Txt, Waiting } from '../../ui'
+import { Button, Card, Heading, Page, StaleNotice, Tile, Txt, Waiting } from '../../ui'
 
 const people = (count: number) => (count === 1 ? '1 guest' : `${count} guests`)
 
@@ -53,7 +62,7 @@ export default function HomeScreen() {
         readCosts({ id, timeZone }),
         refreshWedding(),
       ])
-      return { progress, nextCost: costs.next }
+      return { progress, costs }
     }, [id, menuId, venueId, timeZone, refreshWedding]),
     { live: true },
   )
@@ -61,8 +70,9 @@ export default function HomeScreen() {
   const [pulling, setPulling] = useState(false)
 
   if (!loaded.data) return <Waiting loaded={loaded} what="your wedding" />
-  const { replies, total, toDo } = weddingProgress(loaded.data.progress)
-  const { nextCost } = loaded.data
+  const { progress, costs } = loaded.data
+  const { replies, total, mealsMissing, toDo } = weddingProgress(progress)
+  const nextCost = costs.next
 
   async function pull() {
     setPulling(true)
@@ -79,7 +89,9 @@ export default function HomeScreen() {
         <Txt tone="mutedText">{wedding.venueName}</Txt>
       )}
       <Heading large>{wedding.coupleNames}</Heading>
-      <Txt>{formatPlainDate(wedding.date)}</Txt>
+      <Txt>
+        {formatPlainDate(wedding.date)} · {countdown(wedding.date, dateInZone(new Date(), timeZone))}
+      </Txt>
       {wedding.welcomeText !== '' && <Txt>{wedding.welcomeText}</Txt>}
       <StaleNotice loaded={loaded} />
       {wedding.finalised && (
@@ -89,18 +101,27 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      <Card>
-        <Heading>Replies so far</Heading>
-        {total === 0 ? (
-          <Txt>No guests yet.</Txt>
-        ) : (
-          <View style={styles.counts}>
-            <Count label="Coming" value={replies.attending} />
-            <Count label="Not coming" value={replies.declined} />
-            <Count label="No reply" value={replies.pending} />
-          </View>
-        )}
-      </Card>
+      <View style={styles.tiles}>
+        <Tile
+          title={`Guests (${total})`}
+          value={total === 0 ? 'No guests yet.' : `${replies.attending} coming`}
+          detail={total === 0 ? undefined : `${replies.pending} no reply, ${replies.declined} not coming`}
+          part={total === 0 ? undefined : (total - replies.pending) / total}
+          onPress={() => router.push('/guests')}
+        />
+        <Tile title="Room plan" {...seating(progress.plan, replies.attending)} onPress={() => router.push('/plan')} />
+        <Tile
+          title="Dishes"
+          {...meals(progress.courses.length > 0, replies.attending, mealsMissing)}
+          onPress={() => router.push('/dishes')}
+        />
+        <Tile title="Costs" {...money(costs)} onPress={() => router.push('/costs')} />
+        <Tile
+          title="Final numbers"
+          value={wedding.finalised ? 'Sent to your venue' : 'Not sent yet'}
+          onPress={() => router.push('/final')}
+        />
+      </View>
 
       {!wedding.finalised && (
         <Card>
@@ -135,32 +156,47 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      <Button label={`Guests (${total})`} onPress={() => router.push('/guests')} quiet />
-      <Button label="Room plan" onPress={() => router.push('/plan')} quiet />
-      <Button label="Dishes" onPress={() => router.push('/dishes')} quiet />
-      <Button label="Costs" onPress={() => router.push('/costs')} quiet />
-      <Button label="Final numbers" onPress={() => router.push('/final')} quiet />
       <AboutButtons privacy="/privacy" />
       <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />
     </Page>
   )
 }
 
-function Count({ label, value }: { label: string; value: number }) {
-  return (
-    <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.count}>
-      <Txt bold size={26} tone="primaryText">
-        {value}
-      </Txt>
-      <Txt size={14}>{label}</Txt>
-    </View>
-  )
+/** Shown on a tile. */
+interface Standing {
+  value: string
+  detail?: string
+  part?: number
+  alarm?: boolean
+}
+
+function seating({ hasRoom, tables, seated }: { hasRoom: boolean; tables: number; seated: number }, coming: number): Standing {
+  if (!hasRoom) return { value: 'No room yet' }
+  if (tables === 0) return { value: 'No tables yet' }
+  if (coming === 0) return { value: tables === 1 ? '1 table' : `${tables} tables` }
+  return { value: `${seated} of ${coming}`, detail: 'have a seat', part: Math.min(seated / coming, 1) }
+}
+
+function meals(hasMenu: boolean, coming: number, missing: number): Standing {
+  if (!hasMenu) return { value: 'No menu yet' }
+  if (coming === 0) return { value: 'No choices yet' }
+  return { value: `${coming - missing} of ${coming}`, detail: 'have chosen', part: (coming - missing) / coming }
+}
+
+function money({ costs, total, paid, owed, late }: CostsOverview): Standing {
+  if (costs.length === 0) return { value: 'None yet' }
+  if (owed === 0) return { value: 'Paid in full', part: 1 }
+  return {
+    value: formatRand(owed),
+    detail: late > 0 ? `owed, ${formatRand(late)} late` : 'still owed',
+    part: paid / total,
+    alarm: late > 0,
+  }
 }
 
 const styles = StyleSheet.create({
   cover: { width: '100%', height: 180, borderRadius: 12 },
   logo: { width: 200, height: 80 },
-  counts: { flexDirection: 'row', gap: 8 },
-  count: { flex: 1, gap: 2 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   toDo: { gap: 8 },
 })

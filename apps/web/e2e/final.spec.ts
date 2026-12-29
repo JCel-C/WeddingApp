@@ -49,7 +49,7 @@ async function openApp(page: Page) {
 /** Signs in to the console, and waits until that has finished. */
 async function openConsole(page: Page, email: string) {
   await signIn(page, email)
-  await expect(page.getByRole('heading', { name: 'Weddings' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
 }
 const weddingPage = () => `${venue.home}/weddings/${made.wedding}`
 
@@ -136,10 +136,10 @@ test('the vegetarian test', async ({ page, browser, request }) => {
   // The couple's guest list, their seating plan and the venue's page, all open. Nobody touches them.
   const [list, seats, guest] = await Promise.all([1, 2, 3].map(() => browser.newPage())) as [Page, Page, Page]
   await openApp(list)
-  await button(list, 'Guests (1)').click()
+  await button(list, /^Guests \(1\)\. /).click()
   await expect(button(list, 'Test family. Test guest, Coming, Beef')).toBeVisible()
   await openApp(seats)
-  await button(seats, 'Room plan').click()
+  await button(seats, /^Room plan\. /).click()
   await seats.getByRole('tab', { name: 'List' }).click()
   await button(seats, /^Table 1:/).click()
   await seats.getByRole('tab', { name: 'At this table (1)' }).click()
@@ -180,7 +180,7 @@ test('the couple sees what is missing, fixes it, and submits; the venue reopens 
   await page.setViewportSize({ width: 360, height: 640 })
   await admin.from('guest_meal_choices').delete().eq('guest_id', made.guest).throwOnError()
   await openApp(page)
-  await button(page, 'Final numbers').click()
+  await button(page, /^Final numbers\. /).click()
   await expect(page.getByRole('heading', { name: 'Missing a meal choice' })).toBeVisible()
   await expect(page.getByText('Test guest (Test family): Main')).toBeVisible()
   await expect(button(page, 'Submit final numbers')).toHaveCount(0)
@@ -205,7 +205,7 @@ test('the couple sees what is missing, fixes it, and submits; the venue reopens 
   const ordinary = await playwright.chromium.launch({ args: [] })
   const office = await (await ordinary.newContext({ baseURL })).newPage()
   await openConsole(office, venue.staff)
-  await office.goto(venue.home)
+  await office.goto(`${venue.home}/weddings`)
   await expect(office.getByText('Final numbers are in')).toBeVisible()
   await office.goto(weddingPage())
   await expect(office.getByText(`by ${partner}`)).toBeVisible()

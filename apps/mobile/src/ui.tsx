@@ -76,6 +76,56 @@ export function Card({ children }: { children: ReactNode }) {
   return <View style={[styles.card, { backgroundColor: useTheme().surface }]}>{children}</View>
 }
 
+/** Opens a screen, and says how things stand there. */
+export function Tile({
+  title,
+  value,
+  detail,
+  part,
+  alarm = false,
+  onPress,
+}: {
+  title: string
+  value: string
+  detail?: string
+  /** How much is done, from 0 to 1. */
+  part?: number
+  /** Marks the detail as something that went wrong. */
+  alarm?: boolean
+  onPress: () => void
+}) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${[title, value, detail].filter(Boolean).join('. ')}.`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.tile,
+        { backgroundColor: theme.surface, borderColor: theme.mutedText },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Txt size={14} bold>
+        {title}
+      </Txt>
+      <Txt size={18} bold tone="primaryText">
+        {value}
+      </Txt>
+      {part !== undefined && (
+        <View style={[styles.track, { borderColor: theme.mutedText }]}>
+          <View style={[styles.done, { backgroundColor: theme.primaryText, width: `${part * 100}%` }]} />
+        </View>
+      )}
+      {detail && (
+        <Txt size={14} tone={alarm ? 'error' : 'mutedText'}>
+          {detail}
+        </Txt>
+      )}
+    </Pressable>
+  )
+}
+
 export function Button({
   label,
   onPress,
@@ -334,6 +384,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
   },
+  // Two beside each other, and a last one alone fills the row.
+  tile: { flexGrow: 1, flexBasis: '45%', minHeight: 96, gap: 6, padding: 14, borderWidth: 1, borderRadius: 12 },
+  track: { height: 8, borderWidth: 1, borderRadius: 4, overflow: 'hidden' },
+  done: { height: 6 },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.6 },
   field: { gap: 4 },

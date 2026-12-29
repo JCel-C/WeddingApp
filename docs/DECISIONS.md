@@ -195,3 +195,9 @@ The owner has no iPhone to test with, so the alpha starts on Android and the web
 - Deleting a wedding with recorded payments needs a download taken after the last change to them, because a venue may have to keep records of money.
 - Amounts that could mean two things, such as "1.500", are refused instead of guessed.
 - The app shows costs, not tax invoices, and has no VAT.
+
+## 2026-12-29: Dashboards
+- The venue lands on a dashboard, and the list of weddings moved to `/weddings`. The couple's home became a dashboard instead of getting another screen.
+- Missing final numbers need attention from 14 days before the wedding.
+- Money that is owed for past weddings still counts. Missing rooms, menus and invitations don't, once the day has passed or the numbers are in.
+- There are totals and progress bars, but no charts: a venue has too few weddings for a trend to mean much.

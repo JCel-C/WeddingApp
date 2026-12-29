@@ -34,7 +34,7 @@ const counted = async () =>
 test('the venue adds a cost and a part payment, and the couple sees both on their phone', async ({ page, browser, request }) => {
   const partner = await makePartner(venue.id, made.wedding)
   await signIn(page, venue.admin)
-  await expect(page.getByRole('heading', { name: 'Weddings' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await page.goto(`${venue.home}/weddings/${made.wedding}`)
   await expect(page.getByText('No costs yet.')).toBeVisible()
   await page.getByRole('link', { name: 'Add costs' }).click()
@@ -79,7 +79,7 @@ test('the venue adds a cost and a part payment, and the couple sees both on thei
   await phone.getByRole('button', { name: 'Sign in' }).click()
   await expect(phone.getByRole('heading', { name: 'Next to pay' })).toBeVisible()
   await expect(phone.getByText('R16 020.00, was due')).toBeVisible()
-  await phone.getByRole('button', { name: 'Costs', exact: true }).click()
+  await phone.getByRole('button', { name: /^Costs\. / }).click()
   await expect(phone.getByLabel('Total: R26 020.00')).toBeVisible()
   await expect(phone.getByLabel('Paid: R10 000.00')).toBeVisible()
   await expect(phone.getByLabel('Still owed: R16 020.00')).toBeVisible()

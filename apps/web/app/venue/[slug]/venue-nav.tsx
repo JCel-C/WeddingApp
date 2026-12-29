@@ -5,8 +5,7 @@ import { usePathname } from 'next/navigation'
 
 export function VenueNav({ links, home }: { links: { href: string; label: string }[]; home: string }) {
   const path = usePathname()
-  const isCurrent = (href: string) =>
-    href === home ? path === home || path.startsWith(`${home}/weddings`) : path.startsWith(href)
+  const isCurrent = (href: string) => (href === home ? path === home : path.startsWith(href))
 
   return (
     <nav aria-label="Venue" className="flex flex-wrap gap-1">

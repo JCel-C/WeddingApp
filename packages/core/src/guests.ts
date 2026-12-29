@@ -134,5 +134,5 @@ export function weddingProgress({ courses, offeredItemIds, guests, plan }: Progr
   // Only guests who are coming can have a seat.
   const unseated = replies.attending - plan.seated
   if (plan.tables > 0 && unseated > 0) toDo.push({ kind: 'seats-missing', guests: unseated })
-  return { replies, total: guests.length, toDo }
+  return { replies, total: guests.length, mealsMissing, toDo }
 }

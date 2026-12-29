@@ -28,7 +28,7 @@ async function openPlan(page: Page, email = partner) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill(seededPassword)
   await button(page, 'Sign in').click()
-  await button(page, 'Room plan').click()
+  await button(page, /^Room plan\. /).click()
   await expect(button(page, 'Arrange tables')).toBeVisible()
 }
 async function openEditor(page: Page) {
@@ -184,7 +184,7 @@ test('tapping a table seats guests, and the venue sees the same plan', async ({ 
   await expect(desk.getByText('Long, 0 of 8 seats taken')).toBeVisible()
 
   // Both drawings are to scale: the same share of the room, in the same place.
-  await button(page, 'Room plan').click()
+  await button(page, /^Room plan\. /).click()
   await expect(drawn(page, 'plan-room')).toBeVisible()
   // The browser's own measurement, because Playwright's is wrong for a turned SVG shape.
   const measure = (view: Page, id: string) =>
@@ -301,7 +301,7 @@ test('problems and warnings are shown to everyone they concern', async ({ page, 
   // Once the numbers are final, the plan can only be read.
   await admin.from('weddings').update({ status: 'finalised' }).eq('id', made.wedding).throwOnError()
   await page.goto('http://localhost:3102')
-  await button(page, 'Room plan').click()
+  await button(page, /^Room plan\. /).click()
   await expect(page.getByText('Tap a table to see who sits there.')).toBeVisible()
   await expect(button(page, 'Arrange tables')).toHaveCount(0)
   await tab(page, 'List').click()

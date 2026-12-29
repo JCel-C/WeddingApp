@@ -172,7 +172,7 @@ test('the makers’ look is on the app’s own pages, and never on a venue’s',
   await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCSS('background-color', navy)
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /Nunito Sans/)
   await signIn(page, venue.admin)
-  await expect(page.getByRole('link', { name: 'Weddings' })).toHaveCSS('background-color', navy)
+  await expect(page.getByRole('link', { name: 'Dashboard' })).toHaveCSS('background-color', navy)
   await expect(page.getByText('By Nodes & Notions')).toBeVisible()
 
   // This venue has only just picked its colours, and has no logo or font.

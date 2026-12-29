@@ -20,7 +20,7 @@ const readVenue = cache(async (slug: string) => {
   return { client, user: data.user, role: venueRoleSchema.parse(member.role), venue: member.venues }
 })
 
-/** Every console page starts here. People without access to an area go to the weddings. */
+/** Every console page starts here. People without access to an area go to the dashboard. */
 export async function venuePage(slug: string, area: VenueArea = 'weddings') {
   const page = await readVenue(slug)
   if (!canManage(page.role, area)) redirect(`/venue/${slug}`)

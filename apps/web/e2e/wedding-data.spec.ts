@@ -24,7 +24,7 @@ test('an admin downloads a wedding’s data, then deletes it for good', async ({
   const link = await guestLink(request, made.wedding, partner)
   const partnerId = (await accountOf(partner))!.id
   await signIn(page, venue.admin)
-  await expect(page.getByRole('heading', { name: 'Weddings' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await page.goto(`${venue.home}/weddings/${made.wedding}`)
 
   const [download] = await Promise.all([
@@ -66,7 +66,7 @@ test('a sign-in that is used elsewhere survives, and staff see neither choice', 
   await admin.from('wedding_members').insert({ venue_id: venue.id, wedding_id: other.wedding, user_id: user.id }).throwOnError()
 
   await signIn(page, venue.staff)
-  await expect(page.getByRole('heading', { name: 'Weddings' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await page.goto(`${venue.home}/weddings/${made.wedding}`)
   await expect(page.getByRole('heading', { name: 'Live numbers' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Wedding data' })).toHaveCount(0)

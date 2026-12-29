@@ -8,7 +8,8 @@ export default async function VenueLayout({ params, children }: LayoutProps<'/ve
   const { slug } = await params
   const { venue, role, user } = await venuePage(slug)
   const links = [
-    { href: '', label: 'Weddings' },
+    { href: '', label: 'Dashboard' },
+    { href: '/weddings', label: 'Weddings' },
     { href: '/rooms', label: 'Rooms' },
     { href: '/tables', label: 'Tables' },
     { href: '/menus', label: 'Menus' },

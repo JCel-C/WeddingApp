@@ -26,3 +26,17 @@ export function formatMoment(moment: string | Date, timeZone: string): string {
     hourCycle: 'h23',
   })
 }
+
+/** Whole days from one plain date to another. Below 0 when the date has passed. */
+export function daysUntil(date: string, today: string): number {
+  return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000)
+}
+
+/** How far away a plain date is, such as "In 12 days". */
+export function countdown(date: string, today: string): string {
+  const days = daysUntil(date, today)
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  if (days === -1) return 'Yesterday'
+  return days > 0 ? `In ${days} days` : `${-days} days ago`
+}
