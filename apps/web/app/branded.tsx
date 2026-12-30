@@ -8,6 +8,9 @@ export interface VenueBrand extends BrandColours {
   welcomeText: string
   logoPath: string | null
   coverPath: string | null
+  /** Only the invitation shows these two. */
+  ceremonyPath: string | null
+  receptionPath: string | null
 }
 
 /**

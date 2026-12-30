@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { calendarFile, dayParts, invitationCardSchema, mapLink, parseTime, programmeFor, toInvitationCard, twoNames } from './invitation'
+import { calendarFile, dayParts, initials, invitationCardSchema, mapLink, parseTime, photosFor, programmeFor, toInvitationCard, twoNames } from './invitation'
 
 test('times are read as people type them, and unclear ones are refused', () => {
   const read = { '15:00': '15:00', '9:30': '09:30', '15h00': '15:00', '15h': '15:00', '3pm': '15:00', '3.30 PM': '15:30', '12am': '00:00', '12 pm': '12:00', ' 00:15 ': '00:15' }
@@ -71,4 +71,21 @@ test('guests see only their part of the programme, and older lines are for every
   expect(titles('both')).toEqual(['Vows', 'Photos', 'Dinner'])
   expect(titles('ceremony')).toEqual(['Vows', 'Photos'])
   expect(titles('reception')).toEqual(['Photos', 'Dinner'])
+})
+
+test.each([
+  ['Zola & Kim', 'Z & K'],
+  ['zola and élise', 'Z & É'],
+  ['The Mokoenas', 'T'],
+  ['', ''],
+])('the initials of %j are %j', (names, letters) => {
+  expect(initials(names)).toBe(letters)
+})
+
+test('a part shows only its own photos, and none when it isn’t at the venue', () => {
+  const part = { time: null, address: '', atVenue: true }
+  expect(photosFor({ ...part, kind: 'wedding' })).toEqual(['ceremony', 'reception'])
+  expect(photosFor({ ...part, kind: 'ceremony' })).toEqual(['ceremony'])
+  expect(photosFor({ ...part, kind: 'reception' })).toEqual(['reception'])
+  expect(photosFor({ ...part, kind: 'ceremony', atVenue: false })).toEqual([])
 })

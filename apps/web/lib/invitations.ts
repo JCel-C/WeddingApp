@@ -4,6 +4,7 @@ import { invitationLifetimeDays, invitationTokenSchema, isInvitationUsable, prod
 import { sendEmail } from './email'
 import { setting } from './settings'
 import { adminClient } from './supabase'
+import { toVenueBrand } from './venue-brand'
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 
@@ -73,15 +74,7 @@ export async function findInvitation(token: string) {
   return {
     kind: data.kind as 'venue' | 'couple',
     email: data.email,
-    brand: {
-      name: data.venues.name,
-      primaryColour: brand.primary_colour,
-      accentColour: brand.accent_colour,
-      font: brand.font,
-      welcomeText: brand.welcome_text,
-      logoPath: brand.logo_path,
-      coverPath: brand.cover_photo_path,
-    },
+    brand: toVenueBrand(data.venues.name, brand),
   }
 }
 

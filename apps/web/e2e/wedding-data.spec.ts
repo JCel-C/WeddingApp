@@ -85,6 +85,7 @@ test('everyone can read the privacy notice and send feedback', async ({ page, re
   const feedback = page.getByRole('link', { name: 'Send feedback' })
   await expect(feedback).toHaveAttribute('href', /^mailto:feedback@/)
   expect(await feedback.getAttribute('href')).not.toContain(link.path.split('/').pop()!)
+  await page.getByRole('link', { name: 'Open invitation' }).click()
   await page.getByRole('link', { name: 'Privacy' }).click()
   await expect(page.getByRole('heading', { name: 'Privacy notice', level: 1 })).toBeVisible()
   await expect(page.getByText('This is a draft for testing.')).toBeVisible()
@@ -92,6 +93,9 @@ test('everyone can read the privacy notice and send feedback', async ({ page, re
   await expect(page.getByText('Test Venue', { exact: true })).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await page.getByRole('link', { name: 'Back to the invitation' }).click()
+  // Its doors stay open for someone who was already inside.
+  await expect(page.getByRole('link', { name: 'Open invitation' })).toBeHidden()
+  await expect(page.locator('#invitation')).toHaveJSProperty('inert', false)
   await expect(page.getByRole('button', { name: 'Send reply' })).toBeVisible()
 
   // The notice says that guests get no cookies.

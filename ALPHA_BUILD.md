@@ -119,7 +119,7 @@ Refine names if needed, but keep the relationships.
 | Table | Key contents |
 |---|---|
 | `venues` | name, slug, time zone |
-| `venue_branding` | logo, cover photo, primary and accent colours, font (from a fixed list), welcome text |
+| `venue_branding` | logo, cover photo, ceremony and reception photos, primary and accent colours, font (from a fixed list), welcome text |
 | `venue_members` | user, venue, role: `admin` or `staff` |
 | `rooms` | name, width and length in mm, maximum seated guests |
 | `room_obstacles` | room, label (door, pillar, bar), position, size |

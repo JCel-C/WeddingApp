@@ -357,14 +357,14 @@ isOneToOne: false
                   ]
                 },"venue_branding": {
                   Row: {
-                    "accent_colour": string,"cover_photo_path": string | null,"font": string,"logo_path": string | null,"primary_colour": string,"venue_id": string,"welcome_text": string
+                    "accent_colour": string,"ceremony_photo_path": string | null,"cover_photo_path": string | null,"font": string,"logo_path": string | null,"primary_colour": string,"reception_photo_path": string | null,"venue_id": string,"welcome_text": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_colour"?: string,"cover_photo_path"?: string | null,"font"?: string,"logo_path"?: string | null,"primary_colour"?: string,"venue_id": string,"welcome_text"?: string
+                    "accent_colour"?: string,"ceremony_photo_path"?: string | null,"cover_photo_path"?: string | null,"font"?: string,"logo_path"?: string | null,"primary_colour"?: string,"reception_photo_path"?: string | null,"venue_id": string,"welcome_text"?: string
                   }
                   Update: {
-                    "accent_colour"?: string,"cover_photo_path"?: string | null,"font"?: string,"logo_path"?: string | null,"primary_colour"?: string,"venue_id"?: string,"welcome_text"?: string
+                    "accent_colour"?: string,"ceremony_photo_path"?: string | null,"cover_photo_path"?: string | null,"font"?: string,"logo_path"?: string | null,"primary_colour"?: string,"reception_photo_path"?: string | null,"venue_id"?: string,"welcome_text"?: string
                   }
                   Relationships: [
                     {

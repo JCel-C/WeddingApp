@@ -1,4 +1,5 @@
 import { mapLink, venueContacts, venueParts, type VenueDetails } from '@repo/core'
+import { Picture } from './pictures'
 
 const link = 'py-2 break-words underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text'
 
@@ -6,7 +7,7 @@ const link = 'py-2 break-words underline focus-visible:outline-2 focus-visible:o
 export function VenueAbout({ name, details, address }: { name: string; details: VenueDetails; address: string }) {
   const contacts = venueContacts(details)
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-8">
+    <div className="invitation mx-auto flex max-w-md flex-col gap-8">
       <h2 className="text-center text-3xl break-words text-primary-text">{name}</h2>
       {details.about && <p className="text-center leading-relaxed break-words whitespace-pre-line">{details.about}</p>}
       {(address || contacts.length > 0) && (
@@ -34,10 +35,13 @@ export function VenueAbout({ name, details, address }: { name: string; details: 
       )}
       {venueParts(details).length > 0 && (
         <div className="border-b border-line">
-          {venueParts(details).map(({ title, text }) => (
+          {venueParts(details).map(({ name: part, title, text }) => (
             <details key={title} className="group border-t border-line">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg text-primary-text focus-visible:outline-2 focus-visible:outline-text [&::-webkit-details-marker]:hidden">
-                {title}
+                <span className="flex min-w-0 items-center gap-3">
+                  <Picture name={part} className="size-10 shrink-0" />
+                  {title}
+                </span>
                 <span aria-hidden className="text-2xl leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none">
                   +
                 </span>

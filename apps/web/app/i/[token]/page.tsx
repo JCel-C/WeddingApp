@@ -27,7 +27,7 @@ export default async function GuestPage({ params }: PageProps<'/i/[token]'>) {
   const { coupleNames, replyBy, state, version, guests, courses, hasReplied } = invitation
   return (
     <main>
-      <Invitation {...invitation} guests={guests.map((guest) => guest.name)} calendar={`/i/${token}/calendar`}>
+      <Invitation {...invitation} guests={guests.map((guest) => guest.name)} calendar={`/i/${token}/calendar`} doors={!hasReplied}>
         <ReplyForm
           token={token}
           version={version}

@@ -51,6 +51,107 @@ a.underline {
     }
   }
 }
+/* The drawings, in shades of the venue's two colours. */
+.invitation {
+  --petal-light: color-mix(in srgb, var(--brand-accent) 5%, white);
+  --petal: color-mix(in srgb, var(--brand-accent) 14%, white);
+  --petal-dark: color-mix(in srgb, var(--brand-accent) 28%, white);
+  --petal-line: color-mix(in srgb, var(--brand-accent) 42%, white);
+  --petal-edge: color-mix(in srgb, var(--brand-accent) 62%, white);
+  --leaf-pale: color-mix(in srgb, var(--brand-primary) 30%, white);
+  --leaf: color-mix(in srgb, var(--brand-primary) 48%, white);
+  --leaf-dark: color-mix(in srgb, var(--brand-primary) 66%, white);
+  --sky-high: color-mix(in srgb, var(--brand-primary) 16%, white);
+  --sky-low: color-mix(in srgb, var(--brand-accent) 20%, white);
+  --hill-far: color-mix(in srgb, var(--brand-primary) 14%, white);
+  --hill-near: color-mix(in srgb, var(--brand-primary) 22%, white);
+}
+.flora {
+  overflow: visible;
+}
+
+/* The doors in front of it. See doors.tsx. */
+.doors {
+  display: none;
+  perspective: 1600px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doors {
+    display: block;
+  }
+  /* The plain link that takes them away without a script. */
+  html:has(#invitation:target) .doors {
+    display: none;
+  }
+  html:not(:has(#invitation:target)) [data-doors='closed'] .arrive {
+    animation-play-state: paused;
+  }
+  [data-doors='opening'] .door-left {
+    animation: door-left 2.1s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+  }
+  [data-doors='opening'] .door-right {
+    animation: door-right 2.1s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+  }
+  [data-doors='opening'] .door-handle {
+    visibility: hidden;
+  }
+  [data-doors='opening'] .scene > * {
+    animation: scene 2.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-doors='opening'] .arrive,
+  [data-doors='open'] .arrive {
+    animation-delay: calc(0.9s + var(--step, 3) * 0.18s);
+  }
+}
+.door {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  overflow: hidden;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0.1), transparent 45%, rgb(0 0 0 / 0.12)) var(--brand-primary);
+  will-change: transform;
+}
+.door-left {
+  left: 0;
+  transform-origin: left;
+  box-shadow: inset -1px 0 rgb(0 0 0 / 0.35);
+}
+.door-right {
+  right: 0;
+  transform-origin: right;
+  box-shadow: inset 1px 0 rgb(255 255 255 / 0.25);
+}
+/* The drawing is as wide as both doors, so each shows its own half. */
+.door-art {
+  position: absolute;
+  inset-block: 0;
+  width: 100vw;
+}
+.door-right .door-art {
+  right: 0;
+}
+/* A raised panel: lit from the top left. */
+.door-panel {
+  position: absolute;
+  border: 2px solid;
+  border-color: rgb(255 255 255 / 0.28) rgb(0 0 0 / 0.22) rgb(0 0 0 / 0.22) rgb(255 255 255 / 0.28);
+  box-shadow: inset 0 0 0 5px rgb(255 255 255 / 0.04), inset 0 0 0 6px rgb(0 0 0 / 0.12);
+}
+@keyframes door-left {
+  to {
+    transform: rotateY(-108deg);
+  }
+}
+@keyframes door-right {
+  to {
+    transform: rotateY(108deg);
+  }
+}
+@keyframes scene {
+  from {
+    transform: scale(1.18);
+  }
+}
 @keyframes arrive {
   from {
     opacity: 0;

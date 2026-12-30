@@ -63,13 +63,13 @@ export const hasVenueDetails = (details: VenueDetails) => names.some((name) => d
 export const sameVenueDetails = (a: VenueDetails, b: VenueDetails) => names.every((name) => a[name] === b[name])
 
 /** The longer parts that were filled in, in the order that people read them. */
-export function venueParts(details: VenueDetails): { title: string; text: string }[] {
-  return [
-    { title: 'Parking and directions', text: details.parking },
-    { title: 'Accessibility', text: details.accessibility },
-    { title: 'Places to stay', text: details.stay },
-    { title: 'House rules', text: details.rules },
-  ].filter((part) => part.text !== '')
+export function venueParts(details: VenueDetails) {
+  return ([
+    { name: 'parking', title: 'Parking and directions', text: details.parking },
+    { name: 'accessibility', title: 'Accessibility', text: details.accessibility },
+    { name: 'stay', title: 'Places to stay', text: details.stay },
+    { name: 'rules', title: 'House rules', text: details.rules },
+  ] as const).filter((part) => part.text !== '')
 }
 
 /** Ways to reach the venue, with a link that opens the right app. */

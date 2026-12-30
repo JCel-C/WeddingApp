@@ -88,6 +88,12 @@ export function dayParts(card: InvitationCard, venue: { address: string }, invit
 export const programmeFor = ({ programme }: InvitationCard, invitedTo: InvitedTo) =>
   programme.filter(({ part }) => invitedTo === 'both' || part === 'both' || part === invitedTo)
 
+/** Which of the venue's photos go with a part. None when it is somewhere else, such as a church. */
+export function photosFor({ kind, atVenue }: DayPart): ('ceremony' | 'reception')[] {
+  if (!atVenue) return []
+  return kind === 'wedding' ? ['ceremony', 'reception'] : [kind]
+}
+
 /** What someone is invited to, as in "The wedding of Zola & Kim". */
 export const occasion: Record<InvitedTo, string> = {
   both: 'wedding',
@@ -117,6 +123,10 @@ export function twoNames(coupleNames: string): [string, string] | null {
   const names = coupleNames.split(/\s+(?:&|and|\+)\s+/i).map((name) => name.trim())
   return names.length === 2 && names[0] && names[1] ? [names[0], names[1]] : null
 }
+
+/** The first letters of the couple's names, such as "Z & K". */
+export const initials = (coupleNames: string): string =>
+  (twoNames(coupleNames) ?? [coupleNames.trim()]).map((name) => [...name][0]?.toLocaleUpperCase('en') ?? '').join(' & ')
 
 /** Opens the maps app on most phones. */
 export const mapLink = (address: string) =>

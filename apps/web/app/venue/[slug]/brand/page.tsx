@@ -21,8 +21,13 @@ export default async function BrandPage({ params }: PageProps<'/venue/[slug]/bra
           font: fontNames.find((font) => font === data.font) ?? 'system',
           welcomeText: data.welcome_text,
         }}
-        logoPath={data.logo_path}
-        coverPath={data.cover_photo_path}
+        slug={slug}
+        photos={{
+          logoPath: data.logo_path,
+          coverPath: data.cover_photo_path,
+          ceremonyPath: data.ceremony_photo_path,
+          receptionPath: data.reception_photo_path,
+        }}
       />
     </>
   )

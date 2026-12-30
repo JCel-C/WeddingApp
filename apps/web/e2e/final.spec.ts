@@ -151,6 +151,7 @@ test('the vegetarian test', async ({ page, browser, request }) => {
   await expect(total('Risotto')).toHaveText('0')
 
   await guest.goto(link.path)
+  await guest.getByRole('link', { name: 'Open invitation' }).click()
   await guest.getByLabel('Risotto').check()
   await guest.getByLabel('Vegetarian').check()
   await guest.getByRole('button', { name: 'Send reply' }).click()

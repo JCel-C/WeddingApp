@@ -2,9 +2,9 @@ import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cache } from 'react'
 import { answersSchema, dayParts, invitedToSchema, isFed, dateInZone, guestLinkWorks, invitationColumns, replyState, toInvitationCard, toVenueDetails, type InvitedTo } from '@repo/core'
-import type { Database } from '@repo/database/types'
 import { setting } from './settings'
 import { adminClient } from './supabase'
+import { toVenueBrand, type BrandingRow } from './venue-brand'
 
 function sign(payload: Buffer | string, purpose: 'guest-link' | 'preview' | 'rate-limit') {
   const secret = setting('GUEST_LINK_SECRET')
@@ -56,10 +56,9 @@ interface Presented {
   id: string
   couple_names: string
   wedding_date: string
-  venues: { name: string; time_zone: string; venue_branding: Branding | null; venue_details: { details: unknown } | null }
+  venues: { name: string; time_zone: string; venue_branding: BrandingRow | null; venue_details: { details: unknown } | null }
   invitation_cards: unknown
 }
-type Branding = Database['public']['Tables']['venue_branding']['Row']
 
 /** What the invitation shows, whoever opens it. */
 function present({ id, couple_names, wedding_date, venues: venue, invitation_cards }: Presented, now: Date, invitedTo: InvitedTo) {
@@ -81,15 +80,7 @@ function present({ id, couple_names, wedding_date, venues: venue, invitation_car
     card: words,
     /** Only what the venue published. */
     venue: details,
-    brand: {
-      name: venue.name,
-      primaryColour: brand.primary_colour,
-      accentColour: brand.accent_colour,
-      font: brand.font,
-      welcomeText: brand.welcome_text,
-      logoPath: brand.logo_path,
-      coverPath: brand.cover_photo_path,
-    },
+    brand: toVenueBrand(venue.name, brand),
   }
 }
 

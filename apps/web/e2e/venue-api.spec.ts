@@ -54,6 +54,8 @@ function routes(existing: Awaited<ReturnType<typeof makeWedding>>, roomId: strin
     ['PUT', '/branding', branding, false],
     ['PUT', '/branding/images/logo', {}, false],
     ['DELETE', '/branding/images/logo', {}, false],
+    ['PUT', '/branding/images/ceremony', {}, false],
+    ['DELETE', '/branding/images/reception', {}, false],
     ['DELETE', `/members/${memberId}`, {}, false],
   ] as const
 }

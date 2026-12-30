@@ -255,3 +255,13 @@ The owner chose a supply list for each wedding as the next phase. Suppliers' con
 - Two tokens were added. `control` is the edge of a field, at least 3 to 1 against its background. `tint` is a light wash of the main colour, and falls back to the background if text on it would be hard to read.
 - The icons are our own line drawings in `packages/brand/src/icons.ts`, shared by both apps. The phone app draws them with `react-native-svg`, which is free and part of Expo.
 - A change of state, such as which menu item is open, has no fade, because text is hard to read halfway through one.
+
+## 2026-12-30: The invitation opens like doors
+- The owner liked a designer's animated invitation and chose our own version of the idea. Every drawing is ours, and none of theirs is used.
+- The drawings are code, coloured by the venue's two colours, so one design suits every venue and no pictures are downloaded for them.
+- The owner approved two more photos for each venue: ceremony and reception. Like the cover photo, they are optional and show as soon as they are saved.
+- A photo shows only to guests of that part, and only when that part is at the venue. Without a cover photo, guests see a drawn garden.
+- The doors are skipped for guests who already replied and for people who ask for less movement. If the page's script doesn't load, "Open invitation" still works as a plain link.
+- Nothing about the doors is stored on the guest's device, so they close again when the page is loaded again before a reply.
+- The admin's example is the real invitation page in a frame, so it can't differ from what guests get.
+- Reading a venue's website for photos and colours, and AI pictures, were left out.

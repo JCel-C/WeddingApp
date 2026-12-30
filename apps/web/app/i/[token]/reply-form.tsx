@@ -11,7 +11,6 @@ import {
 } from '@repo/core'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorText, TextArea } from '../../ui'
-import { Sprig } from '../sprig'
 
 type Guest = Answers & { id: string; name: string }
 interface Course {
@@ -72,7 +71,6 @@ export function ReplyForm(props: Props) {
   if (mode !== 'edit') {
     return (
       <>
-        {mode === 'saved' && <Sprig className="mx-auto w-44" />}
         <h2 ref={result} tabIndex={-1} className="text-center text-3xl text-primary-text outline-none">
           {mode === 'saved' ? 'Thank you. Your reply is saved.' : 'Your reply'}
         </h2>
@@ -187,7 +185,7 @@ function GuestFields({
 }) {
   const { id, name, rsvp, meals } = guest
   return (
-    <section className="flex flex-col gap-5 rounded-3xl bg-surface p-5">
+    <section className="flex flex-col gap-5 rounded-3xl bg-surface p-5 shadow-card outline-1 -outline-offset-6 outline-accent/60">
       <h2 id={`guest-${id}`} tabIndex={-1} className="text-center text-2xl break-words text-primary-text outline-none">
         {name}
       </h2>

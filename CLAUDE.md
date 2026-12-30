@@ -52,7 +52,8 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - The mobile app runs in a browser only for the end-to-end tests, on port 3102, and in the feedback copy.
 - The feedback copy (`scripts/feedback.mjs`) uses ports 3200, 3201 and 54520 to 54529, and keeps its keys in `.feedback`. Don't print them. If the couple's app needs a new kind of database request, allow it in `isDatabase` in `scripts/feedback-gateway.mjs`.
 - Guests have no session. Guest routes use `findGuestInvitation` and `allowRequest` from `apps/web/lib/guest-links.ts`, and save through `save_reply`. Guests' answers are always written by `private.save_answers`.
-- What guests see is `Invitation` in `apps/web/app/i/invitation.tsx`, for both the real link and the couple's preview. It fades in, so tests that scan it ask for reduced motion.
+- What guests see is `Invitation` in `apps/web/app/i/invitation.tsx`, for both the real link and the couple's preview. Closed doors cover it (`doors.tsx`), so tests either ask for reduced motion, which takes them away, or open them first with **Open invitation**. Its drawings are ours, in `flora.tsx`, `garden.tsx` and `pictures.tsx`, and use only the venue's two colours.
+- The venue's photos on the invitation go through `photosFor`, so guests never get a photo of a part they aren't invited to. Admins see an example at `/invitation-preview/[slug]`, which is the same `Invitation`.
 - Test the guest page at 320 pixels wide, and scan every new state with axe in `apps/web/e2e/guest.spec.ts`.
 - A household's `invited_to` is `both`, `ceremony` or `reception`. Whoever counts meals, seats or supplies must leave out ceremony-only guests, with `isFed`. What a guest sees goes through `dayParts` and `programmeFor`, and never mentions the part they aren't invited to.
 - Room plans: read with `planColumns` and `toPlan`, and check with `layoutProblems`, all from `packages/core`. A table's position is its middle.

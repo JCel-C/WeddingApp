@@ -2,11 +2,12 @@
 
 import { brandingSchema, contrastRatio, fontLabels, fontNames, minimumContrast, type Branding } from '@repo/brand'
 import { useState } from 'react'
-import { Branded } from '../../../branded'
+import { Branded, type VenueBrand } from '../../../branded'
 import { Button, Field, Select, TextArea } from '../../../ui'
 import { SaveForm, send } from '../save'
 import { Panel } from '../console'
 import { ImageField } from './image-field'
+import { InvitationPreview } from './invitation-preview'
 
 const isColour = (text: string) => /^#[0-9a-f]{6}$/i.test(text.trim())
 
@@ -39,15 +40,12 @@ function ColourField({ label, value, onChange }: ColourProps) {
   )
 }
 
-export function BrandForm(props: {
-  venueId: string
-  saved: Branding
-  logoPath: string | null
-  coverPath: string | null
-}) {
+type Photos = Pick<VenueBrand, 'logoPath' | 'coverPath' | 'ceremonyPath' | 'receptionPath'>
+
+export function BrandForm(props: { venueId: string; slug: string; saved: Branding; photos: Photos }) {
   const [brand, setBrand] = useState(props.saved)
-  const [logoPath, setLogoPath] = useState(props.logoPath)
-  const [coverPath, setCoverPath] = useState(props.coverPath)
+  const [photos, setPhotos] = useState(props.photos)
+  const changePhoto = (name: keyof Photos) => (path: string | null) => setPhotos((old) => ({ ...old, [name]: path }))
   const change = (part: Partial<Branding>) => setBrand((old) => ({ ...old, ...part }))
   const url = `/api/venues/${props.venueId}/branding`
 
@@ -56,8 +54,7 @@ export function BrandForm(props: {
     ...brand,
     primaryColour: isColour(brand.primaryColour) ? brand.primaryColour.trim() : props.saved.primaryColour,
     accentColour: isColour(brand.accentColour) ? brand.accentColour.trim() : props.saved.accentColour,
-    logoPath,
-    coverPath,
+    ...photos,
   }
 
   return (
@@ -95,8 +92,27 @@ export function BrandForm(props: {
           </SaveForm>
         </Panel>
         <Panel title="Pictures" icon="venue">
-          <ImageField label="Logo" url={`${url}/images/logo`} path={logoPath} onChange={setLogoPath} />
-          <ImageField label="Cover photo" url={`${url}/images/cover`} path={coverPath} onChange={setCoverPath} />
+          <ImageField label="Logo" url={`${url}/images/logo`} path={photos.logoPath} onChange={changePhoto('logoPath')} />
+          <ImageField label="Cover photo" url={`${url}/images/cover`} path={photos.coverPath} onChange={changePhoto('coverPath')} />
+          <ImageField
+            label="Ceremony photo"
+            url={`${url}/images/ceremony`}
+            path={photos.ceremonyPath}
+            onChange={changePhoto('ceremonyPath')}
+          />
+          <ImageField
+            label="Reception photo"
+            url={`${url}/images/reception`}
+            path={photos.receptionPath}
+            onChange={changePhoto('receptionPath')}
+          />
+          <p className="text-sm text-muted">
+            Guests see a photo as soon as it is saved. Use only photos that you may show, because photographers often own
+            theirs. The ceremony and reception photos show only to guests of that part, when it is at your venue.
+          </p>
+        </Panel>
+        <Panel title="The invitation" icon="mail">
+          <InvitationPreview slug={props.slug} look={shown} />
         </Panel>
       </div>
       <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">

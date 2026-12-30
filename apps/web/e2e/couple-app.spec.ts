@@ -464,6 +464,7 @@ test('a couple shares a link, sees the reply arrive, and cancels the link', asyn
   await expect(button(page, 'Test family. Test guest, Coming, Beef')).toBeVisible()
   const guest = await browser.newPage()
   await guest.goto(linkIn(message))
+  await guest.getByRole('link', { name: 'Open invitation' }).click()
   await guest.getByLabel('Risotto').check()
   await guest.getByLabel('Vegetarian').check()
   await guest.getByLabel('Allergies for Test guest').fill('Nuts!! (all)')

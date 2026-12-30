@@ -18,7 +18,7 @@ export default async function PreviewPage({ params, searchParams }: PageProps<'/
   if (!wedding) notFound()
   return (
     <main>
-      <Invitation {...wedding} guests={['guest']} calendar={null}>
+      <Invitation {...wedding} guests={['guest']} calendar={null} doors>
         <h2 className="text-center text-3xl text-primary-text">This is a preview</h2>
         <p className="text-center">Your guests reply here. Each household sees its own names and dishes.</p>
       </Invitation>

@@ -8,20 +8,22 @@ import { check, requireVenue } from '../../../../../../../lib/venue-api'
 type Context = RouteContext<'/api/venues/[venueId]/branding/images/[kind]'>
 
 /** The longest side, in pixels. */
-const limits = { logo: 600, cover: 2000 }
+const limits = { logo: 600, cover: 2000, ceremony: 1200, reception: 1200 }
+type Kind = keyof typeof limits
+const isKind = (kind: string): kind is Kind => Object.hasOwn(limits, kind)
 
 async function prepare(request: Request, { params }: Context) {
   const { venueId, kind } = await params
   const { actorId } = await requireVenue(request, venueId, 'branding')
-  if (kind !== 'logo' && kind !== 'cover') throw new ApiError(404, 'That was not found.')
-  return { venueId, kind, actorId } as const
+  if (!isKind(kind)) throw new ApiError(404, 'That was not found.')
+  return { venueId, kind, actorId }
 }
 
 /**
  * Draws the picture again as WebP. That proves it is a picture, keeps it small,
  * and drops hidden details such as where a photo was taken.
  */
-async function redraw(file: File, kind: 'logo' | 'cover'): Promise<Buffer> {
+async function redraw(file: File, kind: Kind): Promise<Buffer> {
   try {
     const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 50_000_000 })
     const { format } = await image.metadata()
@@ -37,7 +39,7 @@ async function redraw(file: File, kind: 'logo' | 'cover'): Promise<Buffer> {
   }
 }
 
-async function replace(venueId: string, actorId: string, kind: 'logo' | 'cover', path: string | null) {
+async function replace(venueId: string, actorId: string, kind: Kind, path: string | null) {
   const admin = adminClient()
   const { data: old, error } = await admin.rpc('set_branding_image', {
     p_venue_id: venueId,

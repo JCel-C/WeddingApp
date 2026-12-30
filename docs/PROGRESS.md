@@ -148,6 +148,13 @@ Built: usual supplies in the admin area, a supply list for each wedding with ord
 - What is still to do now comes before the tiles on the couple's home.
 - No feature, rule or stored data changed. The bar is tested in `apps/web/e2e/couple-app.spec.ts`.
 
+## The invitation with doors (done 2026-12-30, asked for by the owner)
+
+- Guests open two doors with the couple's initials onto the venue's cover photo or a drawn garden. Below are a message card, a countdown in a wreath, photos of the ceremony and reception, a timeline, and small pictures for the details.
+- Admins add the two new photos under **Admin > Brand**, and see an example of the whole invitation there.
+- Tested in `apps/web/e2e/doors.spec.ts`, `apps/web/e2e/photos.spec.ts`, `apps/web/e2e/guest.spec.ts`, `apps/web/e2e/invitation.spec.ts` and `packages/core/src/invitation.test.ts`.
+- Not yet checked by hand: how smoothly the doors open on a real phone, and real photos.
+
 ## Feedback copy (built 2026-12-29, not yet used online)
 
 - `pnpm feedback:build` and `pnpm feedback:start` open a separate copy to named people. See `docs/FEEDBACK.md`.
