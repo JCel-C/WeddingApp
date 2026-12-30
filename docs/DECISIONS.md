@@ -247,3 +247,11 @@ The owner chose a supply list for each wedding as the next phase. Suppliers' con
 - It never shares the development database, because that one has a public password, the usual local keys and the owner's own data.
 - Everything is on one address, because Cloudflare's email check works per address and the couple's app can't pass it on a second one.
 - The couple's app runs in a browser there, as in the automated tests. Real testers of the phone app still need an installed build.
+
+## 2026-12-30: A new look for the console and the couple's app
+- The owner asked for a modern, professional look. Colours, fonts and light capital titles still follow the brand guide, and couples still see only their venue's own look.
+- On a wide screen the console has its menu at the side. A wedding's page has the numbers and the room plan on the left, and costs, supplies, the couple and details beside them.
+- The couple's app has a bar at the bottom with its five main parts. The room plan, tables and forms hide it, because they need the whole screen.
+- Two tokens were added. `control` is the edge of a field, at least 3 to 1 against its background. `tint` is a light wash of the main colour, and falls back to the background if text on it would be hard to read.
+- The icons are our own line drawings in `packages/brand/src/icons.ts`, shared by both apps. The phone app draws them with `react-native-svg`, which is free and part of Expo.
+- A change of state, such as which menu item is open, has no fade, because text is hard to read halfway through one.

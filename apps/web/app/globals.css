@@ -11,6 +11,8 @@
   --color-text: var(--brand-text);
   --color-muted: var(--brand-muted);
   --color-line: var(--brand-line);
+  --color-control: var(--brand-control);
+  --color-tint: var(--brand-tint);
   --color-link: var(--brand-link);
   --color-error: var(--brand-error);
   --color-primary: var(--brand-primary);
@@ -18,6 +20,7 @@
   --color-accent: var(--brand-accent);
   --color-on-accent: var(--brand-on-accent);
   --color-primary-text: var(--brand-primary-text);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -8px rgb(0 0 0 / 0.08);
 }
 
 /* Outside the layers, so that a size or weight class on a title can't undo it. */
@@ -74,6 +77,8 @@ a.underline {
     --brand-error: #000 !important;
     --brand-primary-text: #000 !important;
     --brand-line: #444 !important;
+    --brand-control: #444 !important;
+    --brand-tint: #fff !important;
     --brand-link: #000 !important;
     --brand-title-weight: 700 !important;
     --brand-title-spacing: normal !important;

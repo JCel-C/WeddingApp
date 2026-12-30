@@ -4,11 +4,12 @@ import { brandTokens, contrastRatio, houseTokens, minimumContrast, neutralTokens
 const looks = { house: houseTokens, neutral: neutralTokens }
 
 test.each(Object.entries(looks))('the %s look has valid, readable colours', (_name, look) => {
-  const { background, surface, text, mutedText, error, primary, onPrimary, accent, onAccent, primaryText, link } = look
+  const { background, surface, text, mutedText, error, primary, onPrimary, accent, onAccent, primaryText, link, control, tint } = look
   const values = Object.entries(look).flatMap(([name, value]) => (name === 'font' ? [] : [value]))
-  expect(values).toHaveLength(12)
+  expect(values).toHaveLength(14)
   for (const value of values) expect(value).toMatch(/^#[0-9a-f]{6}$/)
-  for (const on of [background, surface]) {
+  for (const on of [background, surface]) expect(contrastRatio(control, on)).toBeGreaterThanOrEqual(3)
+  for (const on of [background, surface, tint]) {
     for (const ink of [text, mutedText, error, link, primaryText]) expect(contrastRatio(ink, on)).toBeGreaterThanOrEqual(minimumContrast)
   }
   expect(contrastRatio(onPrimary, primary)).toBeGreaterThanOrEqual(minimumContrast)
@@ -48,6 +49,9 @@ describe('readable text', () => {
         [tokens.onAccent, tokens.accent],
         [tokens.primaryText, tokens.background],
         [tokens.primaryText, tokens.surface],
+        [tokens.primaryText, tokens.tint],
+        [tokens.text, tokens.tint],
+        [tokens.mutedText, tokens.tint],
       ] as const
       for (const [text, on] of pairs) {
         if (contrastRatio(text, on) < minimumContrast) throw new Error(`${text} on ${on} is hard to read`)

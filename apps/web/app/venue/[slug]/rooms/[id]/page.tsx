@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { venuePage } from '../../../../../lib/venue-page'
 import { DeleteButton } from '../../save'
+import { PageHead } from '../../console'
 import { RoomForm } from './room-form'
 
 export default async function RoomPage({ params }: PageProps<'/venue/[slug]/rooms/[id]'>) {
@@ -9,7 +10,7 @@ export default async function RoomPage({ params }: PageProps<'/venue/[slug]/room
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl break-words">Add room</h1>
+        <PageHead title="Add room" back={{ href: `/venue/${slug}/rooms`, label: 'Back to the list' }} />
         <RoomForm venueId={venue.id} slug={slug} />
       </>
     )
@@ -24,7 +25,7 @@ export default async function RoomPage({ params }: PageProps<'/venue/[slug]/room
   if (!room) notFound()
   return (
     <>
-      <h1 className="text-2xl break-words">{room.name}</h1>
+      <PageHead title={room.name} back={{ href: `/venue/${slug}/rooms`, label: 'Back to the list' }} />
       <RoomForm
         key={room.version}
         venueId={venue.id}

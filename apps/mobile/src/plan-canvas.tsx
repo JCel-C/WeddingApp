@@ -130,7 +130,19 @@ export function PlanCanvas({ rules, tables, selected, problems, onPress, onPress
                   },
                 ]}
               >
-                <Txt size={10} numberOfLines={1} style={[styles.obstacleLabel, { color: theme.surface }]}>
+                <Txt
+                  size={10}
+                  numberOfLines={1}
+                  style={[
+                    styles.obstacleLabel,
+                    { color: theme.surface },
+                    obstacle.lengthMm * scale < 14 && [
+                      styles.beside,
+                      { color: theme.mutedText },
+                      obstacle.yMm > room.lengthMm / 2 ? { bottom: '100%' } : { top: '100%' },
+                    ],
+                  ]}
+                >
                   {obstacle.label}
                 </Txt>
               </View>
@@ -175,9 +187,9 @@ function ZoomButton({ label, sign, onPress, disabled }: { label: string; sign: s
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.zoom, { borderColor: theme.mutedText }, disabled && styles.disabled]}
+      style={[styles.zoom, { backgroundColor: theme.tint }, disabled && styles.disabled]}
     >
-      <Txt size={22} bold>
+      <Txt size={22} bold tone="primaryText">
         {sign}
       </Txt>
     </Pressable>
@@ -298,10 +310,12 @@ const styles = StyleSheet.create({
   walls: { ...StyleSheet.absoluteFill, margin: -2, borderWidth: 2 },
   obstacle: { position: 'absolute', justifyContent: 'center' },
   obstacleLabel: { textAlign: 'center' },
+  // Too thin for its name, as a door often is.
+  beside: { position: 'absolute', left: 0, right: 0 },
   table: { position: 'absolute', left: 0, top: 0 },
   target: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   shape: { position: 'absolute' },
   toolbar: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },
-  zoom: { width: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 8 },
+  zoom: { width: 50, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
   disabled: { opacity: 0.6 },
 })

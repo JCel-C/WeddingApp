@@ -2,7 +2,8 @@
 
 import { metresToMm, mmToMetres, roomSchema, type Obstacle, type Room } from '@repo/core'
 import { useState } from 'react'
-import { Card, Field, PlainButton } from '../../../../ui'
+import { Field, PlainButton } from '../../../../ui'
+import { Panel } from '../../console'
 import { SaveForm } from '../../save'
 import { RoomPlan } from './room-plan'
 
@@ -65,35 +66,40 @@ export function RoomForm(props: { venueId: string; slug: string; id?: string; ve
       read={read}
       then={() => `/venue/${props.slug}/rooms`}
     >
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Field label="Room name" value={name} onChange={(event) => setName(event.target.value)} />
-          <div className="grid grid-cols-2 gap-4">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Panel title="Size" icon="room">
+            <Field label="Room name" value={name} onChange={(event) => setName(event.target.value)} />
+            <div className="grid grid-cols-2 gap-4">
+              <Field
+                label="Room width (m)"
+                inputMode="decimal"
+                value={width}
+                onChange={(event) => setWidth(event.target.value)}
+              />
+              <Field
+                label="Room length (m)"
+                inputMode="decimal"
+                value={length}
+                onChange={(event) => setLength(event.target.value)}
+              />
+            </div>
             <Field
-              label="Room width (m)"
-              inputMode="decimal"
-              value={width}
-              onChange={(event) => setWidth(event.target.value)}
+              label="Most guests seated"
+              inputMode="numeric"
+              value={guests}
+              onChange={(event) => setGuests(event.target.value)}
             />
-            <Field
-              label="Room length (m)"
-              inputMode="decimal"
-              value={length}
-              onChange={(event) => setLength(event.target.value)}
-            />
-          </div>
-          <Field
-            label="Most guests seated"
-            inputMode="numeric"
-            value={guests}
-            onChange={(event) => setGuests(event.target.value)}
-          />
-
-          <h2 className="text-lg font-semibold">Doors, pillars and other obstacles</h2>
-          <p className="text-sm text-muted">Tables can’t be placed on these. Leave space for doors to open.</p>
-          {obstacles.map((obstacle, index) => (
-            <Card key={obstacle.key}>
-              <div role="group" aria-label={`Obstacle ${index + 1}`} className="flex flex-col gap-3">
+          </Panel>
+          <Panel title="Doors, pillars and other obstacles" icon="venue">
+            <p className="text-sm text-muted">Tables can’t be placed on these. Leave space for doors to open.</p>
+            {obstacles.map((obstacle, index) => (
+              <div
+                key={obstacle.key}
+                role="group"
+                aria-label={`Obstacle ${index + 1}`}
+                className="flex flex-col gap-3 rounded-xl bg-background p-4"
+              >
                 <Field
                   label="What is it?"
                   placeholder="Door, pillar, bar…"
@@ -115,20 +121,22 @@ export function RoomForm(props: { venueId: string; slug: string; id?: string; ve
                   Remove {obstacle.label || 'obstacle'}
                 </PlainButton>
               </div>
-            </Card>
-          ))}
-          <PlainButton
-            onClick={() =>
-              setObstacles((all) => [
-                ...all,
-                { key: crypto.randomUUID(), label: '', x: '0', y: '0', width: '', length: '' },
-              ])
-            }
-          >
-            Add obstacle
-          </PlainButton>
+            ))}
+            <PlainButton
+              onClick={() =>
+                setObstacles((all) => [
+                  ...all,
+                  { key: crypto.randomUUID(), label: '', x: '0', y: '0', width: '', length: '' },
+                ])
+              }
+            >
+              Add obstacle
+            </PlainButton>
+          </Panel>
         </div>
-        <RoomPlan {...read()} />
+        <Panel title="How it looks" icon="plan">
+          <RoomPlan {...read()} />
+        </Panel>
       </div>
     </SaveForm>
   )

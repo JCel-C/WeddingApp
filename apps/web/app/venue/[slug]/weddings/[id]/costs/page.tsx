@@ -1,9 +1,8 @@
 import { canManage, dateInZone, formatPlainDate, formatRand, paymentMethodLabels, type CostItem } from '@repo/core'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { readCosts } from '../../../../../../lib/costs'
 import { venuePage } from '../../../../../../lib/venue-page'
-import { Card } from '../../../../../ui'
+import { PageHead, Panel } from '../../../console'
 import { DeleteButton } from '../../../save'
 import { AddCost, CancelPayment, EditCost, RecordPayment } from './forms'
 import { Totals } from './totals'
@@ -24,31 +23,29 @@ export default async function CostsPage({ params }: PageProps<'/venue/[slug]/wed
 
   return (
     <>
-      <Link href={`/venue/${slug}/weddings/${id}`} className="self-start py-2 underline">
-        Back to {wedding.couple_names}
-      </Link>
-      <h1 className="text-2xl break-words">Costs</h1>
-      <p>
+      <PageHead
+        title="Costs"
+        back={{ href: `/venue/${slug}/weddings/${id}`, label: `Back to ${wedding.couple_names}` }}
+      >
         The couple sees these costs and payments in their app. Guests never do. This isn’t a tax invoice.
-      </p>
-      <Card>
-        <h2 className="text-lg font-semibold">Overview</h2>
+      </PageHead>
+      <Panel title="Overview" icon="money">
         <Totals overview={overview} />
-      </Card>
+      </Panel>
       {overview.costs.map((cost) => (
-        <Card key={cost.id}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 className="min-w-0 text-lg font-semibold break-words">{cost.description}</h2>
-            <span className="text-lg font-semibold">{formatRand(cost.total)}</span>
-          </div>
+        <Panel
+          key={cost.id}
+          title={cost.description}
+          action={<span className="text-lg font-semibold tabular-nums">{formatRand(cost.total)}</span>}
+        >
           <Status cost={cost} />
           {cost.payments.length > 0 && (
-            <ul className="flex flex-col gap-3" aria-label={`Payments for ${cost.description}`}>
+            <ul className="divide-y divide-line border-y border-line" aria-label={`Payments for ${cost.description}`}>
               {cost.payments.map((payment) => {
                 const what = `${formatRand(payment.amountCents)} on ${formatPlainDate(payment.paidOn)}`
                 return (
-                  <li key={payment.id} className="flex flex-col items-start gap-2 border-t border-line pt-3">
-                    <span className="break-words">
+                  <li key={payment.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                    <span className="min-w-0 break-words">
                       <span className={payment.cancelled === null ? '' : 'line-through'}>
                         {what}, {paymentMethodLabels[payment.method].toLowerCase()}
                         {payment.reference && ` (${payment.reference})`}
@@ -75,12 +72,11 @@ export default async function CostsPage({ params }: PageProps<'/venue/[slug]/wed
             <EditCost url={`${url}/costs`} cost={cost} />
             {cost.payments.length === 0 && <DeleteButton url={`${url}/costs/${cost.id}`} label="Delete cost" />}
           </div>
-        </Card>
+        </Panel>
       ))}
-      <Card>
-        <h2 className="text-lg font-semibold">Add a cost</h2>
+      <Panel title="Add a cost" icon="add">
         <AddCost url={`${url}/costs`} />
-      </Card>
+      </Panel>
     </>
   )
 }

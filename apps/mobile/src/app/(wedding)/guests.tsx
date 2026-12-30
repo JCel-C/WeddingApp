@@ -3,13 +3,15 @@ import { useRouter } from 'expo-router'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useHasBar } from '../../lib/bar'
 import { readGuests, type HouseholdWithDishes } from '../../lib/data'
 import { useTheme } from '../../lib/theme'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
+import { Icon } from '../../icon'
 import { needs } from '../../needs'
 import { rsvpLabels } from '../../rsvp'
-import { Button, Choice, Field, StaleNotice, Txt, Waiting } from '../../ui'
+import { Button, Choice, Field, Pill, StaleNotice, Txt, Waiting } from '../../ui'
 
 const filterNames: Record<ReplyFilter, string> = { all: 'All', pending: 'No reply', replied: 'Replied', attending: 'Coming', declined: 'Not coming' }
 /** What the count under the filter says. */
@@ -30,6 +32,7 @@ export default function GuestsScreen() {
   const [filter, setFilter] = useState<ReplyFilter>('all')
   const [pulling, setPulling] = useState(false)
   const bottom = useSafeAreaInsets().bottom
+  const hasBar = useHasBar()
 
   const open = useCallback(
     (householdId: string) => router.push({ pathname: '/households/[id]', params: { id: householdId } }),
@@ -54,7 +57,7 @@ export default function GuestsScreen() {
     <FlatList
       testID="guest-list"
       style={{ backgroundColor: theme.background }}
-      contentContainerStyle={[styles.list, { paddingBottom: bottom + 24 }]}
+      contentContainerStyle={[styles.list, { paddingBottom: (hasBar ? 0 : bottom) + 24 }]}
       data={shown}
       keyExtractor={(household) => household.id}
       renderItem={({ item }) => <HouseholdCard household={item} onOpen={open} />}
@@ -64,17 +67,19 @@ export default function GuestsScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <StaleNotice loaded={loaded} />
-          <Button label="Paste a list" onPress={() => router.push('/import')} />
-          <Button
-            label="Add a household"
-            onPress={() => router.push({ pathname: '/households/[id]', params: { id: 'new' } })}
-            quiet
-          />
+          <View style={styles.actions}>
+            <Button
+              label="Add a household"
+              icon="add"
+              onPress={() => router.push({ pathname: '/households/[id]', params: { id: 'new' } })}
+            />
+            <Button label="Paste a list" onPress={() => router.push('/import')} quiet />
+          </View>
           {total > 0 && (
             <>
               <Field label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />
               <Choice label="Show guests by reply" options={options} value={filter} onChange={setFilter} />
-              <Txt tone="mutedText">
+              <Txt tone="mutedText" size={14}>
                 {listed === 1 ? '1 guest' : `${listed} guests`}
                 {described[filter]} in {shown.length === 1 ? '1 household' : `${shown.length} households`}
               </Txt>
@@ -115,9 +120,14 @@ const HouseholdCard = memo(function HouseholdCard({
       accessibilityRole="button"
       accessibilityLabel={`${household.name}. ${only ? `${only}. ` : ''}${household.guests.map((guest) => describeGuest(guest)).join('. ')}`}
       onPress={() => onOpen(household.id)}
-      style={({ pressed }) => [styles.household, { backgroundColor: theme.surface }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.household, { backgroundColor: theme.surface, borderColor: theme.line }, pressed && styles.pressed]}
     >
-      <Txt bold>{household.name}</Txt>
+      <View style={styles.title}>
+        <Txt bold size={17} style={styles.name}>
+          {household.name}
+        </Txt>
+        <Icon name="next" size={16} colour={theme.mutedText} />
+      </View>
       {only !== '' && (
         <Txt tone="primaryText" size={14}>
           {only}
@@ -130,9 +140,7 @@ const HouseholdCard = memo(function HouseholdCard({
               {guest.name}
               {guest.ageGroup === 'child' && ' (child)'}
             </Txt>
-            <Txt tone="mutedText" size={14}>
-              {rsvpLabels[guest.rsvp]}
-            </Txt>
+            <Pill strong={guest.rsvp === 'attending'}>{rsvpLabels[guest.rsvp]}</Pill>
           </View>
           {needs(guest).map((line) => (
             <Txt key={line} size={14}>
@@ -146,10 +154,12 @@ const HouseholdCard = memo(function HouseholdCard({
 })
 
 const styles = StyleSheet.create({
-  list: { gap: 12, padding: 20 },
-  header: { gap: 12 },
-  household: { gap: 6, padding: 16, borderRadius: 12 },
+  list: { gap: 12, paddingHorizontal: 20, paddingTop: 12 },
+  header: { gap: 14 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  household: { gap: 8, padding: 16, borderWidth: 1, borderRadius: 18 },
   pressed: { opacity: 0.8 },
-  guest: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  guest: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   name: { flex: 1 },
 })

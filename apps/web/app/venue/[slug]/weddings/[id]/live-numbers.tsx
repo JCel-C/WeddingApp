@@ -1,5 +1,6 @@
 import { finalNumbers } from '@repo/core'
 import { readSnapshot } from '../../../../../lib/snapshot'
+import { Figures } from '../../console'
 import { NumbersTables } from './numbers-tables'
 import { RefreshOften } from './refresh-often'
 
@@ -10,20 +11,18 @@ export async function LiveNumbers({ weddingId }: { weddingId: string }) {
     <>
       <RefreshOften />
       <p className="text-sm text-muted">Updates by itself every 10 seconds. These can change until the couple submits.</p>
-      <dl className="flex flex-wrap gap-6">
-        {[
+      <Figures
+        rows={[
           ...(numbers.hasParts
-            ? ([['At the reception', numbers.coming.total], ['At the ceremony', numbers.ceremony.total]] as const)
-            : ([['Coming', numbers.coming.total]] as const)),
-          ['Not coming', numbers.declined],
-          ['No reply', numbers.pending],
-        ].map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse">
-            <dt className="text-sm">{label}</dt>
-            <dd className="text-2xl font-semibold">{value}</dd>
-          </div>
-        ))}
-      </dl>
+            ? [
+                { label: 'At the reception', value: numbers.coming.total },
+                { label: 'At the ceremony', value: numbers.ceremony.total },
+              ]
+            : [{ label: 'Coming', value: numbers.coming.total }]),
+          { label: 'Not coming', value: numbers.declined },
+          { label: 'No reply', value: numbers.pending },
+        ]}
+      />
       {numbers.coming.total + numbers.ceremony.total > 0 && <NumbersTables numbers={numbers} />}
     </>
   )

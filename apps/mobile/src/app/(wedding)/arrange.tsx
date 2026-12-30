@@ -191,7 +191,7 @@ function Editor({ plan }: { plan: Plan }) {
                   </>
                 )}
                 <Button label="Edit" onPress={() => setView('list')} quiet />
-                <Button label="Remove" onPress={remove} quiet />
+                <Button label="Remove" onPress={remove} removes />
                 <Button label="Done" onPress={() => setSelected(undefined)} quiet />
               </>
             ) : (
@@ -231,7 +231,7 @@ function Editor({ plan }: { plan: Plan }) {
                     <Button label="Turn right 15°" onPress={() => turn(15)} quiet />
                   </View>
                 )}
-                <Button label={`Remove ${name}`} onPress={remove} quiet />
+                <Button label={`Remove ${name}`} onPress={remove} removes />
               </Card>
             </>
           ) : (

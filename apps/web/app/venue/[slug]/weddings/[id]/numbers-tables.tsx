@@ -1,7 +1,7 @@
 import type { FinalNumbers, PeopleCount } from '@repo/core'
 import type { ReactNode } from 'react'
 
-const cell = 'border-b border-muted px-2 py-1 tabular-nums'
+const cell = 'border-b border-line px-2 py-2 tabular-nums print:py-1'
 
 function Row({ name, count, strong }: { name: ReactNode; count: PeopleCount; strong?: boolean }) {
   return (

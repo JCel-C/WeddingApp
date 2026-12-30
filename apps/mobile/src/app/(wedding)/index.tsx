@@ -15,9 +15,10 @@ import { Image, StyleSheet, View } from 'react-native'
 import { AboutButtons } from '../../about-buttons'
 import { readCosts, readInvitation, readProgress, readVenueDetails } from '../../lib/data'
 import { supabase } from '../../lib/supabase'
+import { useTheme } from '../../lib/theme'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
-import { Button, Card, Heading, Page, StaleNotice, Tile, Txt, Waiting } from '../../ui'
+import { Button, Card, Heading, Page, Row, Rows, StaleNotice, Tile, Txt, Waiting } from '../../ui'
 
 const people = (count: number) => (count === 1 ? '1 guest' : `${count} guests`)
 
@@ -55,6 +56,7 @@ export default function HomeScreen() {
   const { wedding, refresh: refreshWedding } = useWedding()
   const { id, menuId, venueId, timeZone } = wedding
   const router = useRouter()
+  const theme = useTheme()
   const loaded = useLoad(
     useCallback(async () => {
       // The wedding too, because the venue can reopen it at any time.
@@ -77,6 +79,7 @@ export default function HomeScreen() {
   const { replies, dining, total, mealsMissing, toDo } = weddingProgress(progress)
   const receptionOnly = progress.guests.some(({ invitedTo }) => invitedTo === 'reception')
   const nextCost = costs.next
+  const firstAction = toDo.findIndex((item) => describe(item).action)
 
   async function pull() {
     setPulling(true)
@@ -86,17 +89,29 @@ export default function HomeScreen() {
 
   return (
     <Page top onRefresh={pull} refreshing={pulling}>
-      {wedding.cover && <Image source={{ uri: wedding.cover }} style={styles.cover} accessibilityIgnoresInvertColors />}
       {wedding.logo ? (
         <Image source={{ uri: wedding.logo }} style={styles.logo} resizeMode="contain" accessibilityLabel={wedding.venueName} />
       ) : (
-        <Txt tone="mutedText">{wedding.venueName}</Txt>
+        <Txt tone="mutedText" bold size={14}>
+          {wedding.venueName}
+        </Txt>
       )}
-      <Heading large>{wedding.coupleNames}</Heading>
-      <Txt>
-        {formatPlainDate(wedding.date)} · {countdown(wedding.date, dateInZone(new Date(), timeZone))}
-      </Txt>
-      {wedding.welcomeText !== '' && <Txt>{wedding.welcomeText}</Txt>}
+      <View style={[styles.hero, { backgroundColor: theme.primary }]}>
+        {wedding.cover && <Image source={{ uri: wedding.cover }} style={styles.cover} accessibilityIgnoresInvertColors />}
+        <View style={styles.heroWords}>
+          <Txt accessibilityRole="header" tone="onPrimary" bold size={30}>
+            {wedding.coupleNames}
+          </Txt>
+          <Txt tone="onPrimary">
+            {formatPlainDate(wedding.date)} · {countdown(wedding.date, dateInZone(new Date(), timeZone))}
+          </Txt>
+          {wedding.welcomeText !== '' && (
+            <Txt tone="onPrimary" size={14} style={styles.welcome}>
+              {wedding.welcomeText}
+            </Txt>
+          )}
+        </View>
+      </View>
       <StaleNotice loaded={loaded} />
       {wedding.finalised && (
         <Card>
@@ -104,34 +119,6 @@ export default function HomeScreen() {
           <Button label="See your numbers" onPress={() => router.push('/final')} quiet />
         </Card>
       )}
-
-      <View style={styles.tiles}>
-        <Tile
-          title={`Guests (${total})`}
-          value={total === 0 ? 'No guests yet.' : `${replies.attending} coming`}
-          detail={total === 0 ? undefined : `${replies.pending} no reply, ${replies.declined} not coming`}
-          part={total === 0 ? undefined : (total - replies.pending) / total}
-          onPress={() => router.push('/guests')}
-        />
-        <Tile title="Invitation" {...written(invitation, receptionOnly)} onPress={() => router.push('/invitation')} />
-        <Tile title="Room plan" {...seating(progress.plan, dining)} onPress={() => router.push('/plan')} />
-        <Tile
-          title="Dishes"
-          {...meals(progress.courses.length > 0, dining, mealsMissing)}
-          onPress={() => router.push('/dishes')}
-        />
-        <Tile title="Costs" {...money(costs)} onPress={() => router.push('/costs')} />
-        <Tile
-          title="Final numbers"
-          value={wedding.finalised ? 'Sent to your venue' : 'Not sent yet'}
-          onPress={() => router.push('/final')}
-        />
-        <Tile
-          title="Your venue"
-          value={hasVenueDetails(venue) ? 'Address and details' : 'No details yet'}
-          onPress={() => router.push('/venue')}
-        />
-      </View>
 
       {!wedding.finalised && (
         <Card>
@@ -142,17 +129,50 @@ export default function HomeScreen() {
               <Button label="Check and submit" onPress={() => router.push('/final')} />
             </>
           )}
-          {toDo.map((item) => {
+          {toDo.map((item, index) => {
             const { text, action } = describe(item)
             return (
-              <View key={item.kind} style={styles.toDo}>
+              <View key={item.kind} style={[styles.toDo, index > 0 && { borderTopWidth: 1, borderColor: theme.line, paddingTop: 14 }]}>
                 <Txt>{text}</Txt>
-                {action && <Button label={action.label} onPress={() => router.push(action.href)} />}
+                {/* Only the first is the main action, so it is clear where to begin. */}
+                {action && <Button label={action.label} onPress={() => router.push(action.href)} quiet={index !== firstAction} />}
               </View>
             )
           })}
         </Card>
       )}
+
+      <View style={styles.tiles}>
+        <Tile
+          icon="people"
+          title={`Guests (${total})`}
+          value={total === 0 ? 'No guests yet.' : `${replies.attending} coming`}
+          detail={total === 0 ? undefined : `${replies.pending} no reply, ${replies.declined} not coming`}
+          part={total === 0 ? undefined : (total - replies.pending) / total}
+          onPress={() => router.push('/guests')}
+        />
+        <Tile icon="mail" title="Invitation" {...written(invitation, receptionOnly)} onPress={() => router.push('/invitation')} />
+        <Tile icon="plan" title="Room plan" {...seating(progress.plan, dining)} onPress={() => router.push('/plan')} />
+        <Tile
+          icon="dishes"
+          title="Dishes"
+          {...meals(progress.courses.length > 0, dining, mealsMissing)}
+          onPress={() => router.push('/dishes')}
+        />
+        <Tile icon="money" title="Costs" {...money(costs)} onPress={() => router.push('/costs')} />
+        <Tile
+          icon="checklist"
+          title="Final numbers"
+          value={wedding.finalised ? 'Sent to your venue' : 'Not sent yet'}
+          onPress={() => router.push('/final')}
+        />
+        <Tile
+          icon="place"
+          title="Your venue"
+          value={hasVenueDetails(venue) ? 'Address and details' : 'No details yet'}
+          onPress={() => router.push('/venue')}
+        />
+      </View>
 
       {nextCost && (
         <Card>
@@ -166,8 +186,10 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      <AboutButtons privacy="/privacy" />
-      <Button label="Sign out" onPress={() => supabase.auth.signOut({ scope: 'local' })} quiet />
+      <Rows>
+        <AboutButtons privacy="/privacy" />
+        <Row label="Sign out" icon="leave" onPress={() => supabase.auth.signOut({ scope: 'local' })} last />
+      </Rows>
     </Page>
   )
 }
@@ -216,8 +238,11 @@ function money({ costs, total, paid, owed, late }: CostsOverview): Standing {
 }
 
 const styles = StyleSheet.create({
-  cover: { width: '100%', height: 180, borderRadius: 12 },
-  logo: { width: 200, height: 80 },
+  hero: { borderRadius: 24, overflow: 'hidden' },
+  heroWords: { gap: 6, padding: 22 },
+  welcome: { marginTop: 6 },
+  cover: { width: '100%', height: 190 },
+  logo: { width: 180, height: 64 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  toDo: { gap: 8 },
+  toDo: { gap: 12 },
 })

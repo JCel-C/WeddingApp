@@ -49,14 +49,14 @@ export async function WeddingPlan({
         </div>
       )}
       <RoomPlan {...rules.room} tables={drawn} />
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
         {drawn.map(({ id, label, type, seats }) => (
-          <li key={id}>
+          <li key={id} className="min-w-0 rounded-xl bg-background p-4 break-words">
             <h3 className="font-semibold">{label}</h3>
             <p className="text-sm text-muted">
               {type.name}, {seats.length} of {type.seats} seats taken
             </p>
-            <ul aria-label={`Seats at ${label}`}>
+            <ul className="mt-2 text-sm empty:hidden" aria-label={`Seats at ${label}`}>
               {seats.map(({ guestId, seatNumber }) => (
                 <li key={guestId}>
                   Seat {seatNumber}: {names.get(guestId)}

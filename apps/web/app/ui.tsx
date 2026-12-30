@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { HouseLogo } from './house-logo'
 
-const control = 'w-full rounded-lg border border-muted bg-surface p-3 text-text'
+const control = 
+  'w-full min-h-12 rounded-xl border border-control bg-surface px-3.5 py-2.5 text-text transition-colors hover:border-text focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-primary'
 
 export function Screen({ title, logo = true, children }: { title: string; logo?: boolean; children: ReactNode }) {
   return (
@@ -15,8 +16,8 @@ export function Screen({ title, logo = true, children }: { title: string; logo?:
 
 function Labelled({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1">
-      <span className="font-medium">{label}</span>
+    <label className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-sm font-semibold">{label}</span>
       {children}
       {hint && <span className="text-sm text-muted">{hint}</span>}
     </label>
@@ -53,7 +54,7 @@ export function Select({ label, hint, children, ...select }: Labels & ComponentP
 
 export function Button(props: ComponentProps<'button'>) {
   return (
-    <button className="rounded-lg bg-primary px-4 py-3 font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:opacity-60" {...props} />
+    <button className="min-h-12 cursor-pointer rounded-xl bg-primary px-5 py-2.5 font-semibold text-on-primary shadow-card hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:cursor-default disabled:opacity-60" {...props} />
   )
 }
 
@@ -61,14 +62,14 @@ export function PlainButton(props: ComponentProps<'button'>) {
   return (
     <button
       type="button"
-      className="rounded-lg border border-muted px-3 py-2 text-sm disabled:opacity-60"
+      className="min-h-11 cursor-pointer rounded-xl border border-control bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:bg-tint disabled:cursor-default disabled:opacity-60"
       {...props}
     />
   )
 }
 
 export function Card({ children }: { children: ReactNode }) {
-  return <section className="flex flex-col gap-3 rounded-lg bg-surface p-4">{children}</section>
+  return <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">{children}</section>
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {

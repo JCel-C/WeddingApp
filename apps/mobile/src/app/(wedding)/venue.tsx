@@ -1,10 +1,13 @@
+import type { IconName } from '@repo/brand'
 import { hasVenueDetails, mapLink, venueContacts, venueParts } from '@repo/core'
 import { useCallback, useState } from 'react'
-import { Image, Linking, StyleSheet } from 'react-native'
+import { Image, Linking, StyleSheet, View } from 'react-native'
 import { readVenueDetails } from '../../lib/data'
 import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
-import { Button, Card, ErrorText, Heading, Page, StaleNotice, Txt, Waiting } from '../../ui'
+import { Button, Card, ErrorText, Heading, Page, Row, StaleNotice, Txt, Waiting } from '../../ui'
+
+const contactIcons: Record<string, IconName> = { Phone: 'phone', Email: 'mail', Website: 'website' }
 
 /** What the venue published about itself. Guests see the same on their invitation. */
 export default function VenueScreen() {
@@ -37,9 +40,11 @@ export default function VenueScreen() {
       {venueContacts(details).length > 0 && (
         <Card>
           <Heading>Contact</Heading>
-          {venueContacts(details).map(({ label, text, href }) => (
-            <Button key={label} label={`${label}: ${text}`} onPress={() => open(href)} quiet />
-          ))}
+          <View>
+            {venueContacts(details).map(({ label, text, href }, index, all) => (
+              <Row key={label} icon={contactIcons[label] ?? 'message'} label={`${label}: ${text}`} onPress={() => open(href)} last={index === all.length - 1} />
+            ))}
+          </View>
         </Card>
       )}
       {failed && <ErrorText>That didn’t open on this phone.</ErrorText>}
@@ -58,4 +63,4 @@ export default function VenueScreen() {
   )
 }
 
-const styles = StyleSheet.create({ cover: { width: '100%', height: 180, borderRadius: 12 } })
+const styles = StyleSheet.create({ cover: { width: '100%', height: 190, borderRadius: 24 } })

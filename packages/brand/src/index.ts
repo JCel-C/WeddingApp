@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { contrastRatio, minimumContrast, readableTextOn } from './contrast'
 
 export * from './contrast'
+export * from './icons'
 
 /** The fixed list of fonts a venue can choose. The database has the same list. */
 export const fontNames = ['system', 'playfair', 'lora', 'montserrat'] as const
@@ -24,6 +25,10 @@ export interface DesignTokens {
   mutedText: string
   /** Quiet dividers. Never the only sign of where a control is. */
   line: string
+  /** The edge of a field or an option. It stands out enough to find the control. */
+  control: string
+  /** A light wash of the main colour, behind icons and quiet buttons. */
+  tint: string
   error: string
   /** Fills buttons. Text on it uses onPrimary. */
   primary: string
@@ -47,7 +52,9 @@ export const houseTokens: DesignTokens = {
   text: '#24262b',
   // Charcoal, lightened. The guide has no grey that is dark enough for text.
   mutedText: '#565a63',
-  line: '#d7dce1',
+  line: '#e3e7ec',
+  control: '#868c95',
+  tint: '#eaeef5',
   error: '#a11a1a',
   primary: '#152241',
   onPrimary: '#ffffff',
@@ -65,7 +72,9 @@ export const neutralTokens: DesignTokens = {
   surface: '#ffffff',
   text: '#1f1d1a',
   mutedText: '#5c5750',
-  line: '#5c5750',
+  line: '#e6e1da',
+  control: '#8c857c',
+  tint: '#efebe5',
   error: '#a11a1a',
   primary: '#1f1d1a',
   onPrimary: '#ffffff',
@@ -82,17 +91,31 @@ export interface BrandColours {
   font: string
 }
 
+/** One colour laid over another, where 1 is all of the first. */
+function mix(over: string, under: string, part: number): string {
+  const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
+  return `#${[1, 3, 5]
+    .map((at) => Math.round(channel(over, at) * part + channel(under, at) * (1 - part)).toString(16).padStart(2, '0'))
+    .join('')}`
+}
+
 /** Turns a venue's settings into tokens whose text is always readable. */
 export function brandTokens({ primaryColour, accentColour, font }: BrandColours): DesignTokens {
   const { background, surface, text } = neutralTokens
   const readableAsText = [background, surface].every((on) => contrastRatio(primaryColour, on) >= minimumContrast)
+  const primaryText = readableAsText ? primaryColour : text
+  // As strong as it can be while text on it stays readable.
+  const tint = [0.1, 0.07, 0.04]
+    .map((part) => mix(primaryColour, surface, part))
+    .find((on) => [primaryText, neutralTokens.mutedText].every((ink) => contrastRatio(ink, on) >= minimumContrast))
   return {
     ...neutralTokens,
+    tint: tint ?? background,
     primary: primaryColour,
     onPrimary: readableTextOn(primaryColour),
     accent: accentColour,
     onAccent: readableTextOn(accentColour),
-    primaryText: readableAsText ? primaryColour : text,
+    primaryText,
     font: fontNames.find((name) => name === font) ?? 'system',
   }
 }

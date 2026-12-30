@@ -7,7 +7,7 @@ import { useLoad } from '../../lib/use-load'
 import { useWedding } from '../../lib/wedding'
 import { PlanCanvas } from '../../plan-canvas'
 import { PlanList, PlanPage } from '../../plan-page'
-import { Button, Card, ErrorText, Heading, Page, StaleNotice, Tabs, Txt, Waiting } from '../../ui'
+import { Button, Card, ErrorText, Heading, Page, Row, Rows, StaleNotice, Tabs, Txt, Waiting } from '../../ui'
 
 export default function PlanScreen() {
   const router = useRouter()
@@ -76,14 +76,19 @@ export default function PlanScreen() {
               ))}
             </Card>
           )}
-          {tables.map((table) => (
-            <Button
-              key={table.key}
-              label={`${table.label}: ${table.seats.length} of ${table.ofSeats} seats taken`}
-              onPress={() => open(table.key)}
-              quiet
-            />
-          ))}
+          {tables.length > 0 && (
+            <Rows>
+              {tables.map((table, index) => (
+                <Row
+                  key={table.key}
+                  icon="table"
+                  label={`${table.label}: ${table.seats.length} of ${table.ofSeats} seats taken`}
+                  onPress={() => open(table.key)}
+                  last={index === tables.length - 1}
+                />
+              ))}
+            </Rows>
+          )}
         </PlanList>
       )}
     </PlanPage>

@@ -1,10 +1,9 @@
-import { canManage, dateInZone } from '@repo/core'
-import Link from 'next/link'
+import { canManage, countdown, dateInZone, formatPlainDate } from '@repo/core'
 import { notFound } from 'next/navigation'
 import { readCosts } from '../../../../../lib/costs'
 import { readSupplies } from '../../../../../lib/supplies'
 import { emailsOf, venuePage } from '../../../../../lib/venue-page'
-import { Card } from '../../../../ui'
+import { LinkButton, PageHead, Panel, Pill } from '../../console'
 import { InviteForm } from '../../invite-form'
 import { PendingInvitations } from '../../pending-invitations'
 import { Totals } from './costs/totals'
@@ -27,8 +26,12 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl break-words">Create wedding</h1>
-        <WeddingForm {...choices} />
+        <PageHead title="Create wedding" back={{ href: `/venue/${slug}/weddings`, label: 'Back to the list' }}>
+          Start with the names and the date. You can choose the rest later.
+        </PageHead>
+        <Panel title="Details" icon="calendar">
+          <WeddingForm {...choices} />
+        </Panel>
       </>
     )
   }
@@ -50,78 +53,85 @@ export default async function WeddingPage({ params }: PageProps<'/venue/[slug]/w
 
   return (
     <>
-      <h1 className="text-2xl break-words">{wedding.couple_names}</h1>
-      <Card>
-        <h2 className="text-lg font-semibold">Final numbers</h2>
-        <FinalVersions
-          client={client}
-          venue={venue}
-          base={`/venue/${slug}/weddings/${wedding.id}`}
-          wedding={{ id: wedding.id, finalised: wedding.status === 'finalised' }}
-        />
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">Live numbers</h2>
-        <LiveNumbers weddingId={wedding.id} />
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">Costs</h2>
-        {costs.costs.length > 0 ? <Totals overview={costs} /> : <p>No costs yet.</p>}
-        <Link href={`/venue/${slug}/weddings/${wedding.id}/costs`} className="self-start py-2 underline">
-          {costs.costs.length > 0 ? 'Costs and payments' : 'Add costs'}
-        </Link>
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">Supplies</h2>
-        {supplies.supplies.length > 0 ? <SupplySummary overview={supplies} /> : <p>No supplies yet.</p>}
-        <Link href={`/venue/${slug}/weddings/${wedding.id}/supplies`} className="self-start py-2 underline">
-          {supplies.supplies.length > 0 ? 'Supplies and orders' : 'Add supplies'}
-        </Link>
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">The couple</h2>
-        {emails.size > 0 ? (
-          <ul>
-            {[...emails.values()].map((email) => (
-              <li key={email} className="break-all">
-                {email} has joined
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>Nobody has joined yet.</p>
-        )}
-        <PendingInvitations venueId={venue.id} timeZone={venue.time_zone} invitations={wedding.invitations} />
-        <InviteForm target={{ kind: 'couple', weddingId: wedding.id }} hint="Invite each partner separately." />
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">Room plan</h2>
-        <WeddingPlan client={client} venueId={venue.id} weddingId={wedding.id} />
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">Details</h2>
-        <WeddingForm
-          {...choices}
-          wedding={{
-            id: wedding.id,
-            coupleNames: wedding.couple_names,
-            weddingDate: wedding.wedding_date,
-            roomId: wedding.room_id,
-            menuId: wedding.menu_id,
-            rsvpDeadline: wedding.rsvp_deadline && dateInZone(wedding.rsvp_deadline, venue.time_zone),
-          }}
-        />
-      </Card>
-      {canManage(role, 'data') && (
-        <Card>
-          <h2 className="text-lg font-semibold">Wedding data</h2>
-          <WeddingData
-            url={`/api/venues/${venue.id}/weddings/${wedding.id}`}
-            coupleNames={wedding.couple_names}
-            home={`/venue/${slug}`}
-          />
-        </Card>
-      )}
+      <PageHead title={wedding.couple_names} back={{ href: `/venue/${slug}/weddings`, label: 'Back to the list' }}>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span>
+            {formatPlainDate(wedding.wedding_date)} ·{' '}
+            {countdown(wedding.wedding_date, dateInZone(new Date(), venue.time_zone))}
+          </span>
+          {wedding.status === 'finalised' ? <Pill tone="strong">Finalised</Pill> : <Pill>Open for changes</Pill>}
+        </span>
+      </PageHead>
+      {/* What the kitchen and the setup need on the left, and running the wedding beside it. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Panel title="Final numbers" icon="checklist">
+            <FinalVersions
+              client={client}
+              venue={venue}
+              base={`/venue/${slug}/weddings/${wedding.id}`}
+              wedding={{ id: wedding.id, finalised: wedding.status === 'finalised' }}
+            />
+          </Panel>
+          <Panel title="Live numbers" icon="people">
+            <LiveNumbers weddingId={wedding.id} />
+          </Panel>
+          <Panel title="Room plan" icon="plan">
+            <WeddingPlan client={client} venueId={venue.id} weddingId={wedding.id} />
+          </Panel>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <Panel title="Costs" icon="money">
+            {costs.costs.length > 0 ? <Totals overview={costs} /> : <p>No costs yet.</p>}
+            <LinkButton href={`/venue/${slug}/weddings/${wedding.id}/costs`} quiet>
+              {costs.costs.length > 0 ? 'Costs and payments' : 'Add costs'}
+            </LinkButton>
+          </Panel>
+          <Panel title="Supplies" icon="supplies">
+            {supplies.supplies.length > 0 ? <SupplySummary overview={supplies} /> : <p>No supplies yet.</p>}
+            <LinkButton href={`/venue/${slug}/weddings/${wedding.id}/supplies`} quiet>
+              {supplies.supplies.length > 0 ? 'Supplies and orders' : 'Add supplies'}
+            </LinkButton>
+          </Panel>
+          <Panel title="The couple" icon="mail">
+            {emails.size > 0 ? (
+              <ul>
+                {[...emails.values()].map((email) => (
+                  <li key={email} className="break-all">
+                    {email} has joined
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Nobody has joined yet.</p>
+            )}
+            <PendingInvitations venueId={venue.id} timeZone={venue.time_zone} invitations={wedding.invitations} />
+            <InviteForm target={{ kind: 'couple', weddingId: wedding.id }} hint="Invite each partner separately." />
+          </Panel>
+          <Panel title="Details" icon="calendar">
+            <WeddingForm
+              {...choices}
+              wedding={{
+                id: wedding.id,
+                coupleNames: wedding.couple_names,
+                weddingDate: wedding.wedding_date,
+                roomId: wedding.room_id,
+                menuId: wedding.menu_id,
+                rsvpDeadline: wedding.rsvp_deadline && dateInZone(wedding.rsvp_deadline, venue.time_zone),
+              }}
+            />
+          </Panel>
+          {canManage(role, 'data') && (
+            <Panel title="Wedding data" icon="privacy">
+              <WeddingData
+                url={`/api/venues/${venue.id}/weddings/${wedding.id}`}
+                coupleNames={wedding.couple_names}
+                home={`/venue/${slug}`}
+              />
+            </Panel>
+          )}
+        </div>
+      </div>
     </>
   )
 }

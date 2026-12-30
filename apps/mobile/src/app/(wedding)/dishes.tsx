@@ -1,6 +1,6 @@
 import { dietaryTagLabels, type DietaryTag } from '@repo/core'
 import { useCallback, useState } from 'react'
-import { StyleSheet, Switch, View } from 'react-native'
+import { Platform, StyleSheet, Switch, View } from 'react-native'
 import { readMenu } from '../../lib/data'
 import { callApi } from '../../lib/requests'
 import { useTheme } from '../../lib/theme'
@@ -73,6 +73,7 @@ export default function DishesScreen() {
                     onValueChange={(next) => offer(item.id, next)}
                     trackColor={{ true: theme.primary, false: theme.mutedText }}
                     thumbColor={theme.surface}
+                    {...onWeb(theme.surface)}
                   />
                 </View>
                 {problem?.itemId === item.id && <ErrorText>{problem.message}</ErrorText>}
@@ -97,6 +98,9 @@ export default function DishesScreen() {
     </Page>
   )
 }
+
+/** A browser has its own name for the colour of a switch that is on. */
+const onWeb = (colour: string): object => (Platform.OS === 'web' ? { activeThumbColor: colour } : {})
 
 const styles = StyleSheet.create({
   dish: { gap: 8 },

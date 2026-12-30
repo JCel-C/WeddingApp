@@ -1,7 +1,7 @@
 import { formatPlainDate, venueAvailability } from '@repo/core'
-import Link from 'next/link'
 import type { venuePage } from '../../../lib/venue-page'
-import { Button, Card, Field } from '../../ui'
+import { Button, Field } from '../../ui'
+import { LinkButton, Panel } from './console'
 
 /** Which rooms and tables are free on one date, worked out from the weddings on it. */
 export async function Availability(props: {
@@ -39,23 +39,25 @@ export async function Availability(props: {
   })
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-lg font-semibold">Available on {formatPlainDate(date)}</h2>
+    <Panel
+      title={`Available on ${formatPlainDate(date)}`}
+      icon="room"
+      action={
         <form className="flex flex-wrap items-end gap-2">
           <Field key={date} label="Date" type="date" name="date" defaultValue={date} required />
           <Button type="submit">Show</Button>
         </form>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      }
+    >
+      <div className="grid gap-6 md:grid-cols-2">
         <section className="flex flex-col gap-2" aria-label="Rooms available">
-          <p className="text-xl font-semibold">
+          <p className="text-lg font-semibold">
             {found.freeRooms} of {found.rooms.length} {found.rooms.length === 1 ? 'room' : 'rooms'} free
           </p>
           <ul>
             {found.rooms.map((room) => (
-              <li key={room.id} className="border-t border-line py-2">
-                <span className="font-medium break-words">{room.name}</span>
+              <li key={room.id} className="border-t border-line py-3">
+                <span className="font-semibold break-words">{room.name}</span>
                 <span className="block text-sm">
                   Seats up to {room.maxSeatedGuests}.{' '}
                   {room.usedBy.length === 0 ? (
@@ -73,13 +75,13 @@ export async function Availability(props: {
           </ul>
         </section>
         <section className="flex flex-col gap-2" aria-label="Tables available">
-          <p className="text-xl font-semibold">
+          <p className="text-lg font-semibold">
             {found.freeTables} of {found.ownedTables} {found.ownedTables === 1 ? 'table' : 'tables'} free
           </p>
           <ul>
             {found.tables.map((type) => (
-              <li key={type.id} className="border-t border-line py-2">
-                <span className="font-medium break-words">{type.name}</span>
+              <li key={type.id} className="border-t border-line py-3">
+                <span className="font-semibold break-words">{type.name}</span>
                 <span className="block text-sm">
                   {type.free} of {type.quantityOwned} free, {type.seats} seats each.
                   {type.short > 0 && (
@@ -96,10 +98,10 @@ export async function Availability(props: {
         </section>
       </div>
       {admin && (
-        <Link href={admin} className="self-start py-2 underline">
+        <LinkButton href={admin} quiet>
           Change what you have
-        </Link>
+        </LinkButton>
       )}
-    </Card>
+    </Panel>
   )
 }

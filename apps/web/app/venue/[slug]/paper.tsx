@@ -18,15 +18,15 @@ export function Paper({ title, back, head, children }: PaperProps) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={back.href} className="underline">
+        <Link href={back.href} className="inline-flex min-h-11 items-center underline">
           {back.label}
         </Link>
         <PrintButton />
       </div>
-      <table role="presentation" className="w-full table-fixed bg-surface">
+      <table role="presentation" className="w-full table-fixed rounded-2xl bg-surface shadow-card print:shadow-none">
         <thead>
           <tr>
-            <td className="p-4 pb-3 print:p-0 print:pb-3">
+            <td className="p-4 pb-3 sm:px-8 sm:pt-8 print:p-0 print:pb-3">
               <header className="flex flex-col gap-0.5 border-b-2 border-text pb-2 [overflow-wrap:anywhere]">
                 <h1 className="text-xl font-bold">{title}</h1>
                 {head}
@@ -36,7 +36,7 @@ export function Paper({ title, back, head, children }: PaperProps) {
         </thead>
         <tbody>
           <tr>
-            <td className="p-4 pt-0 align-top print:p-0 print:pr-px">{children}</td>
+            <td className="p-4 pt-0 sm:px-8 sm:pb-8 align-top print:p-0 print:pr-px">{children}</td>
           </tr>
         </tbody>
       </table>

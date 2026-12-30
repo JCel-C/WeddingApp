@@ -10,6 +10,8 @@ export default async function TablesPage({ params }: PageProps<'/venue/[slug]/ta
     <ListPage
       title="Tables"
       intro="No tables yet. Add each kind of table you own."
+      about="The tables you own, and how many of each."
+      icon="table"
       add="Add table"
       base={`/venue/${slug}/tables`}
       rows={data.map((table) => {

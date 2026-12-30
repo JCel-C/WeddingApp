@@ -29,8 +29,7 @@ export function MenuForm(props: { venueId: string; slug: string; id?: string; ve
       ...course,
       items: course.items.map((item) => (item.key === key ? { ...item, ...part } : item)),
     }))
-  const moveUp = (index: number) =>
-    setCourses((all) => all.toSpliced(index - 1, 2, all[index]!, all[index - 1]!))
+  const moveUp = (index: number) => setCourses((all) => all.toSpliced(index - 1, 2, all[index]!, all[index - 1]!))
 
   return (
     <SaveForm
@@ -44,10 +43,12 @@ export function MenuForm(props: { venueId: string; slug: string; id?: string; ve
         `${weddings === 1 ? 'A couple offers' : `${weddings} couples offer`} a dish you’re removing.`
       }
     >
-      <Field label="Menu name" value={name} onChange={(event) => setName(event.target.value)} />
-      <p className="text-sm text-muted">
-        Dietary tags describe the recipe. They don’t promise that a dish is safe for someone with an allergy.
-      </p>
+      <Card>
+        <Field label="Menu name" value={name} onChange={(event) => setName(event.target.value)} />
+        <p className="text-sm text-muted">
+          Dietary tags describe the recipe. They don’t promise that a dish is safe for someone with an allergy.
+        </p>
+      </Card>
       {courses.map((course, index) => (
         <Card key={course.key}>
           <div role="group" aria-label={`Course ${index + 1}`} className="flex flex-col gap-4">
@@ -62,7 +63,7 @@ export function MenuForm(props: { venueId: string; slug: string; id?: string; ve
                 key={item.key}
                 role="group"
                 aria-label={`Dish ${itemIndex + 1}`}
-                className="flex flex-col gap-3 border-l-2 border-muted pl-4"
+                className="flex flex-col gap-4 rounded-xl bg-background p-4 sm:p-5"
               >
                 <Field
                   label="Dish name"
@@ -75,13 +76,16 @@ export function MenuForm(props: { venueId: string; slug: string; id?: string; ve
                   value={item.description}
                   onChange={(event) => changeItem(course.key, item.key, { description: event.target.value })}
                 />
-                <fieldset className="flex flex-wrap gap-x-4 gap-y-2">
-                  <legend className="mb-1 font-medium">Dietary tags</legend>
+                <fieldset className="flex flex-wrap gap-2">
+                  <legend className="mb-2 text-sm font-semibold">Dietary tags</legend>
                   {dietaryTags.map((tag) => (
-                    <label key={tag} className="flex items-center gap-2">
+                    <label
+                      key={tag}
+                      className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-control bg-surface px-4 text-sm has-checked:border-primary has-checked:bg-tint has-checked:font-semibold"
+                    >
                       <input
                         type="checkbox"
-                        className="size-5"
+                        className="size-4.5 accent-primary"
                         checked={item.dietaryTags.includes(tag)}
                         onChange={(event) =>
                           changeItem(course.key, item.key, {
@@ -113,9 +117,7 @@ export function MenuForm(props: { venueId: string; slug: string; id?: string; ve
               >
                 Add dish
               </PlainButton>
-              {index > 0 && (
-                <PlainButton onClick={() => moveUp(index)}>Move {course.name || 'course'} up</PlainButton>
-              )}
+              {index > 0 && <PlainButton onClick={() => moveUp(index)}>Move {course.name || 'course'} up</PlainButton>}
               <PlainButton onClick={() => setCourses((all) => all.filter(({ key }) => key !== course.key))}>
                 Remove {course.name || 'course'}
               </PlainButton>

@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react'
+import type { IconName } from '@repo/brand'
+import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,6 +14,8 @@ import {
   type TextProps,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Icon, IconMark } from './icon'
+import { useHasBar } from './lib/bar'
 import { fontStyle, titleStyle, useTheme } from './lib/theme'
 import type { Loaded } from './lib/use-load'
 
@@ -27,13 +30,24 @@ export function Txt({
   ...props
 }: TextProps & { tone?: Tone; size?: number; bold?: boolean }) {
   const theme = useTheme()
-  return <Text {...props} style={[{ color: theme[tone], fontSize: size }, fontStyle(theme.font, bold ? 'bold' : 'regular'), style]} />
+  return (
+    <Text
+      {...props}
+      style={[{ color: theme[tone], fontSize: size }, fontStyle(theme.font, bold ? 'bold' : 'regular'), style]}
+    />
+  )
 }
 
 export function Heading({ children, large = false }: { children: ReactNode; large?: boolean }) {
   const { font } = useTheme()
   return (
-    <Txt accessibilityRole="header" tone="primaryText" bold size={large ? 30 : 20} style={large && titleStyle(font, 30)}>
+    <Txt
+      accessibilityRole="header"
+      tone="primaryText"
+      bold
+      size={large ? 28 : 18}
+      style={large && titleStyle(font, 28)}
+    >
       {children}
     </Txt>
   )
@@ -55,8 +69,10 @@ export function Page({
   top?: boolean
 }) {
   const theme = useTheme()
+  // The bar at the bottom already stays clear of the phone's own buttons.
+  const below = useHasBar() ? [] : (['bottom'] as const)
   return (
-    <SafeAreaView edges={top ? ['top', 'bottom'] : ['bottom']} style={[styles.fill, { backgroundColor: theme.background }]}>
+    <SafeAreaView edges={top ? ['top', ...below] : below} style={[styles.fill, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill} keyboardVerticalOffset={top ? 0 : 90}>
         <ScrollView
           contentContainerStyle={[styles.page, centred && styles.centred]}
@@ -73,11 +89,69 @@ export function Page({
 }
 
 export function Card({ children }: { children: ReactNode }) {
-  return <View style={[styles.card, { backgroundColor: useTheme().surface }]}>{children}</View>
+  const theme = useTheme()
+  return (
+    <View style={[styles.card, styles.raised, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+      {children}
+    </View>
+  )
+}
+
+/** A short state, such as "Coming". The words always say it, never only the colour. */
+export function Pill({ children, strong = false }: { children: string; strong?: boolean }) {
+  const theme = useTheme()
+  return (
+    <View style={[styles.pill, { backgroundColor: strong ? theme.tint : theme.background }]}>
+      <Txt size={13} bold={strong} tone={strong ? 'primaryText' : 'mutedText'}>
+        {children}
+      </Txt>
+    </View>
+  )
+}
+
+/** A card made of rows. */
+export function Rows({ children }: { children: ReactNode }) {
+  return (
+    <Card>
+      <View style={styles.rows}>{children}</View>
+    </Card>
+  )
+}
+
+/** One line of a list that opens something. */
+export function Row({
+  label,
+  icon,
+  last = false,
+  onPress,
+}: {
+  label: string
+  icon: IconName
+  last?: boolean
+  onPress: () => void
+}) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        !last && { borderBottomWidth: 1, borderColor: theme.line },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Icon name={icon} size={20} />
+      <Txt style={styles.fill}>{label}</Txt>
+      <Icon name="next" size={16} colour={theme.mutedText} />
+    </Pressable>
+  )
 }
 
 /** Opens a screen, and says how things stand there. */
 export function Tile({
+  icon,
   title,
   value,
   detail,
@@ -85,6 +159,7 @@ export function Tile({
   alarm = false,
   onPress,
 }: {
+  icon: IconName
   title: string
   value: string
   detail?: string
@@ -102,23 +177,27 @@ export function Tile({
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
-        { backgroundColor: theme.surface, borderColor: theme.mutedText },
+        styles.raised,
+        { backgroundColor: theme.surface, borderColor: theme.line },
         pressed && styles.pressed,
       ]}
     >
-      <Txt size={14} bold>
-        {title}
-      </Txt>
+      <View style={styles.tileTop}>
+        <IconMark name={icon} />
+        <Txt size={14} tone="mutedText" bold style={styles.fill}>
+          {title}
+        </Txt>
+      </View>
       <Txt size={18} bold tone="primaryText">
         {value}
       </Txt>
       {part !== undefined && (
-        <View style={[styles.track, { borderColor: theme.mutedText }]}>
+        <View style={[styles.track, { backgroundColor: theme.tint }]}>
           <View style={[styles.done, { backgroundColor: theme.primaryText, width: `${part * 100}%` }]} />
         </View>
       )}
       {detail && (
-        <Txt size={14} tone={alarm ? 'error' : 'mutedText'}>
+        <Txt size={13} tone={alarm ? 'error' : 'mutedText'}>
           {detail}
         </Txt>
       )}
@@ -128,19 +207,25 @@ export function Tile({
 
 export function Button({
   label,
+  icon,
   onPress,
   busy = false,
   quiet = false,
+  removes = false,
   disabled = false,
 }: {
   label: string
+  icon?: IconName
   onPress: () => void
   busy?: boolean
   /** For anything that isn't the screen's main action. */
   quiet?: boolean
+  /** For what takes something away: no fill, in the colour of errors. */
+  removes?: boolean
   disabled?: boolean
 }) {
   const theme = useTheme()
+  const tone = removes ? 'error' : quiet || disabled ? 'primaryText' : 'onPrimary'
   return (
     <Pressable
       accessibilityRole="button"
@@ -150,19 +235,20 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        quiet || disabled
-          ? { borderColor: theme.mutedText }
-          : { borderColor: theme.primary, backgroundColor: theme.primary },
+        !removes && { backgroundColor: quiet || disabled ? theme.tint : theme.primary },
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={quiet ? theme.text : theme.onPrimary} />
+        <ActivityIndicator color={theme[tone]} />
       ) : (
-        <Txt tone={quiet || disabled ? 'text' : 'onPrimary'} bold>
-          {label}
-        </Txt>
+        <>
+          {icon && <Icon name={icon} size={18} colour={theme[tone]} />}
+          <Txt tone={tone} bold style={styles.centre}>
+            {label}
+          </Txt>
+        </>
       )}
     </Pressable>
   )
@@ -170,21 +256,37 @@ export function Button({
 
 export function Field({ label, hint, style, ...props }: TextInputProps & { label: string; hint?: string }) {
   const theme = useTheme()
+  const [focused, setFocused] = useState(false)
   return (
     <View style={styles.field}>
-      <Txt bold>{label}</Txt>
+      <Txt bold size={14}>
+        {label}
+      </Txt>
       <TextInput
         accessibilityLabel={label}
+        placeholderTextColor={theme.mutedText}
         {...props}
+        onFocus={(event) => {
+          setFocused(true)
+          props.onFocus?.(event)
+        }}
+        onBlur={(event) => {
+          setFocused(false)
+          props.onBlur?.(event)
+        }}
         style={[
           styles.input,
-          { borderColor: theme.mutedText, backgroundColor: theme.surface, color: theme.text },
+          {
+            borderColor: focused ? theme.primaryText : theme.control,
+            backgroundColor: theme.surface,
+            color: theme.text,
+          },
           fontStyle(theme.font),
           style,
         ]}
       />
       {hint && (
-        <Txt tone="mutedText" size={14}>
+        <Txt tone="mutedText" size={13}>
           {hint}
         </Txt>
       )}
@@ -221,7 +323,7 @@ export function Tabs<T extends string>({
 }) {
   const theme = useTheme()
   return (
-    <View accessibilityRole="tablist" style={[styles.tabs, { borderColor: theme.primary }]}>
+    <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: theme.tint }]}>
       {(Object.keys(options) as T[]).map((option) => {
         const chosen = option === value
         return (
@@ -234,7 +336,7 @@ export function Tabs<T extends string>({
             onPress={() => onChange(option)}
             style={[styles.tab, chosen && { backgroundColor: theme.primary }]}
           >
-            <Txt tone={chosen ? 'onPrimary' : 'text'} bold size={14} numberOfLines={1}>
+            <Txt tone={chosen ? 'onPrimary' : 'primaryText'} bold size={14} numberOfLines={1}>
               {options[option]}
             </Txt>
           </Pressable>
@@ -266,7 +368,11 @@ function Chips<T extends string>({
   const theme = useTheme()
   return (
     <View style={styles.field}>
-      {title && <Txt bold>{title}</Txt>}
+      {title && (
+        <Txt bold size={14}>
+          {title}
+        </Txt>
+      )}
       <View role={role === 'radio' ? 'radiogroup' : 'group'} accessibilityLabel={label} style={styles.choices}>
         {(Object.keys(options) as T[]).map((option) => {
           const chosen = isChosen(option)
@@ -280,11 +386,13 @@ function Chips<T extends string>({
               onPress={() => onPress(option)}
               style={[
                 styles.choice,
-                { borderColor: chosen ? theme.primary : theme.mutedText },
-                chosen && { backgroundColor: theme.primary },
+                {
+                  borderColor: chosen ? theme.primary : theme.control,
+                  backgroundColor: chosen ? theme.primary : theme.surface,
+                },
               ]}
             >
-              <Txt tone={chosen ? 'onPrimary' : 'text'} size={14}>
+              <Txt tone={chosen ? 'onPrimary' : 'text'} size={14} bold={chosen}>
                 {options[option]}
               </Txt>
             </Pressable>
@@ -319,12 +427,13 @@ export function Confirm({
   cancel?: string
   busy?: boolean
 }) {
+  const theme = useTheme()
   return (
-    <Card>
+    <View style={[styles.confirm, { backgroundColor: theme.surface, borderColor: theme.error }]}>
       <Txt accessibilityRole="alert">{message}</Txt>
       <Button label={action} onPress={onConfirm} busy={busy} />
       <Button label={cancel} onPress={onCancel} quiet />
-    </Card>
+    </View>
   )
 }
 
@@ -371,30 +480,52 @@ export function StaleNotice({ loaded }: { loaded: Loaded<unknown> }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { gap: 16, padding: 20, paddingBottom: 40 },
+  centre: { textAlign: 'center', flexShrink: 1 },
+  page: { gap: 16, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 },
   centred: { flexGrow: 1, justifyContent: 'center' },
-  card: { gap: 12, padding: 16, borderRadius: 12 },
+  raised: { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.05)' },
+  card: { gap: 14, padding: 18, borderWidth: 1, borderRadius: 20 },
+  confirm: { gap: 12, padding: 16, borderWidth: 1, borderRadius: 16 },
+  pill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12 },
+  rows: { marginVertical: -12 },
+  row: { minHeight: 52, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
   // At least 48 points high, so it is easy to tap.
   button: {
-    minHeight: 48,
+    minHeight: 50,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderRadius: 8,
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 14,
   },
   // Two beside each other, and a last one alone fills the row.
-  tile: { flexGrow: 1, flexBasis: '45%', minHeight: 96, gap: 6, padding: 14, borderWidth: 1, borderRadius: 12 },
-  track: { height: 8, borderWidth: 1, borderRadius: 4, overflow: 'hidden' },
-  done: { height: 6 },
-  pressed: { opacity: 0.8 },
+  tile: { flexGrow: 1, flexBasis: '45%', gap: 8, padding: 14, borderWidth: 1, borderRadius: 20 },
+  tileTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  done: { height: 6, borderRadius: 3 },
+  pressed: { opacity: 0.7 },
   disabled: { opacity: 0.6 },
-  field: { gap: 4 },
-  input: { minHeight: 48, padding: 12, fontSize: 16, borderWidth: 1, borderRadius: 8 },
-  tabs: { flex: 1, flexDirection: 'row', borderWidth: 1, borderRadius: 8, overflow: 'hidden' },
-  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  field: { gap: 6 },
+  input: {
+    minHeight: 50,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    borderWidth: 1.5,
+    borderRadius: 14,
+  },
+  tabs: { flex: 1, flexDirection: 'row', gap: 2, padding: 3, borderRadius: 14 },
+  tab: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    borderRadius: 11,
+  },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderRadius: 22 },
+  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderRadius: 22 },
   waiting: { flex: 1, justifyContent: 'center', gap: 16, padding: 24 },
 })

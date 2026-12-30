@@ -14,7 +14,7 @@ export function Opens({ label, name, children }: { label: string; name: string; 
     )
   }
   return (
-    <section aria-label={`${label}: ${name}`} className="flex w-full flex-col items-stretch gap-3 rounded-lg border border-line p-4">
+    <section aria-label={`${label}: ${name}`} className="flex w-full flex-col items-stretch gap-4 rounded-xl bg-background p-4 sm:p-5">
       <h3 className="font-semibold">{label}</h3>
       {children(() => setOpen(false))}
       <div>

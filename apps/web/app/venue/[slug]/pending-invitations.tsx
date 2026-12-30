@@ -11,13 +11,13 @@ interface Invitation {
 export function PendingInvitations(props: { venueId: string; timeZone: string; invitations: Invitation[] }) {
   if (props.invitations.length === 0) return null
   return (
-    <ul className="flex flex-col gap-2" aria-label="Pending invitations">
+    <ul className="flex flex-col divide-y divide-line border-t border-line" aria-label="Pending invitations">
       {props.invitations.map(({ id, email, role, expires_at }) => {
         const date = formatPlainDate(dateInZone(expires_at, props.timeZone))
         const expired = new Date(expires_at) <= new Date()
         return (
-          <li key={id} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 break-all">
+          <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {email}
               {role && ` (${role})`}, {expired ? `expired ${date}, invite again to renew` : `invited, expires ${date}`}
             </span>

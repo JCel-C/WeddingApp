@@ -3,7 +3,7 @@ import { formatMoment, hasVenueDetails, sameVenueDetails, toVenueDetails } from 
 import { brandStyle } from '../../../../lib/brand-style'
 import { venuePage } from '../../../../lib/venue-page'
 import { VenueAbout } from '../../../i/venue-about'
-import { Card } from '../../../ui'
+import { PageHead, Panel } from '../console'
 import { DetailsForm, PublishButton } from './details-form'
 
 /** What the venue tells its couples and their guests: a draft, how it will look, and publishing it. */
@@ -21,18 +21,15 @@ export default async function VenueDetailsPage({ params }: PageProps<'/venue/[sl
 
   return (
     <>
-      <h1 className="text-2xl break-words">Venue details</h1>
-      <p>
+      <PageHead title="Venue details">
         Your couples see these in their app, and their guests on the invitation. Fill in only what you need. Saving keeps a
         draft, and only Publish shows it to anyone.
-      </p>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Card>
-          <h2 className="text-lg font-semibold">1. Write</h2>
+      </PageHead>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Panel title="1. Write" icon="venue">
           <DetailsForm url={url} version={draft.data?.version ?? 0} saved={details} />
-        </Card>
-        <Card>
-          <h2 className="text-lg font-semibold">2. Check and publish</h2>
+        </Panel>
+        <Panel title="2. Check and publish" icon="done">
           <p role="status">
             {live.data ? `Published on ${formatMoment(live.data.published_at, venue.time_zone)}.` : 'Not published yet.'}
             {waiting && <strong> Your saved changes aren’t published yet.</strong>}
@@ -48,7 +45,7 @@ export default async function VenueDetailsPage({ params }: PageProps<'/venue/[sl
                 font: brand.data.font,
               }),
             )}
-            className="rounded-2xl border border-muted bg-surface px-5 py-10 text-text"
+            className="rounded-2xl border border-line bg-surface px-5 py-10 text-text"
           >
             {hasVenueDetails(details) ? (
               <VenueAbout name={venue.name} details={details} address={details.address} />
@@ -56,7 +53,7 @@ export default async function VenueDetailsPage({ params }: PageProps<'/venue/[sl
               <p className="text-center">Nothing to show yet.</p>
             )}
           </section>
-        </Card>
+        </Panel>
       </div>
     </>
   )

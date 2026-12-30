@@ -15,6 +15,8 @@ export default async function MenusPage({ params }: PageProps<'/venue/[slug]/men
     <ListPage
       title="Menus"
       intro="No menus yet. Add a menu, and the couple will choose which of its dishes to offer their guests."
+      about="What couples choose their dishes from."
+      icon="dishes"
       add="Add menu"
       base={`/venue/${slug}/menus`}
       rows={data.map((menu) => ({

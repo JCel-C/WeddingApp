@@ -185,7 +185,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
             <Button
               label={`Remove ${guest.name.trim() || `guest ${index + 1}`}`}
               onPress={() => setGuests((all) => all.filter(({ key }) => key !== guest.key))}
-              quiet
+              removes
             />
           )}
         </Card>
@@ -215,7 +215,7 @@ function HouseholdForm({ existing }: { existing?: Existing }) {
             onCancel={() => setDeleting(false)}
           />
         ) : (
-          <Button label="Delete household" onPress={() => setDeleting(true)} quiet />
+          <Button label="Delete household" onPress={() => setDeleting(true)} removes />
         ))}
     </Page>
   )
@@ -275,7 +275,7 @@ function Invitation({ household, weddingId }: { household: Existing; weddingId: 
           onCancel={() => setAsking(false)}
         />
       ) : (
-        <Button label="Cancel the link" onPress={() => setAsking(true)} quiet />
+        <Button label="Cancel the link" onPress={() => setAsking(true)} removes />
       )}
     </Card>
   )

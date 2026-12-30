@@ -1,7 +1,7 @@
 import { developerName, productName, signInSchema } from '@repo/core'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { Image, StyleSheet } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import logo from '../../../assets/logo.png'
 import { AboutButtons } from '../../about-buttons'
 import { supabase } from '../../lib/supabase'
@@ -56,9 +56,11 @@ export default function SignInScreen() {
       {error && <ErrorText>{error}</ErrorText>}
       <Button label="Sign in" onPress={signIn} busy={busy} />
       <Button label="I have an invitation" onPress={() => router.push('/join')} quiet />
-      <AboutButtons privacy="/privacy-notice" />
+      <View>
+        <AboutButtons privacy="/privacy-notice" last />
+      </View>
     </Page>
   )
 }
 
-const styles = StyleSheet.create({ logo: { width: 200, height: 88, marginBottom: 16 } })
+const styles = StyleSheet.create({ logo: { width: 170, height: 75, marginBottom: 12 } })

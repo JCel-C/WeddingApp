@@ -144,7 +144,7 @@ function InvitationForm({ start, weddingId }: { start: Awaited<ReturnType<typeof
                 setProgramme((all) => all.filter((each) => each.key !== key))
                 changed()
               }}
-              quiet
+              removes
             />
           </View>
         ))}

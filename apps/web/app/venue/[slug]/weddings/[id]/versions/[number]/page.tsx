@@ -1,7 +1,7 @@
 import { versionChanges, type Change } from '@repo/core'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Card } from '../../../../../../ui'
+import { PageHead, Panel } from '../../../../console'
 import { readVersion } from './read-version'
 import { cell } from './sheet'
 
@@ -18,12 +18,10 @@ export default async function VersionPage({ params, searchParams }: PageProps<'/
   const nothing = Object.values(changes).every((list) => list.length === 0)
   return (
     <>
-      <Link href={base} className="underline">
-        Back to {snapshot.coupleNames}
-      </Link>
-      <h1 className="text-2xl break-words">
-        What changed from version {earlier} to version {number}
-      </h1>
+      <PageHead
+        title={`What changed from version ${earlier} to version ${number}`}
+        back={{ href: base, label: `Back to ${snapshot.coupleNames}` }}
+      />
       {others.length > 0 && (
         <p className="flex flex-wrap gap-x-4">
           Compare with:
@@ -45,8 +43,7 @@ export default async function VersionPage({ params, searchParams }: PageProps<'/
 function Changes({ title, about, changes }: { title: string; about: string; changes: Change[] }) {
   if (changes.length === 0) return null
   return (
-    <Card>
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <Panel title={title}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-lg table-fixed border-collapse">
           <thead>
@@ -70,6 +67,6 @@ function Changes({ title, about, changes }: { title: string; about: string; chan
           </tbody>
         </table>
       </div>
-    </Card>
+    </Panel>
   )
 }

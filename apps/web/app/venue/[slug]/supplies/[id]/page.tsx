@@ -2,6 +2,7 @@ import { supplyColumns, toSupply } from '@repo/core'
 import { notFound } from 'next/navigation'
 import { venuePage } from '../../../../../lib/venue-page'
 import { DeleteButton } from '../../save'
+import { PageHead, Panel } from '../../console'
 import { SupplyForm } from '../../supply-form'
 
 export default async function SupplyPage({ params }: PageProps<'/venue/[slug]/supplies/[id]'>) {
@@ -12,8 +13,10 @@ export default async function SupplyPage({ params }: PageProps<'/venue/[slug]/su
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl break-words">Add supply</h1>
-        <SupplyForm url={url} then={list} />
+        <PageHead title="Add supply" back={{ href: `/venue/${slug}/supplies`, label: 'Back to the list' }} />
+        <Panel title="Details" icon="supplies">
+          <SupplyForm url={url} then={list} />
+        </Panel>
       </>
     )
   }
@@ -22,9 +25,11 @@ export default async function SupplyPage({ params }: PageProps<'/venue/[slug]/su
   if (!data) notFound()
   return (
     <>
-      <h1 className="text-2xl break-words">{data.name}</h1>
-      <p>Weddings that already have this keep their own copy, so change it there too if you need to.</p>
-      <SupplyForm url={url} supply={toSupply(data)} then={list} />
+      <PageHead title={data.name} back={{ href: `/venue/${slug}/supplies`, label: 'Back to the list' }} />
+      <p className="text-muted">Weddings that already have this keep their own copy, so change it there too if you need to.</p>
+      <Panel title="Details" icon="supplies">
+        <SupplyForm url={url} supply={toSupply(data)} then={list} />
+      </Panel>
       <DeleteButton url={`${url}/${data.id}`} label="Delete supply" then={list} />
     </>
   )

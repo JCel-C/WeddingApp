@@ -141,6 +141,13 @@ Built: usual supplies in the admin area, a supply list for each wedding with ord
 - The couple's **Guests** screen can show only guests who haven't replied, who replied, who are coming or who aren't, each with a count. It works together with the search.
 - Tested in `apps/web/e2e/couple-app.spec.ts` and `packages/core/src/guests.test.ts`.
 
+## New look (done 2026-12-30, asked for by the owner)
+
+- The console has a side menu, one kind of page head, cards with icons, clear lists and a wedding page in two columns. On a phone the menu is at the top.
+- The couple's app has a bar at the bottom, a banner with their names and the countdown, icons, softer cards, and quieter buttons for what matters less.
+- What is still to do now comes before the tiles on the couple's home.
+- No feature, rule or stored data changed. The bar is tested in `apps/web/e2e/couple-app.spec.ts`.
+
 ## Feedback copy (built 2026-12-29, not yet used online)
 
 - `pnpm feedback:build` and `pnpm feedback:start` open a separate copy to named people. See `docs/FEEDBACK.md`.

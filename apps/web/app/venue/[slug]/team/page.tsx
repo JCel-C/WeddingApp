@@ -1,5 +1,5 @@
 import { emailsOf, venuePage } from '../../../../lib/venue-page'
-import { Card } from '../../../ui'
+import { Panel, PageHead } from '../console'
 import { InviteForm } from '../invite-form'
 import { PendingInvitations } from '../pending-invitations'
 import { DeleteButton } from '../save'
@@ -23,12 +23,12 @@ export default async function TeamPage({ params }: PageProps<'/venue/[slug]/team
 
   return (
     <>
-      <h1 className="text-2xl break-words">Team</h1>
-      <Card>
-        <ul className="flex flex-col gap-2" aria-label="Team members">
+      <PageHead title="Team">Admins can change everything. Staff run weddings, without the admin part.</PageHead>
+      <Panel title="People" icon="people">
+        <ul className="flex flex-col divide-y divide-line" aria-label="Team members">
           {members.data.map(({ user_id: id, role }) => (
-            <li key={id} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-all">
+            <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 {emails.get(id) ?? 'Unknown account'} ({role})
               </span>
               {id === user.id ? (
@@ -40,11 +40,10 @@ export default async function TeamPage({ params }: PageProps<'/venue/[slug]/team
           ))}
         </ul>
         <PendingInvitations venueId={venue.id} timeZone={venue.time_zone} invitations={invitations.data} />
-      </Card>
-      <Card>
-        <h2 className="text-lg font-semibold">Invite someone</h2>
+      </Panel>
+      <Panel title="Invite someone" icon="mail">
         <InviteForm target={{ kind: 'venue', venueId: venue.id }} />
-      </Card>
+      </Panel>
     </>
   )
 }

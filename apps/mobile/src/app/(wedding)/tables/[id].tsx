@@ -146,7 +146,7 @@ export default function TableScreen() {
             const guestId = sitting[number]
             if (guestId) {
               return (
-                <View key={number} style={[styles.seat, { borderColor: theme.surface, backgroundColor: theme.surface }]}>
+                <View key={number} style={[styles.seat, { borderColor: theme.line, backgroundColor: theme.surface }]}>
                   <View style={styles.sitting}>
                     <Txt>
                       {number}. {nameOf(guestId)}
@@ -183,7 +183,7 @@ export default function TableScreen() {
                   setChosen(number)
                   setChosenView('guests')
                 }}
-                style={[styles.seat, { borderColor: theme.mutedText }]}
+                style={[styles.seat, styles.empty, { borderColor: theme.control }]}
               >
                 <Txt tone="mutedText" style={styles.name}>
                   {number}. Empty
@@ -198,7 +198,7 @@ export default function TableScreen() {
       )}
       {/* Stays in view, however far the list is scrolled. */}
       {!finalised && (
-        <View style={[styles.status, { borderColor: theme.mutedText, paddingBottom: bottom + 10 }]}>
+        <View style={[styles.status, { borderColor: theme.line, backgroundColor: theme.surface, paddingBottom: bottom + 10 }]}>
           {error && <ErrorText>{error}</ErrorText>}
           <Txt>
             {table.seats.length} of {type.seats} seats taken.{' '}
@@ -235,7 +235,7 @@ function GuestRow({
       accessibilityState={{ busy, disabled }}
       disabled={disabled}
       onPress={() => onPress(guest.id)}
-      style={({ pressed }) => [styles.guest, { backgroundColor: theme.surface }, (pressed || busy) && styles.pressed]}
+      style={({ pressed }) => [styles.guest, { backgroundColor: theme.surface, borderColor: theme.line }, (pressed || busy) && styles.pressed]}
     >
       <Txt bold>{guest.name}</Txt>
       {guest.household !== guest.name && (
@@ -252,11 +252,12 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', paddingHorizontal: 12, paddingBottom: 6 },
   list: { gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   header: { gap: 8 },
-  seat: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 8 },
+  seat: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 14 },
+  empty: { borderStyle: 'dashed' },
   name: { flex: 1 },
   sitting: { flex: 1, paddingVertical: 8 },
-  status: { gap: 8, paddingHorizontal: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  status: { gap: 8, paddingHorizontal: 12, paddingTop: 10, borderTopWidth: 1 },
   remove: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
-  guest: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
+  guest: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderWidth: 1, borderRadius: 14 },
   pressed: { opacity: 0.6 },
 })

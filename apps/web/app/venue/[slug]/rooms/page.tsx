@@ -10,6 +10,8 @@ export default async function RoomsPage({ params }: PageProps<'/venue/[slug]/roo
     <ListPage
       title="Rooms"
       intro="No rooms yet. Add the rooms where guests are seated."
+      about="Where couples place their tables, drawn to scale."
+      icon="room"
       add="Add room"
       base={`/venue/${slug}/rooms`}
       rows={data.map((room) => ({

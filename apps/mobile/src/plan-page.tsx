@@ -10,7 +10,7 @@ export function PlanPage({ children, footer }: { children: ReactNode; footer?: R
     <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill} keyboardVerticalOffset={90}>
         <View style={styles.fill}>{children}</View>
-        {footer && <View style={[styles.footer, { borderColor: theme.mutedText }]}>{footer}</View>}
+        {footer && <View style={[styles.footer, { borderColor: theme.line, backgroundColor: theme.surface }]}>{footer}</View>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )
@@ -32,5 +32,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   toolbar: { flexDirection: 'row', paddingHorizontal: 12, paddingBottom: 6 },
   content: { gap: 12, paddingHorizontal: 20, paddingVertical: 12 },
-  footer: { gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: { gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: 1 },
 })

@@ -10,6 +10,8 @@ export default async function SuppliesPage({ params }: PageProps<'/venue/[slug]/
     <ListPage
       title="Usual supplies"
       intro="No supplies yet. Add what most weddings need, such as linen, chairs, flowers and drinks. Every new wedding starts with a copy."
+      about="Every new wedding starts with a copy of this list. Couples don’t see it."
+      icon="supplies"
       add="Add supply"
       base={`/venue/${slug}/supplies`}
       rows={data.map(toSupply).map((supply) => ({

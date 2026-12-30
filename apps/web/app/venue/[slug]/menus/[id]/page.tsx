@@ -2,6 +2,7 @@ import { dietaryTags } from '@repo/core'
 import { notFound } from 'next/navigation'
 import { venuePage } from '../../../../../lib/venue-page'
 import { DeleteButton } from '../../save'
+import { PageHead } from '../../console'
 import { MenuForm } from './menu-form'
 
 export default async function MenuPage({ params }: PageProps<'/venue/[slug]/menus/[id]'>) {
@@ -10,7 +11,7 @@ export default async function MenuPage({ params }: PageProps<'/venue/[slug]/menu
   if (id === 'new') {
     return (
       <>
-        <h1 className="text-2xl break-words">Add menu</h1>
+        <PageHead title="Add menu" back={{ href: `/venue/${slug}/menus`, label: 'Back to the list' }} />
         <MenuForm venueId={venue.id} slug={slug} />
       </>
     )
@@ -28,7 +29,7 @@ export default async function MenuPage({ params }: PageProps<'/venue/[slug]/menu
 
   return (
     <>
-      <h1 className="text-2xl break-words">{menu.name}</h1>
+      <PageHead title={menu.name} back={{ href: `/venue/${slug}/menus`, label: 'Back to the list' }} />
       <MenuForm
         key={menu.version}
         venueId={venue.id}

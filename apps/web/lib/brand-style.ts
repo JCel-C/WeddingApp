@@ -20,6 +20,8 @@ export function brandStyle(tokens: DesignTokens): CSSProperties {
     '--brand-text': tokens.text,
     '--brand-muted': tokens.mutedText,
     '--brand-line': tokens.line,
+    '--brand-control': tokens.control,
+    '--brand-tint': tokens.tint,
     '--brand-link': tokens.link,
     '--brand-title-weight': house ? '300' : '600',
     '--brand-title-spacing': house ? '0.12em' : 'normal',

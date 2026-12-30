@@ -1,9 +1,8 @@
 import { describeAmount, formatPlainDate, supplyCategoryLabels, type WeddingSupply } from '@repo/core'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { readSupplies } from '../../../../../../lib/supplies'
 import { venuePage } from '../../../../../../lib/venue-page'
-import { Card } from '../../../../../ui'
+import { LinkButton, PageHead, Panel } from '../../../console'
 import { DeleteButton } from '../../../save'
 import { AddSupply, AddUsual, EditSupply, OrderSupply } from './forms'
 import { basedOn, SupplySummary } from './summary'
@@ -29,33 +28,33 @@ export default async function WeddingSuppliesPage({ params }: PageProps<'/venue/
 
   return (
     <>
-      <Link href={base} className="self-start py-2 underline">
-        Back to {wedding.couple_names}
-      </Link>
-      <h1 className="text-2xl break-words">Supplies</h1>
-      <p>Only your team sees this list. Couples and guests don’t.</p>
-      <Card>
-        <h2 className="text-lg font-semibold">Overview</h2>
+      <PageHead
+        title="Supplies"
+        back={{ href: base, label: `Back to ${wedding.couple_names}` }}
+        action={
+          overview.supplies.length > 0 && (
+            <LinkButton href={`${base}/supplies/sheet`} icon="checklist" quiet>
+              Supply sheet to print
+            </LinkButton>
+          )
+        }
+      >
+        Only your team sees this list. Couples and guests don’t.
+      </PageHead>
+      <Panel title="Overview" icon="supplies">
         <SupplySummary overview={overview} />
-        <p>Quantities follow {basedOn(overview)}</p>
-        {overview.supplies.length > 0 && (
-          <Link href={`${base}/supplies/sheet`} className="self-start py-2 underline">
-            Supply sheet to print
-          </Link>
-        )}
-      </Card>
+        <p className="text-sm text-muted">Quantities follow {basedOn(overview)}</p>
+      </Panel>
       {missing.length > 0 && (
-        <Card>
-          <h2 className="text-lg font-semibold">Usual supplies</h2>
+        <Panel title="Usual supplies">
           <AddUsual url={url} names={missing} />
-        </Card>
+        </Panel>
       )}
       {overview.groups.map(({ category, supplies }) => (
-        <Card key={category}>
-          <h2 className="text-lg font-semibold">{supplyCategoryLabels[category]}</h2>
-          <ul aria-label={supplyCategoryLabels[category]} className="flex flex-col gap-4">
+        <Panel key={category} title={supplyCategoryLabels[category]}>
+          <ul aria-label={supplyCategoryLabels[category]} className="divide-y divide-line border-t border-line">
             {supplies.map((supply) => (
-              <li key={supply.id} className="flex flex-col gap-2 border-t border-line pt-4">
+              <li key={supply.id} className="flex flex-col gap-2 pt-5 pb-5 last:pb-0">
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="min-w-0 font-semibold break-words">{supply.name}</h3>
                   <span className="shrink-0 text-lg font-semibold">
@@ -69,17 +68,18 @@ export default async function WeddingSuppliesPage({ params }: PageProps<'/venue/
                 <div className="flex flex-wrap items-start gap-2">
                   <OrderSupply url={url} supply={supply} />
                   <EditSupply url={url} supply={supply} counts={overview.counts} />
-                  {supply.status === 'to_order' && <DeleteButton url={`${url}/${supply.id}`} label={`Remove ${supply.name}`} />}
+                  {supply.status === 'to_order' && (
+                    <DeleteButton url={`${url}/${supply.id}`} label={`Remove ${supply.name}`} />
+                  )}
                 </div>
               </li>
             ))}
           </ul>
-        </Card>
+        </Panel>
       ))}
-      <Card>
-        <h2 className="text-lg font-semibold">Add something for this wedding</h2>
+      <Panel title="Add something for this wedding" icon="add">
         <AddSupply url={url} counts={overview.counts} />
-      </Card>
+      </Panel>
     </>
   )
 }

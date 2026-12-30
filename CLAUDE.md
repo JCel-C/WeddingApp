@@ -75,3 +75,7 @@ Alpha of a white-label wedding app for venues, couples and guests. `ALPHA_BUILD.
 - Browser tests that change data use `makeVenue`, so the sample venues stay as they are.
 - If `pnpm install` hangs on Windows, stop `pnpm dev` first: it can lock files in `node_modules`.
 - Don't run `pnpm test` and `pnpm test:e2e` at the same time: they share one database.
+- Console pages start with `PageHead` and are made of `Panel`s, with `Figures`, `Pill` and `LinkButton`, all from `apps/web/app/venue/[slug]/console.tsx`. A link's name is only the record's name, not the details beside it.
+- Icons are line drawings in `packages/brand/src/icons.ts`, shown with `Icon` in either app. They never replace words.
+- In the mobile app, `Button` is `quiet` for a second choice and `removes` for taking something away. Lists that open things are `Row`s in `Rows`. The bar at the bottom is `apps/mobile/src/bar.tsx`: a screen with it must not add space for the phone's own buttons (`useHasBar`).
+- Don't fade a change of state: axe and people both catch text halfway through it.

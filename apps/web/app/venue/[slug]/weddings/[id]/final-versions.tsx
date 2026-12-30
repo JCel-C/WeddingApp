@@ -43,7 +43,7 @@ export async function FinalVersions({ client, venue, base, wedding }: Props) {
           {versions.map(({ version_number: number, submitted_at, submitted_by }) => {
             const email = submitted_by && emails.get(submitted_by)
             return (
-              <li key={number} className="flex flex-col gap-1 border-t border-muted pt-3">
+              <li key={number} className="flex flex-col gap-1 border-t border-line pt-3">
                 <span className="break-words">
                   <strong>Version {number}</strong>, submitted {formatMoment(submitted_at, venue.time_zone)}
                   {email && ` by ${email}`}
@@ -58,7 +58,7 @@ export async function FinalVersions({ client, venue, base, wedding }: Props) {
                       key={label}
                       href={`${base}/versions/${number}${path && `/${path}`}`}
                       aria-label={`${label}, version ${number}`}
-                      className="py-2 underline"
+                      className="inline-flex min-h-11 items-center font-semibold underline"
                     >
                       {label}
                     </Link>

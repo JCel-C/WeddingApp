@@ -87,7 +87,7 @@ export function SaveForm<T extends z.ZodType>(props: SaveFormProps<T>) {
       {children}
       {error && <ErrorText>{error}</ErrorText>}
       {confirm ? (
-        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-error p-4">
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-error p-4">
           <p>
             {props.confirmText?.(confirm)} {people(confirm.guests)} already chosen from what you’re removing. Their
             choices will be cleared, and they’ll need to choose again.

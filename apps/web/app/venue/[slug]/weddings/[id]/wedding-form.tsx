@@ -45,7 +45,7 @@ export function WeddingForm(props: {
         value={names}
         onChange={(event) => setNames(event.target.value)}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
         <Field label="Wedding date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         <Field
           label="Last day for guests to reply"

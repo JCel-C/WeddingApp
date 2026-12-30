@@ -1,5 +1,6 @@
 import { fontNames } from '@repo/brand'
 import { venuePage } from '../../../../lib/venue-page'
+import { PageHead } from '../console'
 import { BrandForm } from './brand-form'
 
 export default async function BrandPage({ params }: PageProps<'/venue/[slug]/brand'>) {
@@ -8,8 +9,9 @@ export default async function BrandPage({ params }: PageProps<'/venue/[slug]/bra
   const { data } = await client.from('venue_branding').select().eq('venue_id', venue.id).single().throwOnError()
   return (
     <>
-      <h1 className="text-2xl break-words">Brand</h1>
-      <p>Couples and guests see this look. Changes show in the preview at once, and to everyone when you save.</p>
+      <PageHead title="Brand">
+        Couples and guests see this look. Changes show in the preview at once, and to everyone when you save.
+      </PageHead>
       <BrandForm
         venueId={venue.id}
         saved={{
